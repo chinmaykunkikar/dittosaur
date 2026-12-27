@@ -15,7 +15,7 @@ export function partWith({ maybeOnPurpose }: CopySet, sets: CopySet[]): CopySet[
 }
 
 export function placeAt(set: CopySet): Place {
-  const suggested = set.maybeOnPurpose ? null : (set.copies[set.suggested]?.path ?? null);
+  const suggested = set.copies[set.suggested]?.path ?? null;
   const stays = set.copies.some(({ path }) => path === set.decision?.keep);
   const picked = stays ? (set.decision?.keep ?? null) : suggested;
   return { view: "round", hash: set.hash, picked };

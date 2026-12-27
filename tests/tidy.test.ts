@@ -8,7 +8,7 @@ import { listStock } from "@/lib/db/queries/stock";
 import type { Source } from "@/lib/db/schema";
 import { runIndexer } from "@/lib/indexer/run";
 import { mergeBrief, unusedBrief } from "@/lib/tidy/brief";
-import { isLikely } from "@/lib/tidy/round";
+import { isLikely, placeAt } from "@/lib/tidy/round";
 import { listSets } from "@/lib/tidy/sets";
 import { type Choice, type CopySet, statusOf } from "@/lib/tidy/status";
 import { bestText } from "@/lib/tidy/wording";
@@ -161,6 +161,10 @@ describe("sorting the sets", () => {
     const [bell, star] = listSets(test.db, source);
     expect(bell).toMatchObject({ maybeOnPurpose: false, suggested: 1, packages: 1 });
     expect(star).toMatchObject({ maybeOnPurpose: true });
+    expect([bell, star].map((set) => set && placeAt(set).picked)).toEqual([
+      "b/bell.svg",
+      "x/star.svg",
+    ]);
   });
 
   it("notices when the copies are in different packages", async () => {

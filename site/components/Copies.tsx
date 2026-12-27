@@ -76,7 +76,7 @@ type PairProps = {
 const whyItAsks = ({ packages }: CopySet) =>
   packages > 1
     ? "A package that is published on its own can’t read a file from another one, so both may be needed."
-    : "Someone may have wanted two names, so nothing is chosen for you.";
+    : "Someone may have wanted two names, so check before you merge them.";
 
 function Pair({ set, choice, usages, onChoose }: PairProps) {
   return (
