@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { Mark } from "@/components/Mark";
 import { Wordmark } from "@/components/Wordmark";
 import { REPO } from "./links";
-import { Mark } from "./Mark";
 
 const LINK = "px-1 py-2 underline-offset-4 hover:underline";
 

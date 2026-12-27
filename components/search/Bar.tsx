@@ -18,6 +18,7 @@ type Props = {
   source: Source;
   stock: Stock;
   images: number;
+  hasTour: boolean;
   scene: Scene;
   sets: CopySet[] | undefined;
   onTidy: (stop: Stop) => void;
@@ -38,14 +39,20 @@ function placeholderFor(kind: Kind, on: FilterKey | undefined): string {
 }
 
 export function Bar(props: Props) {
-  const { field, source, stock, images, scene, sets, onTidy, onType, onFilter } = props;
+  const { field, source, stock, images, hasTour, scene, sets, onTidy, onType, onFilter } = props;
   const { laid } = scene;
   const waiting = sets?.filter(isUnfinished).length ?? 0;
   const on = filterOn(scene.trail);
 
   return (
     <header className="flex flex-wrap border-b border-border bg-surface wide:flex-nowrap wide:items-stretch">
-      <ProjectMenu source={source} summary={plural(images, "image")} sets={sets} onTidy={onTidy} />
+      <ProjectMenu
+        source={source}
+        summary={plural(images, "image")}
+        sets={sets}
+        hasTour={hasTour}
+        onTidy={onTidy}
+      />
       <SearchField
         field={field}
         value={textIn(scene.trail)}

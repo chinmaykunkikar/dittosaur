@@ -17,12 +17,20 @@ export function Dinosaur({ className, mirrored }: { className: string; mirrored?
   );
 }
 
-export function Mark({ className }: { className?: string }) {
+export function Dinosaurs() {
   return (
-    <svg viewBox={FRAME} aria-hidden="true" className={className}>
+    <>
       <Dinosaur className="fill-theirs" />
       <Dinosaur className="fill-yours" mirrored />
       <path className="fill-text" d={BODY + LEGS} />
+    </>
+  );
+}
+
+export function Mark({ className }: { className?: string }) {
+  return (
+    <svg viewBox={FRAME} aria-hidden="true" className={className}>
+      <Dinosaurs />
     </svg>
   );
 }

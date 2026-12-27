@@ -20,6 +20,7 @@ export function Strip(props: SceneProps) {
   return (
     <section
       aria-label="Details"
+      data-strip
       key={keyOf(view)}
       className="sticky top-15 z-1 low:min-h-58 -mx-5 mb-4 grid grid-cols-[21rem_minmax(0,1fr)] border-y border-border bg-sunken short:static"
     >

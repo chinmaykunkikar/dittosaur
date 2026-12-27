@@ -97,6 +97,7 @@ function Pair({ mine, theirs, takeOff }: { mine: Ink; theirs: Ink; takeOff: Take
   return (
     <div
       {...slider}
+      data-overlay
       className={cn(
         STAGE,
         "cursor-grab focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent active:cursor-grabbing",

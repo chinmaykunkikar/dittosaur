@@ -105,6 +105,7 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
           source={source}
           summary={plural(standing.length, "colour")}
           sets={sets}
+          hasTour={tabs.some(({ tab, count }) => tab === "icon" && Boolean(count))}
           onTidy={onTidy}
         />
         <SearchField

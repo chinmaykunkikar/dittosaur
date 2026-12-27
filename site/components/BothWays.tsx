@@ -43,7 +43,7 @@ type Props = { names: Name[]; crosses: number[]; sourceId: number };
 export function BothWays({ names, crosses, sourceId }: Props) {
   const { place, near } = useNear();
   const stage = useRef<HTMLCanvasElement>(null);
-  const { data: stocks } = useStock(near ? sourceId : 0, true);
+  const { data: stocks } = useStock(near ? sourceId : 0);
   const [lit, setLit] = useState(false);
   const [chosen, setChosen] = useState<Item | null>(null);
   const stock = stocks?.icon;

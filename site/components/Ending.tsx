@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { BODY, Dinosaur, FRAME, LEGS } from "@/components/Mark";
 import { Command } from "./Command";
 import { COMMAND, REPO } from "./links";
-import { BODY, Dinosaur, FRAME, LEGS } from "./Mark";
 
 const LINK = "underline decoration-2 underline-offset-6";
 

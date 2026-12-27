@@ -1,6 +1,6 @@
+import { Mark } from "@/components/Mark";
 import { Wordmark } from "@/components/Wordmark";
 import { GHOST, ISSUES, NPM, README, REPO } from "./links";
-import { Mark } from "./Mark";
 
 const LINKS = [
   { name: "Documentation", href: README },
