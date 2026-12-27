@@ -66,7 +66,7 @@ export function Words({ answers, first, sourceId }: Props) {
 }
 
 function Live({ text, sourceId }: { text: string; sourceId: number }) {
-  const stock = useStock(sourceId, true);
+  const stock = useStock(sourceId);
   const meanings = useMeanings();
   if (stock.isError || meanings.isError) {
     return <p className="text-md">The word list didn’t load. Try one of the words above.</p>;

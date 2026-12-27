@@ -10,7 +10,7 @@ import { useStock } from "@/lib/queries/stock";
 export default function Page() {
   const source = useSelectedSource();
   useRefreshAfterIndex(source);
-  const stock = useStock(source?.id ?? 0, Boolean(source?.lastIndexedAt));
+  const stock = useStock(source?.id ?? 0);
   if (!source) return null;
   if (stock.isError) {
     return (

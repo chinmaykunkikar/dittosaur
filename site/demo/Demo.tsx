@@ -13,7 +13,7 @@ export function Demo() {
     queryFn: () => demoJson<DemoProject>("project"),
   });
   const source = project.data?.source;
-  const stock = useStock(source?.id ?? 0, true);
+  const stock = useStock(source?.id ?? 0);
   return (
     <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex min-h-0 flex-1 flex-col *:flex-1">
