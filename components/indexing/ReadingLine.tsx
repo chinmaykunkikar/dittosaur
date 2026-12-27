@@ -21,7 +21,7 @@ export function ReadingLine({ reading, isFirst }: Props) {
     <p
       role={error ? "alert" : "status"}
       className={cn(
-        "flex-none truncate border-t border-border bg-surface px-5 py-2 text-sm transition-[translate] duration-200 ease-out-quart starting:translate-y-full phone:absolute phone:right-85 phone:bottom-0 phone:left-0 phone:z-11 phone:h-9 wide:right-90 full:right-100",
+        "flex-none truncate border-t border-border bg-surface px-5 py-2 text-sm transition-[translate] duration-200 ease-out-quart starting:translate-y-full phone:absolute phone:bottom-12 phone:left-0 phone:z-1 phone:h-9 phone:max-w-full phone:border-r group-has-[[data-tidy],[data-colours]]/shell:phone:bottom-0 group-has-[[data-tidy],[data-colours]]/shell:phone:z-11",
         leaving && "translate-y-full duration-120",
       )}
     >

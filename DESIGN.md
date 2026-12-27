@@ -6,7 +6,7 @@ Approved 2026-12-24. Tokens are defined once, in `app/theme.css` under `@theme`;
 
 Dittosaur answers one question: do we already have this icon, picture or colour? The whole app is one page that goes from many to one to a comparison.
 
-1. **Narrow down.** Every image in the project is on the left. Typing a name or giving a picture dims the rest and brings the matches forward.
+1. **Narrow down.** Every image in the project is on one wall, across the whole page. Typing a name or giving a picture dims the rest and brings the matches forward.
 2. **Pick.** Choosing one shows its copies, other sizes and styles, look-alikes and similar names, and where the code uses it.
 3. **Compare.** The two icons are printed on top of each other in two inks. What they share turns dark; what differs stays in colour.
 
@@ -38,10 +38,10 @@ Frozen on 2026-12-27: fixes only. The Colours tab opens with "Paste a colour" an
 
 - White paper, soft warm greys and near-black ink. The colour on screen comes from the project's own icons.
 - `yours` (orange) and `theirs` (blue) appear only in the icon overlay, in the dots that label it, in the mark (two dinosaurs, one in each ink, dark where they share a body) and in the two t's of the name, `Wordmark`. `theirs` also frames matches on the wall, because both mean "what the project has".
-- `accent` is ink. Use it for the chosen tile, the main button, a filter that is on, and focus.
+- `accent` is ink. Use it for the chosen tile, the main button (one at a time), a filter that is on, and focus.
 - The certain verdicts ("already has it", "very like it") sit on ink. The unsure ones ("may have it") sit on `sunken-2`. "No clear match" has no band.
 - `ok`, `warn` and `danger` are for indexing, merges and errors. Pair them with words, never colour alone.
-- White or very light icons are shown on an ink square, on the wall, on tiles and in the panel.
+- White or very light icons are shown on an ink square, on the wall, on tiles and in the details.
 - Light mode only for now.
 
 ## Type
@@ -50,27 +50,40 @@ Familjen Grotesk for everything, 500 by default and 700 for headings, counts and
 
 ## Shape and depth
 
-Square corners. One-pixel `border` lines between regions. Chosen and focused things get a two-pixel ink edge inside their box, so nothing moves. Only menus and dialogs cast a shadow.
+Square corners. One-pixel `border` lines between regions. Chosen and focused things get a two-pixel ink edge inside their box, so nothing moves. Only what floats casts a shadow: menus, dialogs, and the details beside an icon.
 
 ## The wall
 
 - One canvas draws every image, so 10,000 stay smooth. Order comes from the index: coloured icons by hue, then the rest by shape, so neighbours look alike.
-- Pointing at an icon enlarges it where it is. Neighbours move aside by less than half a cell, so the icon under the pointer never changes. The name, folder and number of uses appear on the line below, never over the icons.
+- Pointing at an icon enlarges it where it is. Neighbours move aside by less than half a cell, so the icon under the pointer never changes. A small label above it gives the name, folder, dimensions and number of uses. It never covers the icon itself.
 - Up to 160 matches open as tiles that fly from their place on the wall. More than that stay lit on the wall.
-- Clicking empty space lets go of the icon that is open, as `Esc` does. With only a search or a pasted icon on screen, it does nothing.
+- Clicking empty space closes what is open, as `Esc` does. With only a search or a pasted icon on screen, it does nothing.
 - What a filter or a search leaves lit gets a blue frame, because an icon that is light grey itself looks the same as a faded one.
+
+## Details beside the icon
+
+There is no sidebar. What you ask about opens next to where you asked, and the wall keeps the whole width.
+
+- Clicking an icon opens its details beside it. Nothing on the wall fades or moves, so the next icon is one click away. The details never cover the icon they belong to and stay inside the window. Beside a search result they open below it, so the rest of its row stays in view.
+- They hold, in this order: the name, the file's facts, its path with a small "Copy path" under it, what is similar, and where it is used. The main button is "Show similar", with the count when it is known. With nothing similar there is no button, only a line that says so. Copying is never the main action.
+- Showing what is similar is a step of its own: tiles on the wall, with a strip above them for the comparison. The answer for a pasted icon uses the same strip: the overlay on the left, then the verdict, the file and its uses. The strip stays in view while the tiles scroll, and keeps its height when another tile is picked.
+- The lists of duplicates and unreferenced images hang from their buttons in the bar. Closing the list leaves its images lit; pressing the button opens it again, and once more turns it off.
+- "Paste an icon" is the line along the bottom. It says "Looking…" and what went wrong in the same place.
+- On a phone all of this is a sheet at the bottom, at most 52% of the height, and the wall scrolls so the icon stays above it.
+- `Tab` goes from the icon into its details and `Shift+Tab` back out. Closing returns the focus to the icon.
+- Colours and the clean-up round keep a panel on the right, because their answer belongs to the whole wall.
 
 ## While it reads
 
 - The wall opens as soon as the images are read. A line under the bar says the code is still being read, and uses say "still reading the code" until it is done. Never show a zero that isn't final.
-- The overlay lines up on the part of a screenshot that matched. The panel says what was left out.
+- The overlay lines up on the part of a screenshot that matched. The answer says what was left out.
 - When nothing matches, say what was checked and what couldn't be: icons drawn in code, and icon packages.
 - A use is a row with the file, the line number and the line itself.
 
 ## Paths
 
-- The path under a file's name is the one `Enter` copies: the way the code writes it. If that differs from where the file is, the file's own path comes further down with its own link.
-- The line under the path says what the file is: format, dimensions and file size. A value that isn't known is left out.
+- The path under a file's name is the way the code writes it. If that differs from where the file is, the file's own path comes further down with its own link.
+- The line under the name says what the file is: format, dimensions and file size. A value that isn't known is left out.
 - A new file gets one suggested place, with the reason in one line ("6 of the 10 nearest SVG files without colour are in this folder"). If the neighbours don't agree, say nothing.
 - "Copied" appears only on the control whose path was copied.
 
@@ -105,7 +118,7 @@ Two speeds:
 - **What people do all day is quick.** Entrances take 160 to 200ms, exits 120ms, and nothing waits before it responds. Names are readable at once; only the icon beside them flies. Arrow keys swap what is shown in place, without movement. Buttons shrink to 97% while pressed (the `press` utility).
 - **What happens once may show off.** The first look at a project (1.4s) and the match that leaves the wall for your icon (0.56s) take their time, because they show where something came from. The first look plays once per project, and any click or key ends it.
 
-Nothing that comes and goes may resize the wall. "Checking for changes" slides over its bottom edge, and a hovered icon's name goes on top of that line. In a window narrower than 641px, where the panel sits below the wall, it takes a row of its own.
+Nothing that comes and goes may resize the wall. "Checking for changes" slides up from behind the paste line, over the corner of the wall. In a window narrower than 641px it takes a row of its own.
 
 The curves are tokens in `app/theme.css`, and `lib/motion.ts` has the same ones for scripts. A test keeps the two equal.
 
@@ -121,8 +134,9 @@ Plain and short. Say what was found and what to do next: "n8n may have it. This 
 |---|---|
 | Any letter, `⌘K` | Goes to the search field |
 | Arrows | Move between icons or tiles |
-| `Enter` | Opens an icon on the wall, copies the path of a chosen one, or the suggested place for a new one |
-| `Esc` | Goes straight to every image, or every colour, however many steps in. "Back" goes one step |
+| `Enter` | Opens the details of the icon or tile that is chosen |
+| `Tab` | Goes into the details that are open |
+| `Esc` | Closes the details or the list. With nothing open, goes straight to every image, or every colour, however many steps in. "Back" goes one step |
 | `S`, `⌫` | While tidying up: leaves a set separate, takes the last choice back |
 | `⌘V` | Checks the picture, SVG code or colour on the clipboard |
 
@@ -142,9 +156,8 @@ Text meets WCAG AA (4.5:1). Every control has a visible focus edge and a name. R
 
 | Window | Layout |
 |---|---|
-| 1241px and up | 64px bar, 400px panel |
-| 1001px | 360px panel |
-| 641px | The search field takes a second row, 340px panel |
-| Phones | Bar, wall and panel stacked; the panel takes at most 52% of the height |
+| 1001px and up | 64px bar, wall across the whole width, details 360px wide, lists 400px |
+| 641px | The search field takes a second row |
+| Phones | Bar and wall; details and lists are a sheet of at most 52% of the height |
 
-Below 780px and 560px of height the overlay shrinks, so Copy path stays in view.
+The panel of Colours and the clean-up round is 400px wide, 360px below 1241px, 340px below 1001px, and under the wall on phones. Below 780px of height the overlay shrinks, so the file and its path stay in view; below 560px the strip scrolls with the tiles.

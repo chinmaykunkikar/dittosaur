@@ -21,12 +21,7 @@ export function SideBySide({ halves }: { halves: Half[] }) {
     >
       {halves.map((half) => (
         <figure key={half.title} className="flex min-w-0 flex-col gap-3 bg-surface p-4">
-          <span
-            className={cn(
-              "block h-30 phone:h-49 low:phone:h-40 short:phone:h-24",
-              half.pale && "bg-text",
-            )}
-          >
+          <span className={cn("block h-30 phone:h-49 low:phone:h-24", half.pale && "bg-text")}>
             {/* biome-ignore lint/performance/noImgElement: local previews gain nothing from next/image */}
             <img src={half.src} alt="" className="block size-full object-contain" />
           </span>

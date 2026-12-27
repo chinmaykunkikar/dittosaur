@@ -7,7 +7,7 @@ import type { Source } from "@/lib/db/schema";
 import type { Kind } from "@/lib/match/kind";
 import type { Stock } from "@/lib/search/stock";
 import type { Scene } from "@/lib/search/useSearch";
-import { FILTER_LABELS, type FilterKey, filtered } from "@/lib/search/views";
+import { FILTER_LABELS, type FilterKey, filtered, filterOn, textIn } from "@/lib/search/views";
 import { plural } from "@/lib/search/wording";
 import type { Stop } from "@/lib/tidy/round";
 import { type CopySet, isUnfinished } from "@/lib/tidy/status";
@@ -39,18 +39,16 @@ function placeholderFor(kind: Kind, on: FilterKey | undefined): string {
 
 export function Bar(props: Props) {
   const { field, source, stock, images, scene, sets, onTidy, onType, onFilter } = props;
-  const { view, laid } = scene;
+  const { laid } = scene;
   const waiting = sets?.filter(isUnfinished).length ?? 0;
-  let on: FilterKey | undefined;
-  if (view.type === "filter") on = view.key;
-  if (view.type === "search") on = view.within;
+  const on = filterOn(scene.trail);
 
   return (
     <header className="flex flex-wrap border-b border-border bg-surface wide:flex-nowrap wide:items-stretch">
       <ProjectMenu source={source} summary={plural(images, "image")} sets={sets} onTidy={onTidy} />
       <SearchField
         field={field}
-        value={view.type === "search" ? view.text : ""}
+        value={textIn(scene.trail)}
         onType={onType}
         placeholder={placeholderFor(scene.kind, on)}
         label="Type a file name, or paste an icon or SVG code"
@@ -68,6 +66,7 @@ export function Bar(props: Props) {
             <button
               key={key}
               type="button"
+              data-filter={key}
               disabled={count === 0}
               aria-pressed={on === key}
               onClick={() => onFilter(key)}

@@ -9,7 +9,15 @@ import { previewUrl } from "@/lib/search/preview";
 import { type Ink, inkOf } from "./ink";
 import { cutOut, type GivenPicture } from "./picture";
 import type { Item, Stocks } from "./stock";
-import { type Context, type FilterKey, type Laid, layOut, type View } from "./views";
+import {
+  type Context,
+  type FilterKey,
+  filterOn,
+  type Laid,
+  layOut,
+  underPopover,
+  type View,
+} from "./views";
 
 export type Inks = { mine: Ink; theirs: Ink | null };
 
@@ -61,7 +69,7 @@ function settle(old: View[], wanted: Kind, context: Context, held?: number): Set
   const view = trail.at(-1) ?? ALL;
   const tab = context.stocks[wanted].items.length > 0 ? wanted : firstKind(context.stocks);
   const kind = kindShown(view, tab);
-  const laid = layOut(view, kind, context);
+  const laid = layOut(view, kind, context, trail.at(-2));
   const kept = held === undefined ? undefined : context.stocks[kind].byId.get(held);
   return { tab, kind, trail, view, laid, chosen: kept ?? laid.first };
 }
@@ -108,9 +116,10 @@ export function useSearch(context: Context, sourceId: number) {
     (view: View) => {
       setProblem(null);
       const { trail } = current.current;
-      const top = trail.at(-1);
-      const replaces = view.type === top?.type && (view.type === "search" || view.type === "check");
-      const before = replaces ? trail.slice(0, -1) : trail;
+      const isOverWall = view.type === "search" || (view.type === "pick" && view.onWall);
+      const under = isOverWall ? underPopover(trail) : trail;
+      const isAgain = view.type === "search" || view.type === "check";
+      const before = isAgain && view.type === under.at(-1)?.type ? under.slice(0, -1) : under;
       return present(view.type === "all" ? [] : [...before, view]);
     },
     [present],
@@ -123,10 +132,7 @@ export function useSearch(context: Context, sourceId: number) {
 
   const type = useCallback(
     (text: string) => {
-      const { view } = current.current;
-      let within: FilterKey | undefined;
-      if (view.type === "filter") within = view.key;
-      if (view.type === "search") within = view.within;
+      const within = filterOn(current.current.trail);
       if (text.trim()) void open({ type: "search", text, within });
       else if (within) back();
       else void open(ALL);
@@ -155,10 +161,10 @@ export function useSearch(context: Context, sourceId: number) {
   );
 
   const pick = useCallback(
-    async (item: Item) => {
+    async (item: Item, onWall = false) => {
       const mine = ++turn.current;
       const near = await fetchSimilar(queries, item.id).catch(() => null);
-      if (mine === turn.current) await open({ type: "pick", item, near });
+      if (mine === turn.current) await open({ type: "pick", item, near, onWall });
     },
     [open, queries],
   );

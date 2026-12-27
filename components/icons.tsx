@@ -8,4 +8,5 @@ export {
   Delete,
   Search,
   TriangleAlert,
+  X,
 } from "lucide-react";

@@ -15,6 +15,8 @@ export const WAYS: Record<string, [number, number]> = {
 const OPEN_LAYERS =
   "[role=dialog]:not([data-state=closed]),[role=menu]:not([data-state=closed]),[data-tidy],[data-colours]";
 
+const TEXT = "input, textarea, select, [contenteditable]";
+
 type Spot = { item: Item; x: number; y: number };
 
 type Options = {
@@ -22,8 +24,9 @@ type Options = {
   wall: RefObject<Wall | null>;
   stock: Stock;
   search: Search;
-  copy: (item: Item) => void;
-  copyPlace: (() => void) | null;
+  pick: (item: Item) => void;
+  dismiss: () => boolean;
+  show: (item: Item) => void;
   say: (item: Item) => void;
 };
 
@@ -67,8 +70,9 @@ export function useKeys(options: Options): void {
 
   useEffect(() => {
     const step = (way: [number, number]) => {
-      const { stock, wall, search, say } = latest.current;
+      const { stock, wall, search, pick, say } = latest.current;
       const { laid, chosen, view } = search.scene;
+      const isOpenOnWall = view.type === "pick" && view.onWall;
       if (laid.groups) {
         const spots = tileSpots(stock);
         const to = stepFrom(chosen, spots, way) ?? spots[0]?.item;
@@ -83,27 +87,30 @@ export function useKeys(options: Options): void {
       if (!wall.current) return;
       const spots = wallSpots(stock, wall.current, laid.keep);
       const topLeft = [...spots].sort((a, b) => a.x + a.y * 3 - b.x - b.y * 3)[0]?.item;
-      const to = stepFrom(chosen ?? wall.current.hovered, spots, way) ?? topLeft;
+      const { hovered } = wall.current;
+      const from = isOpenOnWall ? (hovered ?? chosen) : (chosen ?? hovered);
+      const to = stepFrom(from, spots, way) ?? topLeft;
       if (!to) return;
+      if (isOpenOnWall) pick(to);
       if (view.type === "search") void search.choose(to);
       wall.current.goTo(to);
       say(to);
     };
 
     const leave = () => {
-      const { field, wall, search } = latest.current;
+      const { field, wall, search, dismiss } = latest.current;
+      if (dismiss()) return;
       if (search.scene.view.type === "all" && wall.current?.hovered) wall.current.lookAway();
       else void search.open({ type: "all" });
       field.current?.focus();
     };
 
     const enter = (tile: HTMLElement | null) => {
-      const { stock, wall, search, copy, copyPlace } = latest.current;
+      const { stock, wall, search, pick, show } = latest.current;
       const item = tile ? stock.byId.get(Number(tile.dataset.tile)) : search.scene.chosen;
       if (tile && item) void search.choose(item);
-      if (item) copy(item);
-      else if (copyPlace) copyPlace();
-      else if (wall.current?.hovered) void search.pick(wall.current.hovered);
+      if (item) show(item);
+      else if (wall.current?.hovered) pick(wall.current.hovered);
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -127,7 +134,8 @@ export function useKeys(options: Options): void {
       const tile = on.matches("[data-tile]") ? on : null;
       const typing = on === field.current;
       const free = typing || tile !== null || on === document.body || on.id === "wall";
-      if (!free) return;
+      const isPrintable = e.key.length === 1 && e.key !== " ";
+      if (!free && (!isPrintable || on.matches(TEXT))) return;
       const way = WAYS[e.key];
       const sideways = e.key === "ArrowLeft" || e.key === "ArrowRight";
       const caret = typing && field.current?.value && !roaming.current && sideways;
@@ -138,7 +146,7 @@ export function useKeys(options: Options): void {
       } else if (e.key === "Enter") {
         e.preventDefault();
         enter(tile);
-      } else if (e.key.length === 1 && e.key !== " ") {
+      } else if (isPrintable) {
         roaming.current = false;
         if (!typing) field.current?.focus();
       }

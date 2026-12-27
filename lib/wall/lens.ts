@@ -111,7 +111,7 @@ export function easeLens(
   return { lens: next, still: isStill(next) };
 }
 
-function edgeOf(layout: WallLayout): number {
+export function edgeOf(layout: WallLayout): number {
   return (layout.size * (1 + extraOf(layout)) * FRAME) / 2 + 2;
 }
 

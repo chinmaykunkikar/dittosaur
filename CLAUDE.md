@@ -180,7 +180,7 @@ app/
   api/**            Route handlers, zod-validated
 components/
   Shell.tsx         Decides between first run, indexing and the page
-  search/           The page: bar, tabs, wall, matches, overlay, panel
+  search/           The page: bar, tabs, wall, matches, overlay, the details beside an icon
   colours/          The Colours tab: wall, answers, lists, the merge
   tidy/             Tidying up copies: the round, the hand-over, the ending
   projects/         Choosing a project: the picker, its dialog, the first-run screen

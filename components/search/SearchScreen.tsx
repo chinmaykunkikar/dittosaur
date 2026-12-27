@@ -6,12 +6,12 @@ import { cn } from "@/lib/cn";
 import { holdsColour } from "@/lib/colour/ask";
 import type { Source } from "@/lib/db/schema";
 import { useCopying } from "@/lib/hooks/useCopying";
+import { useIsPhone } from "@/lib/hooks/useIsPhone";
 import { useLingering } from "@/lib/hooks/useLingering";
 import { usePalette } from "@/lib/queries/colours";
 import { useMeanings, useRefreshStock, useThumbs } from "@/lib/queries/stock";
 import { useCarriedMerges, useSets } from "@/lib/queries/tidy";
 import { svgPicture } from "@/lib/search/picture";
-import { previewUrl } from "@/lib/search/preview";
 import type { Item, Stock, Stocks } from "@/lib/search/stock";
 import { useKeys } from "@/lib/search/useKeys";
 import { usePastedText } from "@/lib/search/usePastedText";
@@ -19,44 +19,28 @@ import { usePictureInput } from "@/lib/search/usePictureInput";
 import { useSearch } from "@/lib/search/useSearch";
 import { matchHeadline, placeText, plural, shortProject, usesText } from "@/lib/search/wording";
 import type { Stop } from "@/lib/tidy/round";
-import type { Thumbs } from "@/lib/wall/thumbs";
 import type { Wall } from "@/lib/wall/wall";
 import { ColourScreen } from "../colours/ColourScreen";
-import { TextLink } from "../tidy/parts";
 import { TidyUp } from "../tidy/TidyUp";
+import type { SceneProps } from "./Answer";
 import { Bar } from "./Bar";
 import { Checked } from "./Checked";
 import type { Spot } from "./flight";
+import { HoverLabel } from "./HoverLabel";
 import { IconWall } from "./IconWall";
 import { countTabs, KindTabs, type Tab } from "./KindTabs";
 import { Matches } from "./Matches";
-import { Panel } from "./Panel";
+import { ColoursNotice, DropHere, Notice } from "./Notices";
+import { PasteLine } from "./PasteLine";
+import { Popped } from "./Popped";
+import { Strip } from "./Strip";
 import { ThumbUrls } from "./Thumb";
+import { useBeside } from "./useBeside";
+import { useThumbUrls } from "./useThumbUrls";
 import { useWave } from "./useWave";
 
 const LEAVING_MS = 120;
 const TYPING_PAUSE_MS = 600;
-
-function useThumbUrls(thumbs: Thumbs | undefined): (item: Item) => string {
-  const { urlOf, forget } = useMemo(() => {
-    const urls = new Map<number, string>();
-    return {
-      urlOf(item: Item) {
-        const blob = thumbs?.blobs.get(item.id);
-        if (!blob) return previewUrl(item);
-        const url = urls.get(item.id) ?? URL.createObjectURL(blob);
-        urls.set(item.id, url);
-        return url;
-      },
-      forget() {
-        for (const url of urls.values()) URL.revokeObjectURL(url);
-        urls.clear();
-      },
-    };
-  }, [thumbs]);
-  useEffect(() => forget, [forget]);
-  return urlOf;
-}
 
 function originIn(wall: RefObject<Wall | null>, stock: Stock) {
   return (id: number): Spot | null => {
@@ -87,7 +71,6 @@ export function SearchScreen({ source, stocks }: Props) {
   const stock = stocks[scene.kind];
   const urlOf = useThumbUrls(thumbs.data);
   const { copied, copy: copyText } = useCopying(setSpoken);
-  const copy = useCallback((item: Item) => copyText(item.written), [copyText]);
   const isCounted = Boolean(source.lastIndexedAt);
   const found = useSets(source.id).data;
   const sets = isCounted ? found : undefined;
@@ -104,6 +87,8 @@ export function SearchScreen({ source, stocks }: Props) {
   const origin = useMemo(() => originIn(wall, stock), [stock]);
   const say = useCallback((item: Item) => setSpoken(`${item.name}, ${usesText(item)}`), []);
   const focusField = () => field.current?.focus();
+  const isPhone = useIsPhone();
+  const beside = useBeside({ isPhone, search, wall });
   const refreshStock = useRefreshStock(source.id);
   const leaveTidyUp = () => {
     setTidying(null);
@@ -136,7 +121,23 @@ export function SearchScreen({ source, stocks }: Props) {
     focusField();
   };
   const deselect = () => {
-    if (view.type === "pick" && getSelection()?.type !== "Range") goHome();
+    if (getSelection()?.type === "Range" || beside.dismiss()) return;
+    if (view.type === "pick") goHome();
+  };
+  const announce = (item: Item) =>
+    setSpoken(`${item.name}, ${usesText(item)}. Press Tab for the details.`);
+  const pick = (item: Item) => {
+    beside.pick(item);
+    announce(item);
+  };
+  const show = (item: Item) => {
+    beside.show(item);
+    if (view.type === "search") announce(item);
+  };
+  const openSimilar = (item: Item) => {
+    beside.forget();
+    void search.pick(item);
+    if (!isPhone) focusField();
   };
   const place = view.type === "check" && !chosen ? view.check.match.place : null;
   useKeys({
@@ -144,20 +145,22 @@ export function SearchScreen({ source, stocks }: Props) {
     wall,
     stock,
     search,
-    copy,
-    copyPlace: place ? () => copyText(place.path) : null,
+    pick,
+    dismiss: () => beside.dismiss(true),
+    show,
     say,
   });
 
   const { title, groups } = scene.laid;
+  const isOpen = beside.pop !== null;
   useEffect(() => {
-    if (view.type !== "search" || !title) return;
+    if (view.type !== "search" || !title || isOpen) return;
     const next = chosen
-      ? `${chosen.name} is chosen. Press Enter to copy its path.`
+      ? `${chosen.name} is chosen. Press Enter for the details.`
       : "Nothing is chosen.";
     const timer = setTimeout(() => setSpoken(`${title}. ${next}`), TYPING_PAUSE_MS);
     return () => clearTimeout(timer);
-  }, [view, title, chosen]);
+  }, [view, title, chosen, isOpen]);
 
   const hasNearest = Boolean(groups?.length);
   useEffect(() => {
@@ -166,15 +169,39 @@ export function SearchScreen({ source, stocks }: Props) {
     const suggested = place && placeText(place, true);
     const about = suggested && `${suggested.title}: ${place.path}. ${suggested.note}`;
     const path = chosen ? `${chosen.written}.` : about;
-    setSpoken(path ? `${headline}. ${path} Press Enter to copy the path.` : headline);
+    setSpoken(path ? `${headline}. ${path}` : headline);
   }, [view, chosen, place, project, hasNearest]);
+
+  const shared: SceneProps = {
+    scene,
+    stock,
+    sets,
+    label: source.label,
+    project,
+    reach: source.reach,
+    problem: search.problem,
+    checking: search.checking,
+    copied,
+    origin,
+    onCopyText: copyText,
+    onOpen: openSimilar,
+    onTidy: setTidying,
+    say: setSpoken,
+    onChooseFile: chooseFile,
+    onSample: ({ name, svg }) => {
+      void search.check(svgPicture(svg, name));
+      focusField();
+    },
+  };
+  const hasStrip = !isPhone && (shown?.view.type === "check" || shown?.view.type === "pick");
+  const isUnderSheet = isPhone && isOpen;
 
   return (
     <ThumbUrls value={urlOf}>
       <div
         inert={isTidying || isOnColours}
         className={cn(
-          "grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] phone:grid-cols-[minmax(0,1fr)_21.25rem] phone:grid-rows-[auto_minmax(0,1fr)] wide:grid-cols-[minmax(0,1fr)_22.5rem] wide:grid-rows-[4rem_minmax(0,1fr)] full:grid-cols-[minmax(0,1fr)_25rem]",
+          "grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] phone:grid-cols-[minmax(0,1fr)_auto] wide:grid-rows-[4rem_minmax(0,1fr)]",
           (isTidying || isOnColours) && "isolate",
         )}
       >
@@ -187,12 +214,12 @@ export function SearchScreen({ source, stocks }: Props) {
           sets={sets}
           onTidy={setTidying}
           onType={search.type}
-          onFilter={search.toggleFilter}
+          onFilter={(key) => beside.reopen(key) || search.toggleFilter(key)}
         />
         <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
           <Wordmark />
         </p>
-        <main className="flex min-h-0 min-w-0 flex-col bg-surface">
+        <main className="flex min-h-0 min-w-0 flex-col bg-surface [--line:3rem] phone:col-span-2">
           <KindTabs
             counts={countTabs(stocks, palette?.colours.length, scene.laid.found)}
             shown={wantsColours ? "colour" : scene.kind}
@@ -208,17 +235,25 @@ export function SearchScreen({ source, stocks }: Props) {
               keep={scene.laid.keep}
               marked={scene.laid.groups ? null : chosen}
               covered={scene.laid.groups !== null}
-              onPick={(item) => {
-                void search.pick(item);
-                focusField();
-              }}
+              onPick={pick}
               onEmpty={deselect}
               onColumns={setColumns}
+              isUnderSheet={isUnderSheet}
+              foot={(hovered) => (
+                <>
+                  <HoverLabel item={hovered === beside.pop?.item ? null : hovered} wall={wall} />
+                  <PasteLine
+                    {...shared}
+                    kind={scene.kind}
+                    isHome={!groups && view.type !== "filter"}
+                  />
+                </>
+              )}
             />
             <canvas
               ref={arrival}
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 size-full phone:h-[calc(100%-2.25rem)]"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100%-3rem)] w-full"
             />
             <Notice
               count={stock.items.length}
@@ -233,8 +268,13 @@ export function SearchScreen({ source, stocks }: Props) {
                 columns={columns}
                 rowHeight={wall.current?.layout.stepY ?? 1}
                 origin={origin}
-                onChoose={search.choose}
-                onOpen={search.pick}
+                strip={hasStrip ? <Strip {...shared} scene={shown} /> : null}
+                isUnderSheet={isUnderSheet}
+                onChoose={(item) => {
+                  void search.choose(item);
+                  show(item);
+                }}
+                onOpen={openSimilar}
                 onBack={() => {
                   search.back();
                   focusField();
@@ -256,32 +296,7 @@ export function SearchScreen({ source, stocks }: Props) {
             ) : null}
           </div>
         </main>
-        <aside
-          aria-label="Details"
-          className="relative overflow-hidden border-t border-border bg-sunken phone:border-t-0 phone:border-l"
-        >
-          <Panel
-            scene={scene}
-            stock={stock}
-            sets={sets}
-            label={source.label}
-            project={project}
-            reach={source.reach}
-            problem={search.problem}
-            checking={search.checking}
-            copied={copied}
-            origin={origin}
-            onCopyText={copyText}
-            onOpen={search.pick}
-            onTidy={setTidying}
-            say={setSpoken}
-            onChooseFile={chooseFile}
-            onSample={({ name, svg }) => {
-              void search.check(svgPicture(svg, name));
-              focusField();
-            }}
-          />
-        </aside>
+        <Popped {...beside} isPhone={isPhone} wall={wall} shared={shared} />
         <p role="status" className="sr-only">
           {spoken}
         </p>
@@ -312,61 +327,5 @@ export function SearchScreen({ source, stocks }: Props) {
       ) : null}
       {over ? <DropHere /> : null}
     </ThumbUrls>
-  );
-}
-
-type ColoursNoticeProps = {
-  project: string;
-  isEmpty: boolean;
-  hasFailed: boolean;
-  onRetry: () => void;
-};
-
-function ColoursNotice({ project, isEmpty, hasFailed, onRetry }: ColoursNoticeProps) {
-  let text = `Reading the colours in ${project}’s code. The first time can take a few seconds.`;
-  if (isEmpty) text = `There are no colours in ${project}’s code yet.`;
-  if (hasFailed) text = "The colours couldn’t be read.";
-  return (
-    <div role="status" className="absolute inset-0 z-3 bg-surface px-5 pt-4.5 text-lg">
-      <p className="max-w-[44ch] text-pretty">{text}</p>
-      {hasFailed ? (
-        <TextLink onClick={onRetry} className="mt-3">
-          Try again
-        </TextLink>
-      ) : null}
-    </div>
-  );
-}
-
-type NoticeProps = { count: number; project: string; ready: boolean; failed: boolean };
-
-function Notice({ count, project, ready, failed }: NoticeProps) {
-  let text: string | null = null;
-  if (count === 0) {
-    text = `No images in ${project} yet. Dittosaur looks for SVG, PNG, JPG, WebP and GIF files.`;
-  } else if (failed) {
-    text = "The images couldn’t be loaded. Check that Dittosaur is still running, then reload.";
-  } else if (!ready) {
-    text = `Loading ${plural(count, "image")}…`;
-  }
-  if (!text) return null;
-  return (
-    <p
-      role="status"
-      className="absolute inset-x-5 top-4.5 max-w-[44ch] animate-[appear_160ms_300ms_both] text-lg text-pretty"
-    >
-      {text}
-    </p>
-  );
-}
-
-function DropHere() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-30 flex animate-appear items-center justify-center bg-sunken-2/90"
-    >
-      <p className="text-hero font-bold">Drop it</p>
-    </div>
   );
 }

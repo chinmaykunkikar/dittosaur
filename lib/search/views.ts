@@ -22,7 +22,7 @@ export type View =
   | { type: "all" }
   | { type: "filter"; key: FilterKey }
   | { type: "search"; text: string; within?: FilterKey }
-  | { type: "pick"; item: Item; near: Near | null }
+  | { type: "pick"; item: Item; near: Near | null; onWall?: boolean }
   | { type: "check"; check: Check };
 
 export type Group = { title: string; items: Item[]; lead?: boolean; total: number; count: string };
@@ -30,6 +30,7 @@ export type Group = { title: string; items: Item[]; lead?: boolean; total: numbe
 export type Laid = {
   keep: Set<Item> | null;
   groups: Group[] | null;
+  similar?: Group[];
   first: Item | null;
   count?: number;
   found?: Record<Kind, number>;
@@ -54,6 +55,22 @@ export function filtered(stock: Stock, key: FilterKey): Item[] {
   return key === "copies" ? stock.repeated : stock.unused;
 }
 
+export function underPopover(trail: View[]): View[] {
+  const top = trail.at(-1);
+  return top?.type === "pick" && top.onWall ? trail.slice(0, -1) : trail;
+}
+
+export function filterOn(trail: View[]): FilterKey | undefined {
+  const view = underPopover(trail).at(-1);
+  if (view?.type === "filter") return view.key;
+  return view?.type === "search" ? view.within : undefined;
+}
+
+export function textIn(trail: View[]): string {
+  const view = underPopover(trail).at(-1);
+  return view?.type === "search" ? view.text : "";
+}
+
 export const FILTER_LABELS: Record<FilterKey, string> = {
   copies: "duplicates",
   unused: "unreferenced images",
@@ -74,7 +91,7 @@ function distinct(drafts: Draft[], limit: number): Group[] {
   });
 }
 
-export function layOut(view: View, kind: Kind, shared: Context): Laid {
+export function layOut(view: View, kind: Kind, shared: Context, under?: View): Laid {
   const context: Local = { ...shared, kind, stock: shared.stocks[kind] };
   if (view.type === "all") return { keep: null, groups: null, first: null };
   if (view.type === "filter") {
@@ -82,7 +99,15 @@ export function layOut(view: View, kind: Kind, shared: Context): Laid {
     return { keep: new Set(list), groups: null, first: null, count: list.length };
   }
   if (view.type === "search") return layOutSearch(view, context);
-  if (view.type === "pick") return layOutPick(view, context);
+  if (view.type === "pick") {
+    const laid = layOutPick(view, context);
+    if (!view.onWall) return laid;
+    const isNarrowed = under?.type === "filter" || under?.type === "search";
+    const below = isNarrowed ? layOut(under, kind, shared) : null;
+    const { count, found } = below ?? {};
+    const keep = below?.keep?.size ? below.keep : null;
+    return { ...laid, keep, groups: null, similar: laid.groups ?? [], count, found };
+  }
   return layOutCheck(view.check, context);
 }
 

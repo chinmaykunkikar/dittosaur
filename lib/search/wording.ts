@@ -76,22 +76,36 @@ export function placeText({ named, agree, of, type, coloured }: Place, alone: bo
   return { title, note: named ? reason : `${reason} Give it a name yourself.` };
 }
 
+const LOOKS_ALIKE = ["Look-alikes", "Other sizes and styles"];
+
+function countAlike(groups: Group[]): number {
+  return groups
+    .filter(({ title }) => LOOKS_ALIKE.includes(title))
+    .reduce((sum, { total }) => sum + total, 0);
+}
+
+export function similarText(copies: number, groups: Group[], kind: Kind): string | null {
+  const alike = countAlike(groups);
+  if (copies > 0) return `Show ${plural(copies, "exact copy", "exact copies")}`;
+  if (alike > 0) return `Show ${plural(alike, `similar ${kind}`)}`;
+  return groups.length > 0 ? "Show similar names" : null;
+}
+
 export function pickHeadline(
   copies: number,
   groups: Group[],
   compared: boolean,
   kind: Kind,
   project: string,
+  where = "below",
 ): Headline {
   if (copies > 0) {
     const note = `This ${kind} is saved ${copies + 1} times.`;
     return { tone: "plain", title: plural(copies, "exact copy", "exact copies"), note };
   }
-  const alike = groups
-    .filter((g) => g.title === "Look-alikes" || g.title === "Other sizes and styles")
-    .reduce((sum, g) => sum + g.total, 0);
+  const alike = countAlike(groups);
   if (alike > 0) {
-    const note = "Pick one on the left to compare.";
+    const note = `Pick one ${where} to compare.`;
     return { tone: "plain", title: plural(alike, `similar ${kind}`), note };
   }
   if (!compared) {
