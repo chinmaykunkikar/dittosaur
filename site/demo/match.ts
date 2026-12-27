@@ -8,13 +8,11 @@ import {
   unpackStock,
 } from "@/lib/match/answer";
 import { extensionOf, isAllowedExt } from "@/lib/match/ext";
-import { type KnownNames, readKnownNames, readKnownSheet } from "@/lib/match/known-icons";
 import type { KnownDrawing, StockShape } from "@/lib/match/verdict";
 import type { Meaning } from "@/lib/search/stock";
-import { type DemoShape, demoJson, load } from "./data";
+import { type DemoShape, demoJson } from "./data";
 import { drawParts, drawPicture } from "./draw";
-
-type Known = { side: number; across: number; drawings: number[]; icons: KnownNames };
+import { readDrawings, readNames } from "./drawings";
 
 const MOST_BYTES = 10 * 1024 * 1024;
 
@@ -36,24 +34,21 @@ function demoStock(): Promise<StockShape[]> {
   return stock;
 }
 
-async function readDrawings(): Promise<KnownDrawing[]> {
-  const [{ side, across, drawings, icons }, sheet] = await Promise.all([
-    demoJson<Known>("known"),
-    load("/demo/known.png")
-      .then((res) => res.blob())
-      .then((blob) => createImageBitmap(blob, { colorSpaceConversion: "none" })),
-  ]);
-  const { width, height } = sheet;
-  const context = new OffscreenCanvas(width, height).getContext("2d");
-  if (!context) throw new Error("canvas is not available");
-  context.drawImage(sheet, 0, 0);
-  const { data } = context.getImageData(0, 0, width, height);
-  const px = Uint8Array.from({ length: width * height }, (_, i) => data[i * 4] ?? 0);
-  return readKnownSheet({ side, across, drawings, px, width }, readKnownNames(icons));
+function drawingsFromWorker(): Promise<KnownDrawing[]> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL("./drawings.worker.ts", import.meta.url), { type: "module" });
+    const settle = (drawings: KnownDrawing[] | null) => {
+      worker.terminate();
+      if (drawings) resolve(drawings);
+      else reject(new Error("the worker could not read the drawings"));
+    };
+    worker.onmessage = (e: MessageEvent<KnownDrawing[] | null>) => settle(e.data);
+    worker.onerror = () => settle(null);
+  });
 }
 
 export function demoDrawings(): Promise<KnownDrawing[]> {
-  known ??= readDrawings();
+  known ??= drawingsFromWorker().catch(readDrawings);
   known.catch(() => {
     known = undefined;
   });
@@ -61,8 +56,7 @@ export function demoDrawings(): Promise<KnownDrawing[]> {
 }
 
 export async function demoMeanings(): Promise<Meaning[]> {
-  const { icons } = await demoJson<Known>("known");
-  return readKnownNames(icons).map(({ words, tags }) => [words, tags]);
+  return (await readNames()).map(({ words, tags }) => [words, tags]);
 }
 
 export async function demoSimilar(id: number): Promise<Near | null> {

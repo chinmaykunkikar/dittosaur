@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Providers from "@/app/providers";
+import { Mark } from "@/components/Mark";
 import { Command } from "@/site/components/Command";
 import { COMMAND, GHOST } from "@/site/components/links";
-import { Mark } from "@/site/components/Mark";
 import { Demo } from "@/site/demo/Demo";
+import { ShowAround } from "@/site/demo/ShowAround";
 
 export const metadata: Metadata = {
   title: "Demo",
@@ -36,10 +37,11 @@ export default function TryPage() {
             </a>
             , an open source blogging app. What you paste stays in your browser.
           </p>
+          <ShowAround />
           <Command
             command={COMMAND}
             compact
-            className="ml-auto min-h-12 bg-white/12 hover:bg-white/20 max-phone:gap-3 max-phone:pl-4 max-phone:[&_code]:text-sm"
+            className="max-wide:ml-auto min-h-12 bg-white/12 hover:bg-white/20 max-phone:gap-3 max-phone:pl-4 max-phone:[&_code]:text-sm"
           />
         </aside>
         <Demo />

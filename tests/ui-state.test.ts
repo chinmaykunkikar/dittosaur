@@ -41,4 +41,19 @@ describe("saved UI state from older versions", () => {
     expect([...kept.keys()]).toEqual(["dittosaur:ui"]);
     vi.unstubAllGlobals();
   });
+
+  it("keeps the place in the tour, and starts over on request", async () => {
+    vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: () => {} } });
+    vi.resetModules();
+    const { useExplorerStore } = await import("@/lib/store");
+    const { learnStep, endTour, startTour } = useExplorerStore.getState();
+    learnStep("paste");
+    learnStep("paste");
+    expect(useExplorerStore.getState().tour).toEqual({ isOver: false, known: ["paste"] });
+    endTour();
+    expect(useExplorerStore.getState().tour.isOver).toBe(true);
+    startTour();
+    expect(useExplorerStore.getState().tour).toEqual({ isOver: false, known: [] });
+    vi.unstubAllGlobals();
+  });
 });

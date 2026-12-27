@@ -12,16 +12,19 @@ import { usePalette } from "@/lib/queries/colours";
 import { useMeanings, useRefreshStock, useThumbs } from "@/lib/queries/stock";
 import { useCarriedMerges, useSets } from "@/lib/queries/tidy";
 import { svgPicture } from "@/lib/search/picture";
+import { type SAMPLES, STAR } from "@/lib/search/samples";
 import type { Item, Stock, Stocks } from "@/lib/search/stock";
 import { useKeys } from "@/lib/search/useKeys";
 import { usePastedText } from "@/lib/search/usePastedText";
 import { usePictureInput } from "@/lib/search/usePictureInput";
 import { useSearch } from "@/lib/search/useSearch";
+import type { FilterKey } from "@/lib/search/views";
 import { matchHeadline, placeText, plural, shortProject, usesText } from "@/lib/search/wording";
 import type { Stop } from "@/lib/tidy/round";
 import type { Wall } from "@/lib/wall/wall";
 import { ColourScreen } from "../colours/ColourScreen";
 import { TidyUp } from "../tidy/TidyUp";
+import { Tour } from "../tour/Tour";
 import type { SceneProps } from "./Answer";
 import { Bar } from "./Bar";
 import { Checked } from "./Checked";
@@ -58,6 +61,7 @@ export function SearchScreen({ source, stocks }: Props) {
   const thumbs = useThumbs(source.id);
   const meanings = useMeanings().data;
   const [columns, setColumns] = useState(8);
+  const [pointed, setPointed] = useState<Item | null>(null);
   const [spoken, setSpoken] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const wall = useRef<Wall | null>(null);
@@ -86,8 +90,11 @@ export function SearchScreen({ source, stocks }: Props) {
   const arrival = useWave(wall, thumbs.data, stock.items, source.id);
   const origin = useMemo(() => originIn(wall, stock), [stock]);
   const say = useCallback((item: Item) => setSpoken(`${item.name}, ${usesText(item)}`), []);
-  const focusField = () => field.current?.focus();
   const isPhone = useIsPhone();
+  const focusField = () => {
+    const target = isPhone ? document.getElementById("wall") : field.current;
+    target?.focus({ preventScroll: true });
+  };
   const beside = useBeside({ isPhone, search, wall });
   const refreshStock = useRefreshStock(source.id);
   const leaveTidyUp = () => {
@@ -137,7 +144,20 @@ export function SearchScreen({ source, stocks }: Props) {
   const openSimilar = (item: Item) => {
     beside.forget();
     void search.pick(item);
-    if (!isPhone) focusField();
+    focusField();
+  };
+  const toggleFilter = (key: FilterKey) => {
+    if (!beside.reopen(key)) search.toggleFilter(key);
+  };
+  const trySample = ({ name, svg }: (typeof SAMPLES)[number]) => {
+    void search.check(svgPicture(svg, name));
+    focusField();
+  };
+  const startTour = () => {
+    setTidying(null);
+    setColourAsked(null);
+    void search.open({ type: "all" }, "icon");
+    focusField();
   };
   const place = view.type === "check" && !chosen ? view.check.match.place : null;
   useKeys({
@@ -188,11 +208,9 @@ export function SearchScreen({ source, stocks }: Props) {
     onTidy: setTidying,
     say: setSpoken,
     onChooseFile: chooseFile,
-    onSample: ({ name, svg }) => {
-      void search.check(svgPicture(svg, name));
-      focusField();
-    },
+    onSample: trySample,
   };
+  const hasTour = stocks.icon.items.length > 0;
   const hasStrip = !isPhone && (shown?.view.type === "check" || shown?.view.type === "pick");
   const isUnderSheet = isPhone && isOpen;
 
@@ -210,12 +228,31 @@ export function SearchScreen({ source, stocks }: Props) {
           source={source}
           stock={stock}
           images={stocks.icon.items.length + stocks.picture.items.length}
+          hasTour={hasTour}
           scene={scene}
           sets={sets}
           onTidy={setTidying}
           onType={search.type}
-          onFilter={(key) => beside.reopen(key) || search.toggleFilter(key)}
+          onFilter={toggleFilter}
         />
+        {hasTour ? (
+          <Tour
+            sourceId={source.id}
+            scene={scene}
+            context={context}
+            isPhone={isPhone}
+            isAnswerOpen={!isPhone || beside.pop?.way === "answer"}
+            isTidying={isTidying}
+            isAway={isTidying || wantsColours || over || search.checking || !thumbs.data}
+            wall={wall}
+            onStart={startTour}
+            onTry={() => trySample(STAR)}
+            onHome={goHome}
+            onShowCopies={() => toggleFilter("copies")}
+            onPoint={setPointed}
+            onLetGo={focusField}
+          />
+        ) : null}
         <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
           <Wordmark />
         </p>
@@ -233,7 +270,7 @@ export function SearchScreen({ source, stocks }: Props) {
               items={stock.items}
               thumbs={thumbs.data}
               keep={scene.laid.keep}
-              marked={scene.laid.groups ? null : chosen}
+              marked={scene.laid.groups ? null : (chosen ?? pointed)}
               covered={scene.laid.groups !== null}
               onPick={pick}
               onEmpty={deselect}

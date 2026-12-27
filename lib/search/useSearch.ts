@@ -113,14 +113,14 @@ export function useSearch(context: Context, sourceId: number) {
   }, []);
 
   const open = useCallback(
-    (view: View) => {
+    (view: View, wanted?: Kind) => {
       setProblem(null);
       const { trail } = current.current;
       const isOverWall = view.type === "search" || (view.type === "pick" && view.onWall);
       const under = isOverWall ? underPopover(trail) : trail;
       const isAgain = view.type === "search" || view.type === "check";
       const before = isAgain && view.type === under.at(-1)?.type ? under.slice(0, -1) : under;
-      return present(view.type === "all" ? [] : [...before, view]);
+      return present(view.type === "all" ? [] : [...before, view], undefined, wanted);
     },
     [present],
   );

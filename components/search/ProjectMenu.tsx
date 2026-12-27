@@ -17,6 +17,7 @@ type Props = {
   source: Source;
   summary: string;
   sets: CopySet[] | undefined;
+  hasTour?: boolean;
   onTidy: (stop: Stop) => void;
 };
 
@@ -32,13 +33,15 @@ function tidyNote(sets: CopySet[]): string {
 const ITEM =
   "flex cursor-pointer items-baseline gap-4 px-3 py-2 text-base outline-none data-[highlighted]:bg-sunken data-[disabled]:cursor-default data-[disabled]:text-text-3";
 
-export function ProjectMenu({ source, summary, sets = [], onTidy }: Props) {
+export function ProjectMenu({ source, summary, sets = [], hasTour, onTidy }: Props) {
   const [adding, setAdding] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
   const sources = useSources().data ?? [];
   const select = useExplorerStore((s) => s.setSelectedSource);
+  const isTourOver = useExplorerStore((s) => s.tour.isOver);
+  const startTour = useExplorerStore((s) => s.startTour);
   const reindex = useReindex(source.id);
   const remove = useRemoveSource(source.id);
   const indexed = source.lastIndexedAt ? relativeTime(source.lastIndexedAt) : "";
@@ -106,6 +109,7 @@ export function ProjectMenu({ source, summary, sets = [], onTidy }: Props) {
               disabled={sets.length === 0}
               onSelect={() => onTidy("next")}
             />
+            {isTourOver && hasTour ? <Action label="Show me around" onSelect={startTour} /> : null}
             <Action
               label={removing ? "Yes, remove it" : `Remove ${source.label}…`}
               note={remove.error?.message ?? (removing ? "Your files stay" : "")}

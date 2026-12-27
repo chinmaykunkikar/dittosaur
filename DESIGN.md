@@ -38,7 +38,7 @@ Frozen on 2026-12-27: fixes only. The Colours tab opens with "Paste a colour" an
 
 - White paper, soft warm greys and near-black ink. The colour on screen comes from the project's own icons.
 - `yours` (orange) and `theirs` (blue) appear only in the icon overlay, in the dots that label it, in the mark (two dinosaurs, one in each ink, dark where they share a body) and in the two t's of the name, `Wordmark`. `theirs` also frames matches on the wall, because both mean "what the project has".
-- `accent` is ink. Use it for the chosen tile, the main button (one at a time), a filter that is on, and focus.
+- `accent` is ink. Labels and the notes of the tour are ink too, because they float over the project's own colours. Use it for the chosen tile, the main button (one at a time), a filter that is on, and focus.
 - The certain verdicts ("already has it", "very like it") sit on ink. The unsure ones ("may have it") sit on `sunken-2`. "No clear match" has no band.
 - `ok`, `warn` and `danger` are for indexing, merges and errors. Pair them with words, never colour alone.
 - White or very light icons are shown on an ink square, on the wall, on tiles and in the details.
@@ -73,9 +73,19 @@ There is no sidebar. What you ask about opens next to where you asked, and the w
 - `Tab` goes from the icon into its details and `Shift+Tab` back out. Closing returns the focus to the icon.
 - Colours and the clean-up round keep a panel on the right, because their answer belongs to the whole wall.
 
+## The first visit
+
+Four notes, one at a time, each about something to do: paste an icon, read the answer, click any icon, look at the duplicates. The first one runs a real check with a star, so the answer comes before the explanation.
+
+- A note is an ink box with an arrow, and the dinosaur stands on it. It points at the thing it is about and never covers it. The page isn't dimmed and everything keeps working.
+- Doing the thing counts as reading the note. A note waits while something else is open, and leaves as soon as someone does what it says.
+- "Skip" and `Esc` end the tour for good in that browser. Until then it goes on where it was, after a reload and in another project. "Show me around" starts it again: in the project menu, and in the black bar of the demo.
+- A note says only what is true in this project. With no match it talks about the nearest shapes, and with no duplicates the last note is left out.
+- Four notes is the limit. Colours, the keyboard and the coding agent are not part of it.
+
 ## While it reads
 
-- The wall opens as soon as the images are read. A line under the bar says the code is still being read, and uses say "still reading the code" until it is done. Never show a zero that isn't final.
+- The wall opens as soon as the images are read. A line above the paste line says the code is still being read, and uses say "still reading the code" until it is done. Never show a zero that isn't final.
 - The overlay lines up on the part of a screenshot that matched. The answer says what was left out.
 - When nothing matches, say what was checked and what couldn't be: icons drawn in code, and icon packages.
 - A use is a row with the file, the line number and the line itself.
@@ -118,7 +128,7 @@ Two speeds:
 - **What people do all day is quick.** Entrances take 160 to 200ms, exits 120ms, and nothing waits before it responds. Names are readable at once; only the icon beside them flies. Arrow keys swap what is shown in place, without movement. Buttons shrink to 97% while pressed (the `press` utility).
 - **What happens once may show off.** The first look at a project (1.4s) and the match that leaves the wall for your icon (0.56s) take their time, because they show where something came from. The first look plays once per project, and any click or key ends it.
 
-Nothing that comes and goes may resize the wall. "Checking for changes" slides up from behind the paste line, over the corner of the wall. In a window narrower than 641px it takes a row of its own.
+Nothing that comes and goes may resize the wall. "Checking for changes" slides up from behind the paste line, over the right corner of the wall. In a window narrower than 641px it takes a row of its own.
 
 The curves are tokens in `app/theme.css`, and `lib/motion.ts` has the same ones for scripts. A test keeps the two equal.
 

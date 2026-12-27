@@ -12,7 +12,7 @@ export const WAYS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-const OPEN_LAYERS =
+export const OPEN_LAYERS =
   "[role=dialog]:not([data-state=closed]),[role=menu]:not([data-state=closed]),[data-tidy],[data-colours]";
 
 const TEXT = "input, textarea, select, [contenteditable]";

@@ -92,6 +92,7 @@
   --animate-appear: appear 160ms var(--ease-out-quart);
   --animate-unfold: unfold 200ms var(--ease-out-expo);
   --animate-rise: rise 200ms var(--ease-out-expo);
+  --animate-peek: peek 460ms 120ms var(--ease-out-quart) both;
   --animate-leave: leave 120ms var(--ease-out-quart) forwards;
 }
 
@@ -114,6 +115,15 @@
 @keyframes rise {
   from {
     transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes peek {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  55% {
+    transform: translate3d(0, -14%, 0);
   }
 }
 

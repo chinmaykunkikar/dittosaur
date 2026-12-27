@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { Step } from "@/lib/tour/steps";
 
 const OLD_UI_KEYS = ["pigmento:ui", "pika:ui"];
 
@@ -59,7 +60,17 @@ export type ExplorerState = {
 
   greeted: number[];
   greet: (id: number) => void;
+
+  tour: { isOver: boolean; known: Step[] };
+  startTour: () => void;
+  learnStep: (step: Step) => void;
+  endTour: () => void;
 };
+
+const withStep = (tour: ExplorerState["tour"], step: Step) => ({
+  ...tour,
+  known: [...tour.known, step],
+});
 
 export const useExplorerStore = create<ExplorerState>()(
   persist(
@@ -72,16 +83,23 @@ export const useExplorerStore = create<ExplorerState>()(
 
       greeted: [],
       greet: (id) => set(({ greeted }) => ({ greeted: [...greeted, id] })),
+
+      tour: { isOver: false, known: [] },
+      startTour: () => set({ tour: { isOver: false, known: [] } }),
+      learnStep: (step) =>
+        set(({ tour }) => (tour.known.includes(step) ? {} : { tour: withStep(tour, step) })),
+      endTour: () => set(({ tour }) => ({ tour: { ...tour, isOver: true } })),
     }),
     {
       name: "dittosaur:ui",
       storage: uiStorage,
       version: 6,
       migrate: migrateUiState,
-      partialize: ({ selectedSourceId, carried, greeted }) => ({
+      partialize: ({ selectedSourceId, carried, greeted, tour }) => ({
         selectedSourceId,
         carried,
         greeted,
+        tour,
       }),
     },
   ),

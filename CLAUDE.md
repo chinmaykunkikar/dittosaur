@@ -156,7 +156,7 @@ Indexer (lib/indexer/, scripts/dittosaur.ts)
 
 ## UI state
 
-`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project and which projects have played their first look, in `localStorage` under `dittosaur:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
+`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project, which projects have played their first look, and whether the tour is over, in `localStorage` under `dittosaur:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
 
 ## Adding a project
 
@@ -183,6 +183,7 @@ components/
   search/           The page: bar, tabs, wall, matches, overlay, the details beside an icon
   colours/          The Colours tab: wall, answers, lists, the merge
   tidy/             Tidying up copies: the round, the hand-over, the ending
+  tour/             The first-visit tour: a note, its dinosaur, and what each note points at
   projects/         Choosing a project: the picker, its dialog, the first-run screen
   indexing/         The first reading, and the line that shows the code is still being read
   primitives/
@@ -203,6 +204,7 @@ lib/
   match/            draw, drawing, parts, kind, shape, compare, scene, known icons, verdict, answer, find
   mcp/              stdio server, find_similar_asset, find_colour, init block
   tidy/             sets of copies, line changes, status, text for the agent, the round
+  tour/             The steps of the tour, their words, and where a note goes
   queries/          TanStack query key factory + shared hooks
   store.ts          zustand store
   motion.ts         The easing curves for scripts, and the reduced-motion check
@@ -258,7 +260,7 @@ The page runs in the background, one per `DITTOSAUR_HOME`. `page.json` there hol
 
 `site/` is a static Next export (`pnpm site:build` writes `site/out`). It never ships in the npm package.
 
-- It runs the real page, search and matcher. `site/next.config.ts` swaps three modules for stand-ins in `site/demo`: the API client, the preview address and the project menu. When you add an API route that the page needs, add its answer to `site/demo/client.ts`.
+- It runs the real page, search and matcher. `site/next.config.ts` swaps three modules for stand-ins in `site/demo`: the API client, the preview address and the project menu. When you add an API route that the page needs, add its answer to `site/demo/client.ts`. The known icons are measured in a worker (`drawings.worker.ts`) as soon as the demo opens, because that takes seconds and would freeze the page.
 - The data is real: `pnpm site:demo <checkout>` indexes Ghost (MIT, SVG files only) and writes `site/public/demo`, the six sample answers and the agent's answer. Counts on the page come from that data, so don't type numbers into the copy.
 - The landing page names Ghost once, in the footer's credit. Everywhere else it says "the project" or "this project", because visitors don't know Ghost and the page isn't about it. The full demo at `/try/` shows the name, as the app does for any project.
 - It is on Cloudflare Pages. Every push to `master` builds and uploads it (`.github/workflows/site.yml`), so a merge is live a few minutes later. Don't merge text about a feature before the release that has it. The workflow needs the repository secrets `CLOUDFLARE_API_TOKEN` (may edit Pages, nothing else) and `CLOUDFLARE_ACCOUNT_ID`. By hand: `SITE_URL=https://dittosaur.pages.dev pnpm site:build`, then `npx wrangler pages deploy site/out --project-name dittosaur --branch master`. Another branch name makes a preview, not the live site.
