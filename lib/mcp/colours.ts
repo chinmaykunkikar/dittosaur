@@ -5,6 +5,7 @@ import type { PaletteColour } from "@/lib/colour/palette";
 import { mayBeFor } from "@/lib/colour/swap";
 import { VALUE, type Value } from "@/lib/colour/value";
 import { answerText } from "@/lib/colour/wording";
+import { loadConfig } from "@/lib/config/load";
 import type { Db } from "@/lib/db/client";
 import type { Source } from "@/lib/db/schema";
 import { paletteOf } from "@/lib/indexer/palette";
@@ -116,7 +117,7 @@ export async function findColour(db: Db, source: Source, input: { colour: string
       "pass one CSS colour, such as #e6e6e6, rgb(0 0 0 / 50%) or oklch(0.7 0.1 250)",
     );
   }
-  const palette = await paletteOf(db, source);
+  const palette = await paletteOf(db, source, loadConfig);
   if (!palette) {
     return err("internal", "the colours could not be read", "run `pigmento index`, then retry");
   }
