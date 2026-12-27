@@ -93,7 +93,7 @@ export function useKeys(options: Options): void {
     const leave = () => {
       const { field, wall, search } = latest.current;
       if (search.scene.view.type === "all" && wall.current?.hovered) wall.current.lookAway();
-      else search.back();
+      else void search.open({ type: "all" });
       field.current?.focus();
     };
 

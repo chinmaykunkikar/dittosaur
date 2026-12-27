@@ -57,6 +57,7 @@ Square corners. One-pixel `border` lines between regions. Chosen and focused thi
 - One canvas draws every image, so 10,000 stay smooth. Order comes from the index: coloured icons by hue, then the rest by shape, so neighbours look alike.
 - Pointing at an icon enlarges it where it is. Neighbours move aside by less than half a cell, so the icon under the pointer never changes. The name, folder and number of uses appear on the line below, never over the icons.
 - Up to 160 matches open as tiles that fly from their place on the wall. More than that stay lit on the wall.
+- Clicking empty space lets go of the icon that is open, as `Esc` does. With only a search or a pasted icon on screen, it does nothing.
 - What a filter or a search leaves lit gets a blue frame, because an icon that is light grey itself looks the same as a faded one.
 
 ## While it reads
@@ -69,6 +70,7 @@ Square corners. One-pixel `border` lines between regions. Chosen and focused thi
 ## Paths
 
 - The path under a file's name is the one `Enter` copies: the way the code writes it. If that differs from where the file is, the file's own path comes further down with its own link.
+- The line under the path says what the file is: format, dimensions and file size. A value that isn't known is left out.
 - A new file gets one suggested place, with the reason in one line ("6 of the 10 nearest SVG files without colour are in this folder"). If the neighbours don't agree, say nothing.
 - "Copied" appears only on the control whose path was copied.
 
@@ -120,7 +122,7 @@ Plain and short. Say what was found and what to do next: "n8n may have it. This 
 | Any letter, `⌘K` | Goes to the search field |
 | Arrows | Move between icons or tiles |
 | `Enter` | Opens an icon on the wall, copies the path of a chosen one, or the suggested place for a new one |
-| `Esc` | Goes back one step |
+| `Esc` | Goes straight to every image, or every colour, however many steps in. "Back" goes one step |
 | `S`, `⌫` | While tidying up: leaves a set separate, takes the last choice back |
 | `⌘V` | Checks the picture, SVG code or colour on the clipboard |
 

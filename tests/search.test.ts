@@ -3,7 +3,7 @@ import type { StockImage } from "@/lib/db/queries/stock";
 import type { Near, PictureMatch } from "@/lib/match/find";
 import { buildStock, buildStocks, type Item, type Meaning, search } from "@/lib/search/stock";
 import { type Context, copiesOf, layOut, MANY } from "@/lib/search/views";
-import { maybeText, usesText } from "@/lib/search/wording";
+import { maybeText, specsText, usesText } from "@/lib/search/wording";
 
 let nextId = 1;
 function image(path: string, more: Partial<StockImage> = {}): StockImage {
@@ -264,6 +264,18 @@ describe("uses", () => {
     expect(maybeText({ uses: 0, maybe: 1 })).toBe("Might be used in 1 place");
     expect(maybeText({ uses: 3, maybe: 2 })).toBe("Might be used in 2 more places");
     expect(maybeText({ uses: 3, maybe: 50 })).toBe("Might be used in 50+ more places");
+  });
+});
+
+describe("what a file is", () => {
+  it("names the format, the dimensions and the file size", () => {
+    const file = { name: "arrow.left.svg", width: 24, height: 18, size: 412 };
+    expect(specsText(file)).toBe("SVG, 24 × 18, 412 B");
+    expect(specsText({ ...file, name: "hero.jpeg", size: 2048 })).toBe("JPEG, 24 × 18, 2.0 KB");
+  });
+
+  it("leaves out dimensions it doesn't know", () => {
+    expect(specsText({ name: "odd.svg", width: null, height: 24, size: 90 })).toBe("SVG, 90 B");
   });
 });
 

@@ -5,7 +5,7 @@ import { type RefObject, useEffect, useRef } from "react";
 type Options = {
   root: RefObject<HTMLDivElement | null>;
   field: RefObject<HTMLInputElement | null>;
-  onBack: () => void;
+  onHome: () => void;
 };
 
 export function useColourKeys(options: Options): void {
@@ -14,7 +14,7 @@ export function useColourKeys(options: Options): void {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const { root, field, onBack } = latest.current;
+      const { root, field, onHome } = latest.current;
       if (
         e.defaultPrevented ||
         document.querySelector(
@@ -32,7 +32,7 @@ export function useColourKeys(options: Options): void {
       const on = e.target instanceof Element ? e.target : document.body;
       if (e.key === "Escape") {
         e.preventDefault();
-        onBack();
+        onHome();
       } else if (e.key === "Enter" && !on.closest("button")) {
         e.preventDefault();
         if (e.repeat) return;

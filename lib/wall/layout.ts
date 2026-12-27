@@ -65,8 +65,9 @@ export function layOutWall(items: Item[], boxWidth: number, boxHeight: number): 
 
 export function indexUnder(layout: WallLayout, x: number, y: number): number {
   const { columns, stepX, stepY, at } = layout;
-  const column = Math.max(0, Math.min(columns - 1, Math.floor((x - PAD) / stepX)));
-  const row = Math.max(0, Math.floor((y - PAD) / stepY));
+  const column = Math.floor((x - PAD) / stepX);
+  const row = Math.floor((y - PAD) / stepY);
+  if (column < 0 || column >= columns || row < 0) return -1;
   return at[row * columns + column] ?? -1;
 }
 

@@ -20,6 +20,7 @@ type Props = {
   marked: Item | null;
   covered: boolean;
   onPick: (item: Item) => void;
+  onEmpty?: () => void;
   onColumns: (columns: number) => void;
 };
 
@@ -36,6 +37,7 @@ export function IconWall({
   marked,
   covered,
   onPick,
+  onEmpty,
   onColumns,
 }: Props) {
   const scroll = useRef<HTMLDivElement>(null);
@@ -109,6 +111,7 @@ export function IconWall({
             onClick={(e) => {
               const item = wall.current?.itemAt(e.clientX, e.clientY);
               if (item) onPick(item);
+              else onEmpty?.();
             }}
             className="block transition-opacity duration-200 ease-linear outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[dim=true]:opacity-13 data-[away=true]:opacity-0 data-away:transition-none"
           />
@@ -124,7 +127,7 @@ export function IconWall({
       <div
         ref={lens}
         aria-hidden
-        className="pointer-events-none invisible absolute inset-0 overflow-hidden data-[on=true]:visible phone:bottom-9"
+        className="pointer-events-none invisible absolute inset-0 z-1 overflow-hidden data-[on=true]:visible phone:bottom-9"
       >
         <canvas ref={glass} className="absolute top-0 left-0" />
       </div>

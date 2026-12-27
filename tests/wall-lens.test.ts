@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Item } from "@/lib/search/stock";
-import { layOutWall } from "@/lib/wall/layout";
+import { indexUnder, layOutWall, PAD } from "@/lib/wall/layout";
 import {
   aimLens,
   easeLens,
@@ -44,6 +44,7 @@ function paintOn(pen: Record<string, unknown>): LensPaint {
   return {
     canvas: canvas as unknown as HTMLCanvasElement,
     scrolled: 0,
+    hidden: 0,
     ink: "black",
     paper: "white",
     theirs: "blue",
@@ -110,5 +111,64 @@ describe("the frame on the wall", () => {
     const matches = [middle, beside];
     paintLens(layout, restOn(middle), { ...paintOn(pen), lit: (i) => matches.includes(i) });
     expect(frames).toEqual(["blue", "black"]);
+  });
+});
+
+describe("an icon beside the edge of what can be seen", () => {
+  const half = (layout.size * 1.7 * 1.16) / 2;
+  const y = layout.y[middle] as number;
+
+  it.each([
+    ["covered from above", { top: y - layout.stepY / 2, bottom: layout.height }],
+    ["cut off by the top of a scrolled wall", { top: y, bottom: layout.height }],
+    ["cut off by the bottom", { top: 0, bottom: y + 4 }],
+  ])("grows inside it when %s", (_, seen) => {
+    const lens = run(aimLens(layout, restingLens(), middle, seen)).at(-1) as Lens;
+    expect(lens.y - half).toBeGreaterThanOrEqual(seen.top);
+    expect(lens.y + half).toBeLessThanOrEqual(seen.bottom);
+    expect(placeAround(layout, lens, middle)).toMatchObject({ x: lens.x, y: lens.y });
+  });
+
+  it("doesn't draw the rows that the matches cover", () => {
+    const drawn: number[] = [];
+    const paint = { ...paintOn(penWith({})), stamp: (_: unknown, i: number) => drawn.push(i) };
+    const hidden = y - layout.stepY / 2;
+    paintLens(layout, restOn(middle), { ...paint, hidden });
+    expect(drawn).toContain(middle);
+    expect(drawn.every((i) => (layout.y[i] ?? 0) >= hidden)).toBe(true);
+  });
+
+  it("goes back to its own place without a jump", () => {
+    const seen = { top: y, bottom: layout.height };
+    const lens = run(aimLens(layout, restingLens(), middle, seen)).at(-1) as Lens;
+    const places = run({ ...lens, on: false, index: -1 }).map(
+      (now) => placeAround(layout, now, middle).y,
+    );
+    const steps = places.map((place, i) => Math.abs(place - (places[i - 1] ?? lens.y)));
+    expect(Math.max(...steps)).toBeLessThan(layout.stepY * 0.4);
+    expect(Math.abs((places.at(-1) as number) - y)).toBeLessThan(0.5);
+  });
+});
+
+describe("what is under the pointer", () => {
+  const { width, columns, stepY } = layout;
+  const lastRow = PAD + stepY * (layout.at.length / columns - 0.5);
+
+  it("is the icon whose cell it is in, up to the edge of the grid", () => {
+    expect(indexUnder(layout, PAD + 1, PAD + 1)).toBe(layout.at[0]);
+    expect(indexUnder(layout, width - PAD - 1, PAD + 1)).toBe(layout.at[columns - 1]);
+  });
+
+  it("is nothing in the margins, below the last row, or in a gap in that row", () => {
+    expect(indexUnder(layout, PAD - 1, PAD + 1)).toBe(-1);
+    expect(indexUnder(layout, width - PAD + 1, PAD + 1)).toBe(-1);
+    expect(indexUnder(layout, PAD + 1, PAD - 1)).toBe(-1);
+    expect(indexUnder(layout, PAD + 1, lastRow + stepY)).toBe(-1);
+    const short = layOutWall(items.slice(0, 399), 700, 700);
+    const gap = short.at.lastIndexOf(-1);
+    expect(gap).toBeGreaterThan(0);
+    const x = PAD + ((gap % short.columns) + 0.5) * short.stepX;
+    const y = PAD + (Math.floor(gap / short.columns) + 0.5) * short.stepY;
+    expect(indexUnder(short, x, y)).toBe(-1);
   });
 });
