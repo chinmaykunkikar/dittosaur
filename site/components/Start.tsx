@@ -6,8 +6,12 @@ const ON_INK = "w-full bg-white/12 hover:bg-white/20";
 
 export function Start() {
   return (
-    <section id="start" aria-labelledby="start-title" className="bg-text text-white">
-      <div className="gutter mx-auto max-w-page py-20 wide:py-28">
+    <section
+      id="start"
+      aria-labelledby="start-title"
+      className="bg-text text-white driven:scroll-mt-20"
+    >
+      <div className="gutter mx-auto max-w-page py-20 wide:py-28 driven:pt-6">
         <h2 id="start-title" className="text-title font-bold text-balance">
           Run it in your project folder.
         </h2>

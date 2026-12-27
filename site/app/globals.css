@@ -4,6 +4,14 @@
 @source inline("{,wide:}{col,row}-start-{1..18}");
 @source inline("{,wide:}grid-{cols,rows}-{10..20}");
 
+@custom-variant driven {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --text-display: clamp(3rem, 1.1rem + 5.9vw, 6rem);
   --text-display--line-height: 0.9;
@@ -21,6 +29,7 @@
   --container-page: 100rem;
 
   --ease-meeting: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-nearing: cubic-bezier(0.5, 0.06, 0.8, 0.3);
 
   --animate-found: found 260ms var(--ease-out-expo) both;
   --animate-found-first: found 320ms var(--ease-out-expo) 600ms both;
@@ -57,45 +66,53 @@
   view-timeline: --ending block;
 }
 
+@utility passes {
+  view-timeline: --passage block;
+}
+
+@utility grows {
+  animation: grows var(--ease-nearing) both;
+  animation-timeline: --passage;
+  animation-range: entry 90% exit 0%;
+}
+
 @utility from-left {
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: from-left var(--ease-meeting) both;
-      animation-timeline: --ending;
-      animation-range: entry calc(10% + 10vh) entry calc(100% + 3rem);
-    }
+  @variant driven {
+    animation: from-left var(--ease-meeting) both;
+    animation-timeline: --ending;
+    animation-range: entry calc(10% + 10vh) entry calc(100% + 3rem);
   }
 }
 
 @utility from-right {
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: from-right var(--ease-meeting) both;
-      animation-timeline: --ending;
-      animation-range: entry calc(10% + 10vh) entry calc(100% + 3rem);
-    }
+  @variant driven {
+    animation: from-right var(--ease-meeting) both;
+    animation-timeline: --ending;
+    animation-range: entry calc(10% + 10vh) entry calc(100% + 3rem);
   }
 }
 
 @utility fills-in {
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: fills-in var(--ease-meeting) both;
-      animation-timeline: --ending;
-      animation-range: entry 100% entry calc(100% + 5rem);
-    }
+  @variant driven {
+    animation: fills-in var(--ease-meeting) both;
+    animation-timeline: --ending;
+    animation-range: entry 100% entry calc(100% + 5rem);
   }
 }
 
 @utility stands-up {
   transform-origin: 50% 72.94%;
 
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: stands-up var(--ease-meeting) both;
-      animation-timeline: --ending;
-      animation-range: entry calc(100% + 3rem) entry calc(100% + 10rem);
-    }
+  @variant driven {
+    animation: stands-up var(--ease-meeting) both;
+    animation-timeline: --ending;
+    animation-range: entry calc(100% + 3rem) entry calc(100% + 10rem);
+  }
+}
+
+@keyframes grows {
+  to {
+    transform: scale(var(--full));
   }
 }
 

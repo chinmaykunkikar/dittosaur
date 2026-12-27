@@ -10,8 +10,12 @@ type Props = { stars: { filled: StockImage; outline: StockImage }; answer: Answe
 export function Agents({ stars, answer }: Props) {
   const [verdict = "", file = "", ...rest] = answer.say.split(/(?<=:) |(?<=\.svg\.) /);
   return (
-    <section id="agents" aria-labelledby="agents-title" className="bg-theirs text-white">
-      <div className="gutter mx-auto max-w-page py-20 wide:py-32">
+    <section
+      id="agents"
+      aria-labelledby="agents-title"
+      className="bg-theirs text-white driven:scroll-mt-20"
+    >
+      <div className="gutter mx-auto max-w-page py-20 wide:py-32 driven:pt-6">
         <div className="grid gap-x-12 gap-y-6 wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] wide:items-end">
           <h2 id="agents-title" className="text-title font-bold text-balance">
             Let your coding agent check first.

@@ -11,6 +11,7 @@ import { Footer } from "@/site/components/Footer";
 import { Header } from "@/site/components/Header";
 import { Hero } from "@/site/components/Hero";
 import { Local } from "@/site/components/Local";
+import { ThroughTheCross, ThroughTheDinosaurs, ThroughTheStar } from "@/site/components/Passage";
 import { Questions } from "@/site/components/Questions";
 import { Start } from "@/site/components/Start";
 import { Words } from "@/site/components/Words";
@@ -63,10 +64,13 @@ export default function Home() {
       <main>
         <Hero samples={samples as unknown as Sample[]} icons={icons.length} wall={wall} />
         <Crosses icons={icons} sourceId={source.id} />
+        <ThroughTheCross />
         <Words answers={answers} first="bin" sourceId={source.id} />
         <Copies sets={sets} usages={usagesOfCopies} unreferenced={unreferenced} />
+        <ThroughTheStar />
         <Agents stars={stars} answer={agent} />
         <Local />
+        <ThroughTheDinosaurs />
         <Start />
         <Questions drawings={agent.notChecked.drawings} fromPackage={lucide?.files ?? 0} />
         <Ending />

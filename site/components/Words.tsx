@@ -17,8 +17,8 @@ export function Words({ answers, first, sourceId }: Props) {
   const asked = useDeferredValue(text.trim());
   const ready = answers[asked.toLowerCase()];
   return (
-    <section aria-labelledby="words" className="mt-24 bg-yours wide:mt-36">
-      <div className="gutter mx-auto max-w-page py-16 wide:py-24">
+    <section aria-labelledby="words" className="mt-24 bg-yours wide:mt-36 driven:mt-0">
+      <div className="gutter mx-auto max-w-page py-16 wide:py-24 driven:pt-6">
         <div className="grid gap-x-12 gap-y-6 wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] wide:items-end">
           <h2 id="words" className="text-title font-bold text-balance">
             Search with your own words.
