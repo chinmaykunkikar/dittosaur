@@ -2,6 +2,7 @@
 
 import { type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ProjectMenu } from "@/components/search/ProjectMenu";
+import { Wordmark } from "@/components/Wordmark";
 import { holdsColour, valueIn } from "@/lib/colour/ask";
 import { openBook } from "@/lib/colour/book";
 import type { Palette } from "@/lib/colour/palette";
@@ -111,7 +112,7 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
         </SearchField>
       </header>
       <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
-        dittosaur
+        <Wordmark />
       </p>
       <main className="flex min-h-0 min-w-0 flex-col bg-surface">
         <KindTabs

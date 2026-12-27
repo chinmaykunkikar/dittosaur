@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Wordmark } from "@/components/Wordmark";
 import type { Source } from "@/lib/db/schema";
 import { useBatches } from "@/lib/hooks/useBatches";
 import type { Stocks } from "@/lib/search/stock";
@@ -167,7 +168,7 @@ export function TidyUp({ source, stocks, thumbs, sets, stop, onLeave }: Props) {
         </button>
       </header>
       <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
-        dittosaur
+        <Wordmark />
       </p>
       {body}
       <p role="status" className="sr-only">

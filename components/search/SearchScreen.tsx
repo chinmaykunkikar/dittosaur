@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Wordmark } from "@/components/Wordmark";
 import { cn } from "@/lib/cn";
 import { holdsColour } from "@/lib/colour/ask";
 import type { Source } from "@/lib/db/schema";
@@ -182,7 +183,7 @@ export function SearchScreen({ source, stocks }: Props) {
           onFilter={search.toggleFilter}
         />
         <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
-          dittosaur
+          <Wordmark />
         </p>
         <main className="flex min-h-0 min-w-0 flex-col bg-surface">
           <KindTabs

@@ -1,5 +1,7 @@
 import { inOut, out, part } from "@/lib/motion";
 import type { Pen, Thumbs } from "./thumbs";
+import { token } from "./token";
+import { writeWordmark } from "./wordmark";
 
 export type ClosingTile = { path: string; thumb: number; pale: boolean; goesTo: string | null };
 
@@ -21,9 +23,6 @@ function gridFor(boxWidth: number, boxHeight: number, count: number): Grid {
   while (Math.ceil(count / columns) * (width / columns) > height) columns++;
   return { columns, size: width / columns };
 }
-
-const token = (name: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 function stamp(
   pen: Pen,
@@ -196,7 +195,7 @@ export async function drawResult(
     pen.fillText(text, 1690, y, 650);
   };
   const fewer = tiles.length - left.length;
-  write("dittosaur", 118, "700 64px", ink, -2);
+  writeWordmark(pen, family, 1690);
   write(fewer.toLocaleString("en"), 900, "700 330px", ink, -18);
   write(fewer === 1 ? "fewer image" : "fewer images", 1010, "700 104px", ink, -4);
   write(`${project} had ${tiles.length.toLocaleString("en")}.`, 1130, "500 48px", soft, 0);
