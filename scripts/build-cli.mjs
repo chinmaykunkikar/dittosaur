@@ -68,7 +68,10 @@ async function forgetThisFolder(app) {
     if (!entry.isFile() || !/\.(js|json|html|rsc)$/.test(entry.name)) continue;
     const file = resolve(entry.parentPath, entry.name);
     const text = await readFile(file, "utf8");
-    if (text.includes(root)) await writeFile(file, text.replaceAll(root, "/pigmento"));
+    const clean = text
+      .replaceAll(root, "/pigmento")
+      .replaceAll(encodeURIComponent(root), encodeURIComponent("/pigmento"));
+    if (clean !== text) await writeFile(file, clean);
   }
 }
 
