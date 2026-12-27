@@ -15,6 +15,8 @@
 
   --container-page: 100rem;
 
+  --ease-meeting: cubic-bezier(0.37, 0, 0.63, 1);
+
   --animate-theirs: theirs 700ms var(--ease-in-out) 200ms both;
 }
 
@@ -49,9 +51,9 @@
 @utility from-left {
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      animation: from-left linear both;
+      animation: from-left var(--ease-meeting) both;
       animation-timeline: --ending;
-      animation-range: entry 10% entry 90%;
+      animation-range: entry calc(10% + 10vh) entry calc(100% + 3rem);
     }
   }
 }
@@ -59,40 +61,66 @@
 @utility from-right {
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      animation: from-right linear both;
+      animation: from-right var(--ease-meeting) both;
       animation-timeline: --ending;
-      animation-range: entry 10% entry 90%;
+      animation-range: entry calc(10% + 10vh) entry calc(100% + 3rem);
     }
   }
 }
 
-@utility comes-last {
+@utility fills-in {
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      animation: comes-last linear both;
+      animation: fills-in var(--ease-meeting) both;
       animation-timeline: --ending;
-      animation-range: entry 84% entry 97%;
+      animation-range: entry 100% entry calc(100% + 5rem);
+    }
+  }
+}
+
+@utility stands-up {
+  transform-origin: 50% 72.94%;
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: stands-up var(--ease-meeting) both;
+      animation-timeline: --ending;
+      animation-range: entry calc(100% + 3rem) entry calc(100% + 10rem);
     }
   }
 }
 
 @keyframes from-left {
   from {
-    transform: translate3d(-105%, 0, 0);
-    animation-timing-function: var(--ease-out-quart);
+    opacity: 0;
+    transform: translate3d(-60%, 0, 0);
+  }
+
+  30% {
+    opacity: 1;
   }
 }
 
 @keyframes from-right {
   from {
-    transform: translate3d(105%, 0, 0);
-    animation-timing-function: var(--ease-out-quart);
+    opacity: 0;
+    transform: translate3d(60%, 0, 0);
+  }
+
+  30% {
+    opacity: 1;
   }
 }
 
-@keyframes comes-last {
+@keyframes fills-in {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes stands-up {
+  from {
+    transform: scale3d(1, 0, 1);
   }
 }
 
