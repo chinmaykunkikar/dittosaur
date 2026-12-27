@@ -49,6 +49,28 @@ describe("checking a picture against the project", () => {
     expect([match.kind, nameOf(match.lead)]).toEqual(["same", "house.svg"]);
   });
 
+  it.each([
+    ["black", false],
+    ["#dc2626", true],
+    ["#a1a1aa", true],
+  ])(
+    "compares an icon in %s with a near-black one: recoloured is %s",
+    async (colour, recoloured) => {
+      const inks = mkdtempSync(join(tmpdir(), "dittosaur-inks-"));
+      const drawn = (ink: string) => house.toString().replace("#1f2937", ink);
+      writeFileSync(join(inks, "house.svg"), drawn("currentColor"));
+      const fresh = getSource(t.db, seedSource(t.db, inks).id) as Source;
+      const config = ConfigSchema.parse({ codeRoots: [] });
+      await runIndexer({ db: t.db, source: fresh, config, full: true, progressWrite: () => {} });
+      const match = await matchPicture(t.db, fresh, Buffer.from(drawn(colour)), ".svg");
+      rmSync(inks, { recursive: true, force: true });
+      expect([match.kind === "same" || match.kind === "near", match.recoloured]).toEqual([
+        true,
+        recoloured,
+      ]);
+    },
+  );
+
   it("recognises the drawing in a screenshot, on a white background at another size", async () => {
     const png = await sharp(house, { density: 300 })
       .resize(180, 180)
