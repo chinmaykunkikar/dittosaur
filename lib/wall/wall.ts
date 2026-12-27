@@ -4,6 +4,7 @@ import { indexUnder, layOutWall, type WallLayout } from "./layout";
 import {
   aimLens,
   easeLens,
+  edgeOf,
   frameMatch,
   type Lens,
   type Placed,
@@ -259,6 +260,30 @@ export class Wall {
     return this.items[indexUnder(this.layout, clientX - box.left, clientY - box.top)] ?? null;
   }
 
+  get area(): DOMRect {
+    return this.parts.scroll.getBoundingClientRect();
+  }
+
+  private get seen(): { top: number; bottom: number } {
+    const { scrollTop, clientHeight } = this.parts.scroll;
+    const top = scrollTop + Math.max(0, this.covered - BLANK_UNDER_TILES);
+    return { top, bottom: scrollTop + clientHeight };
+  }
+
+  boxOf(item: Item): DOMRect {
+    const { left, top } = this.parts.grid.getBoundingClientRect();
+    const { toX, toY } = aimLens(this.layout, restingLens(), item.index, this.seen);
+    const half = edgeOf(this.layout);
+    return new DOMRect(left + toX - half, top + toY - half, half * 2, half * 2);
+  }
+
+  liftAbove(item: Item, edge: number): void {
+    const { scroll, grid } = this.parts;
+    const lowest = this.restOf(item.index).y + edgeOf(this.layout);
+    const over = grid.getBoundingClientRect().top + lowest - edge;
+    if (over > 0) scroll.scrollTop += over;
+  }
+
   point(clientX: number, clientY: number): void {
     this.pointer = { x: clientX, y: clientY };
     if (this.stage) return;
@@ -307,10 +332,7 @@ export class Wall {
 
   private look(item: Item): void {
     if (this.lens.index !== item.index) this.onHover(item);
-    const { scrollTop, clientHeight } = this.parts.scroll;
-    const top = scrollTop + Math.max(0, this.covered - BLANK_UNDER_TILES);
-    const seen = { top, bottom: scrollTop + clientHeight };
-    this.lens = aimLens(this.layout, this.lens, item.index, seen);
+    this.lens = aimLens(this.layout, this.lens, item.index, this.seen);
     this.stir();
   }
 

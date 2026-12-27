@@ -41,16 +41,17 @@ export type PanelProps = {
   say: (text: string) => void;
   onChooseFile: () => void;
   onSample: (sample: (typeof SAMPLES)[number]) => void;
+  where: string;
 };
 
 const pastedIn = (view: View) => (view.type === "check" ? view.check.picture.url : null);
 
-function keyOf(view: View): string {
+export function keyOf(view: View): string {
   if (view.type === "pick") return `pick ${view.item.id}`;
   return pastedIn(view) ?? view.type;
 }
 
-function useTakeOff({ scene, origin }: PanelProps): TakeOff {
+export function useTakeOff({ scene, origin }: PanelProps): TakeOff {
   const flown = useRef<string | null>(null);
   const { view, chosen, laid } = scene;
   const pasted = pastedIn(view);
@@ -93,7 +94,20 @@ export function Panel(props: PanelProps) {
   return <Answer key={keyOf(view)} {...props} takeOff={takeOff} />;
 }
 
-function Headline({ scene, project, stock }: PanelProps) {
+type HeadlineProps = Pick<PanelProps, "scene" | "project" | "stock" | "where">;
+
+export function answerIn(scene: Scene) {
+  const { kind, view, chosen } = scene;
+  const match = view.type === "check" ? view.check.match : null;
+  return {
+    halves: kind === "picture" ? halvesOf(scene) : [],
+    place: match?.place ?? null,
+    isUnsure: match !== null && match.kind !== "same" && match.kind !== "near",
+    isOpened: view.type === "pick" && view.item === chosen,
+  };
+}
+
+export function Headline({ scene, project, stock, where }: HeadlineProps) {
   const { kind, view, laid } = scene;
   if (view.type === "check") {
     const hasNearest = Boolean(laid.groups?.length);
@@ -102,16 +116,14 @@ function Headline({ scene, project, stock }: PanelProps) {
   if (view.type !== "pick") return null;
   const copies = copiesOf(view.item, stock).length;
   const isNear = view.near !== null;
-  return <Band headline={pickHeadline(copies, laid.groups ?? [], isNear, kind, project)} />;
+  const groups = laid.groups ?? [];
+  return <Band headline={pickHeadline(copies, groups, isNear, kind, project, where)} />;
 }
 
 function Answer({ takeOff, ...props }: PanelProps & { takeOff: TakeOff }) {
-  const { scene, stock, origin, reach } = props;
+  const { scene, stock, origin, reach, where } = props;
   const { kind, view, laid, chosen, inks } = scene;
-  const halves = kind === "picture" ? halvesOf(scene) : [];
-  const match = view.type === "check" ? view.check.match : null;
-  const place = match?.place ?? null;
-  const isUnsure = match !== null && match.kind !== "same" && match.kind !== "near";
+  const { halves, place, isUnsure, isOpened } = answerIn(scene);
   const box = useRef<HTMLElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new view starts at the top
   useLayoutEffect(() => {
@@ -134,12 +146,10 @@ function Answer({ takeOff, ...props }: PanelProps & { takeOff: TakeOff }) {
         />
       ) : null}
       {inks?.theirs && chosen ? <Sides {...props} chosen={chosen} /> : null}
-      {chosen ? (
-        <FileCard {...props} item={chosen} opened={view.type === "pick" && view.item === chosen} />
-      ) : null}
+      {chosen ? <FileCard {...props} item={chosen} opened={isOpened} /> : null}
       {!chosen && laid.groups?.length ? (
         <p className="px-5 py-4.5 text-md phone:px-6">
-          Pick one on the left to {kind === "icon" ? "lay it over" : "see it next to"} yours.
+          Pick one {where} to {kind === "icon" ? "lay it over" : "see it next to"} yours.
         </p>
       ) : null}
       {place ? <NewFile {...props} place={place} alone={!chosen} /> : null}
@@ -169,7 +179,7 @@ function halvesOf({ view, chosen }: Scene): Half[] {
   return [halfOf("Picked", view.item), halfOf("Compared", chosen)];
 }
 
-function Portrait({ item, from }: { item: Item; from: () => Spot | null }) {
+export function Portrait({ item, from }: { item: Item; from: () => Spot | null }) {
   const box = useRef<HTMLDivElement>(null);
   const start = useRef(from);
   useLayoutEffect(() => {
@@ -199,7 +209,7 @@ function Portrait({ item, from }: { item: Item; from: () => Spot | null }) {
   );
 }
 
-function Sides({ scene, chosen }: PanelProps & { chosen: Item }) {
+export function Sides({ scene, chosen }: Pick<PanelProps, "scene"> & { chosen: Item }) {
   const { view } = scene;
   const picture = view.type === "check" ? view.check.picture : null;
   return (

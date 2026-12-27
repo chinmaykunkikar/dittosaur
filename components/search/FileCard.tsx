@@ -21,57 +21,85 @@ const TIDY_TEXT: Record<Status, { note: string; link: string }> = {
   separate: { note: "Separate on purpose. ", link: "Change it" },
 };
 
-type Props = Pick<PanelProps, "stock" | "sets" | "copied" | "onCopyText" | "onOpen" | "onTidy"> & {
-  item: Item;
-  opened: boolean;
-};
+type Copying = Pick<PanelProps, "copied" | "onCopyText">;
+type MoreProps = Copying & Pick<PanelProps, "stock" | "sets" | "onTidy"> & { item: Item };
+type Props = MoreProps & Pick<PanelProps, "onOpen"> & { opened: boolean };
 
-export function FileCard(props: Props) {
-  const { item, opened, stock, sets, copied, onCopyText, onOpen, onTidy } = props;
-  const copying = { copied, onCopyText };
-  const set = copiesOf(item, stock).length > 0 && sets?.find(({ hash }) => hash === item.hash);
+export function FileCard({ item, opened, onOpen, ...props }: Props) {
   return (
     <>
       <div className="px-5 pt-3.5 phone:px-6 phone:pt-4.5">
-        <h3 className="text-xl font-bold wrap-anywhere">{item.name}</h3>
-        <LongPath path={item.written} className="mt-1.5 text-2xs text-text-3" />
-        <p className="mt-1.5 text-sm text-text-3 tabular-nums">{specsText(item)}</p>
+        <FileHead item={item} />
       </div>
-      <div className="sticky bottom-0 z-1 flex gap-1.5 bg-sunken px-5 py-3 phone:px-6 phone:pt-3.5">
-        <CopyButton path={item.written} {...copying} />
-        {opened ? null : (
-          <button
-            type="button"
-            onClick={() => onOpen(item)}
-            className="cursor-pointer bg-sunken-2 px-3.5 pt-2 pb-2.5 text-base font-bold press hover:bg-border"
-          >
-            Show similar
-          </button>
-        )}
+      <div className="sticky bottom-0 z-1 bg-sunken px-5 py-3 phone:px-6 phone:pt-3.5">
+        <FileActs item={item} similar={opened ? null : "Show similar"} onOpen={onOpen} {...props} />
       </div>
-      <div className="flex flex-col items-start gap-3 px-5 pt-1 pb-5 phone:px-6 phone:pb-6">
-        <Uses item={item} {...copying} />
-        {item.written !== item.path ? (
-          <div className="w-full min-w-0">
-            <h3 className="text-base font-bold">Where the file is</h3>
-            <LongPath path={item.path} className="mt-1 text-2xs" />
-            <CopyLink path={item.path} {...copying} />
-          </div>
-        ) : null}
-        {set ? (
-          <p className="text-sm text-text-3">
-            {TIDY_TEXT[statusOf(set)].note}
-            <TextLink onClick={() => onTidy({ hash: set.hash })}>
-              {TIDY_TEXT[statusOf(set)].link}
-            </TextLink>
-          </p>
-        ) : null}
+      <div className="px-5 pt-1 pb-5 phone:px-6 phone:pb-6">
+        <FileMore item={item} {...props} />
       </div>
     </>
   );
 }
 
-type UsesProps = Pick<Props, "copied" | "onCopyText"> & { item: Item };
+export function FileHead({ item }: { item: Item }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="text-xl font-bold wrap-anywhere">{item.name}</h3>
+      <LongPath path={item.written} className="mt-1.5 text-2xs text-text-3" />
+      <p className="mt-1.5 text-sm text-text-3 tabular-nums">{specsText(item)}</p>
+    </div>
+  );
+}
+
+type ActsProps = Copying & {
+  item: Item;
+  similar: string | null;
+  onOpen: (item: Item) => void;
+};
+
+export function FileActs({ item, similar, copied, onCopyText, onOpen }: ActsProps) {
+  return (
+    <div className="flex gap-1.5">
+      <CopyButton path={item.written} copied={copied} onCopyText={onCopyText} />
+      {similar ? (
+        <button
+          type="button"
+          onClick={() => onOpen(item)}
+          className="cursor-pointer bg-sunken-2 px-3.5 pt-2 pb-2.5 text-base font-bold press hover:bg-border"
+        >
+          {similar}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export function FileMore({ item, stock, sets, copied, onCopyText, onTidy }: MoreProps) {
+  const copying = { copied, onCopyText };
+  const set = copiesOf(item, stock).length > 0 && sets?.find(({ hash }) => hash === item.hash);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Uses item={item} {...copying} />
+      {item.written !== item.path ? (
+        <div className="w-full min-w-0">
+          <h3 className="text-base font-bold">Where the file is</h3>
+          <LongPath path={item.path} className="mt-1 text-2xs" />
+          <CopyLink path={item.path} {...copying} />
+        </div>
+      ) : null}
+      {set ? (
+        <p className="text-sm text-text-3">
+          {TIDY_TEXT[statusOf(set)].note}
+          <TextLink onClick={() => onTidy({ hash: set.hash })}>
+            {TIDY_TEXT[statusOf(set)].link}
+          </TextLink>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+type UsesProps = Copying & { item: Item };
 
 function Uses({ item, ...copying }: UsesProps) {
   const usages = useUsages(item.id, item.isCounted);
@@ -120,7 +148,7 @@ function openNote({ title }: Item, rows: UsageRow[] = []): string {
     : "The code puts a path into this folder together there, so it may load this file.";
 }
 
-type PlacesProps = Pick<Props, "copied" | "onCopyText"> & {
+type PlacesProps = Copying & {
   title: string;
   note?: string;
   rows: UsageRow[] | undefined;

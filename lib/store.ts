@@ -59,6 +59,9 @@ export type ExplorerState = {
 
   greeted: number[];
   greet: (id: number) => void;
+
+  isBeside: boolean;
+  setBeside: (isBeside: boolean) => void;
 };
 
 export const useExplorerStore = create<ExplorerState>()(
@@ -72,16 +75,20 @@ export const useExplorerStore = create<ExplorerState>()(
 
       greeted: [],
       greet: (id) => set(({ greeted }) => ({ greeted: [...greeted, id] })),
+
+      isBeside: true,
+      setBeside: (isBeside) => set({ isBeside }),
     }),
     {
       name: "dittosaur:ui",
       storage: uiStorage,
       version: 6,
       migrate: migrateUiState,
-      partialize: ({ selectedSourceId, carried, greeted }) => ({
+      partialize: ({ selectedSourceId, carried, greeted, isBeside }) => ({
         selectedSourceId,
         carried,
         greeted,
+        isBeside,
       }),
     },
   ),

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { StockImage } from "@/lib/db/queries/stock";
 import type { Near, PictureMatch } from "@/lib/match/find";
+import { hangFrom, type Placement, placeBeside, placeUnder } from "@/lib/search/beside";
 import { buildStock, buildStocks, type Item, type Meaning, search } from "@/lib/search/stock";
-import { type Context, copiesOf, layOut, MANY } from "@/lib/search/views";
-import { maybeText, specsText, usesText } from "@/lib/search/wording";
+import { type Context, copiesOf, filterOn, layOut, MANY, textIn } from "@/lib/search/views";
+import { maybeText, similarText, specsText, usesText } from "@/lib/search/wording";
 
 let nextId = 1;
 function image(path: string, more: Partial<StockImage> = {}): StockImage {
@@ -297,5 +298,81 @@ describe("duplicates still to settle", () => {
     const [open] = buildStock(images).items;
     if (!open) throw new Error("expected an item");
     expect(copiesOf(open, buildStock(images))).toEqual([]);
+  });
+});
+
+describe("details beside an icon", () => {
+  const area = { left: 0, top: 150, right: 1440, bottom: 850 };
+  const boxAt = (x: number, y: number) => ({
+    left: x - 50,
+    top: y - 50,
+    right: x + 50,
+    bottom: y + 50,
+  });
+  const spans = ({ left, width }: Placement) => [left, left + width];
+
+  it("never covers the icon and stays inside the wall", () => {
+    for (const width of [660, 800, 1280, 2000]) {
+      for (let x = 50; x < width; x += 45) {
+        for (let y = 200; y < 850; y += 45) {
+          const icon = boxAt(x, y);
+          const placed = placeBeside(icon, { ...area, right: width });
+          const [left, right] = spans(placed) as [number, number];
+          const isAside = left >= icon.right || right <= icon.left;
+          const isUnder = placed.top !== null && placed.top >= icon.bottom;
+          const isOver = placed.bottom !== null && placed.bottom <= icon.top;
+          expect(isAside || isUnder || isOver).toBe(true);
+          expect(left).toBeGreaterThanOrEqual(0);
+          expect(right).toBeLessThanOrEqual(width);
+          const lowest = placed.top === null ? placed.bottom : placed.top + placed.most;
+          expect(lowest).toBeLessThanOrEqual(area.bottom);
+        }
+      }
+    }
+  });
+
+  it("keeps the same end fixed while the wall scrolls", () => {
+    const low = placeBeside(boxAt(300, 700), area);
+    expect(low.bottom).not.toBeNull();
+    expect(placeBeside(boxAt(300, 220), area, low).bottom).not.toBeNull();
+  });
+
+  it("goes under a search result, so the rest of its row stays in view", () => {
+    const tile = boxAt(300, 300);
+    expect(placeUnder(tile, area).top).toBeGreaterThan(tile.bottom);
+  });
+
+  it("hangs a list from its button without leaving the page", () => {
+    const button = { left: 300, top: 60, right: 380, bottom: 100 };
+    expect(hangFrom(button, { ...area, right: 390 })).toMatchObject({ top: 108, width: 366 });
+  });
+});
+
+describe("an icon opened on the wall", () => {
+  const context = contextOf([
+    image("icons/heart.svg", { hash: "same" }),
+    image("shop/heart.svg", { hash: "same" }),
+    image("icons/star.svg", { uses: 0 }),
+  ]);
+  const [heart] = context.stocks.icon.items as [Item];
+  const opened = { type: "pick" as const, item: heart, near: null, onWall: true };
+
+  it("covers and fades nothing, and still knows what is similar", () => {
+    const laid = layOut(opened, "icon", context);
+    expect(laid).toMatchObject({ keep: null, groups: null, first: heart });
+    expect(similarText(1, laid.similar ?? [], "icon")).toBe("Show 1 exact copy");
+  });
+
+  it("keeps the marked icons of the list it was opened from", () => {
+    const laid = layOut(opened, "icon", context, { type: "filter", key: "copies" });
+    expect(laid.keep?.size).toBe(2);
+  });
+
+  it("leaves the filter and the search text in the header", () => {
+    const search = { type: "search" as const, text: "heart", within: "copies" as const };
+    expect(filterOn([{ type: "filter", key: "unused" }, opened])).toBe("unused");
+    expect(filterOn([search, opened])).toBe("copies");
+    expect(textIn([search, opened])).toBe("heart");
+    expect(textIn([search, { ...opened, onWall: false }])).toBe("");
   });
 });

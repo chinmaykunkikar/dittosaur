@@ -1,6 +1,13 @@
 "use client";
 
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/cn";
 import type { Kind } from "@/lib/match/kind";
 import { prefersCalm } from "@/lib/motion";
@@ -22,6 +29,8 @@ type Props = {
   onPick: (item: Item) => void;
   onEmpty?: () => void;
   onColumns: (columns: number) => void;
+  foot?: (hovered: Item | null) => ReactNode;
+  isUnderSheet?: boolean;
 };
 
 const LIT =
@@ -39,6 +48,8 @@ export function IconWall({
   onPick,
   onEmpty,
   onColumns,
+  foot,
+  isUnderSheet = false,
 }: Props) {
   const scroll = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLCanvasElement>(null);
@@ -94,9 +105,9 @@ export function IconWall({
       <div
         ref={scroll}
         onScroll={() => wall.current?.scrolled()}
-        className="absolute inset-0 overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:bottom-9"
+        className="absolute inset-0 bottom-[var(--line,0rem)] overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:bottom-[var(--line,2.25rem)]"
       >
-        <div className="relative">
+        <div className={cn("relative", isUnderSheet && "pb-[52dvh]")}>
           {/* biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: arrow keys move between the drawn icons, so screen readers must pass them through */}
           <canvas
             ref={grid}
@@ -127,11 +138,13 @@ export function IconWall({
       <div
         ref={lens}
         aria-hidden
-        className="pointer-events-none invisible absolute inset-0 z-1 overflow-hidden data-[on=true]:visible phone:bottom-9"
+        className="pointer-events-none invisible absolute inset-0 bottom-[var(--line,0rem)] z-1 overflow-hidden data-[on=true]:visible phone:bottom-[var(--line,2.25rem)]"
       >
         <canvas ref={glass} className="absolute top-0 left-0" />
       </div>
-      <HoverLine kind={kind} item={hovered} ready={thumbs !== undefined && items.length > 0} />
+      {foot?.(hovered) ?? (
+        <HoverLine kind={kind} item={hovered} ready={thumbs !== undefined && items.length > 0} />
+      )}
     </>
   );
 }
