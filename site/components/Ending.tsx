@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Command } from "./Command";
 import { COMMAND, REPO } from "./links";
-import { Dinosaur, FRAME, SHARED } from "./Mark";
+import { BODY, Dinosaur, FRAME, LEGS } from "./Mark";
 
 const LINK = "underline decoration-2 underline-offset-6";
 
@@ -46,11 +46,14 @@ function Meeting() {
       <svg
         viewBox={FRAME}
         aria-hidden="true"
-        className="relative col-start-1 row-start-1 comes-last"
+        className="relative col-start-1 row-start-1 stands-up"
       >
-        <path className="fill-text" d={SHARED} />
+        <path className="fill-text" d={LEGS} />
       </svg>
-      <div className="comes-last max-phone:mt-6 phone:absolute phone:inset-x-[27%] phone:top-[52%] phone:bottom-[18%] phone:flex phone:items-center">
+      <svg viewBox={FRAME} aria-hidden="true" className="relative col-start-1 row-start-1 fills-in">
+        <path className="fill-text" d={BODY} />
+      </svg>
+      <div className="fills-in max-phone:mt-6 phone:absolute phone:inset-x-[27%] phone:top-[52%] phone:bottom-[18%] phone:flex phone:items-center">
         <Command
           command={COMMAND}
           className="w-full phone:bg-transparent phone:pl-3 phone:hover:bg-white/10 [&_code]:whitespace-nowrap phone:[&_code]:text-xl full:[&_code]:text-2xl"
