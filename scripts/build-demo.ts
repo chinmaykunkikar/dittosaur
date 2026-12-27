@@ -15,7 +15,7 @@ const out = join(import.meta.dirname, "../site/public/demo");
 const git = (...args: string[]) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8" });
 
 try {
-  const { json, binary, images, samples, agent } = await readDemo(root, {
+  const { json, binary, images, samples, wall, agent } = await readDemo(root, {
     commit: git("rev-parse", "HEAD").trim(),
     date: git("show", "-s", "--format=%cs", "HEAD").trim(),
   });
@@ -34,6 +34,7 @@ try {
     ),
     cp(join(root, "LICENSE"), join(out, "LICENSE")),
     writeFile(join(out, "../../demo/samples.json"), JSON.stringify(samples)),
+    writeFile(join(out, "../../demo/wall.json"), JSON.stringify(wall)),
     writeFile(join(out, "../../demo/agent.json"), JSON.stringify(agent, null, 2)),
   ]);
   process.stdout.write(`${images.length} images written to ${out}\n`);

@@ -158,9 +158,11 @@ Text meets WCAG AA (4.5:1). Every control has a visible focus edge and a name. R
 
 - The two inks carry the page. Orange is what you bring: your icon, your word. Blue is what the project has. Where both meet, ink. So the search band is orange, the agent band is blue, and the page ends with the mark itself, large, with the command on the body the two dinosaurs share (under it on a phone).
 - Everything that looks like the product is the product, running on Ghost's files. No drawn mock-ups, no made-up numbers.
-- Three authored movements, and each one shows what Dittosaur does. In the hero, your icon stands still and the project's slides in once and lands on it: one thing moves at a time, so it reads without a caption. Under "The same 198 icons", every icon flies out of its file name to its place on the wall, once. At the end, the two dinosaurs come in from the left and the right as you scroll, meet in one body, and stand up as the logo. They move about as fast as you scroll, never several times faster. Everything else answers the pointer or the keyboard.
+- The first screen is for someone who came from a post, knows nothing and leaves after ten seconds. What to tap, the wall and the answer all fit on it, on a phone too, and one icon is already answered. The terminal command is left out on phones.
+- Three authored movements, and each one shows what Dittosaur does. At the top, the wall is there first. It fades, the match comes forward in blue, and your icon slides in and lands on it: one step at a time, so it reads without a caption. Every tap plays the last two steps again. Under "The same 198 icons", every icon flies out of its file name to its place on the wall, once. At the end, the two dinosaurs come in from the left and the right as you scroll, meet in one body, and stand up as the logo. They move about as fast as you scroll, never several times faster. Everything else answers the pointer or the keyboard.
 - The written answer never waits for a movement.
-- Its own sizes (`text-display`, `text-title`, `text-lead`) are in `site/app/globals.css`.
+- The picture in a link preview says the problem and shows an answer, because many people see only that. `/try/` has its own. No company logos in them.
+- Its own sizes (`text-opening`, `text-display`, `text-title`, `text-lead`) are in `site/app/globals.css`.
 
 ## Sizes
 

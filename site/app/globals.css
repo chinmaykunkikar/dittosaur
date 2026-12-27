@@ -1,11 +1,16 @@
 @import "tailwindcss" source("../..");
 @import "../../app/theme.css";
 @source not "../public";
+@source inline("{,wide:}{col,row}-start-{1..18}");
+@source inline("{,wide:}grid-{cols,rows}-{10..20}");
 
 @theme {
   --text-display: clamp(3rem, 1.1rem + 5.9vw, 6rem);
   --text-display--line-height: 0.9;
   --text-display--letter-spacing: -0.04em;
+  --text-opening: clamp(2.125rem, 0.5rem + 8.8vw, 4.5rem);
+  --text-opening--line-height: 0.93;
+  --text-opening--letter-spacing: -0.04em;
   --text-title: clamp(2.25rem, 1.2rem + 3.4vw, 4rem);
   --text-title--line-height: 0.95;
   --text-title--letter-spacing: -0.035em;
@@ -17,7 +22,11 @@
 
   --ease-meeting: cubic-bezier(0.37, 0, 0.63, 1);
 
-  --animate-theirs: theirs 700ms var(--ease-in-out) 200ms both;
+  --animate-found: found 260ms var(--ease-out-expo) both;
+  --animate-found-first: found 320ms var(--ease-out-expo) 600ms both;
+  --animate-land: land 420ms var(--ease-out-quart) 180ms backwards;
+  --animate-land-first: land 480ms var(--ease-out-quart) 880ms backwards;
+  --animate-recede: recede 320ms var(--ease-out-quart) 600ms both;
 }
 
 @utility gutter {
@@ -124,20 +133,41 @@
   }
 }
 
-@keyframes theirs {
+@keyframes found {
   from {
     opacity: 0;
-    transform: translate3d(-42%, 0, 0);
+    transform: scale3d(0.3, 0.3, 1);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translate3d(-60%, 0, 0);
   }
 
-  8% {
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes recede {
+  from {
     opacity: 1;
   }
 }
 
 @layer base {
+  :root {
+    @variant wide {
+      --text-opening: clamp(3.5rem, 0.4rem + 5.2vw, 5.75rem);
+    }
+  }
+
   html {
-    scroll-behavior: smooth;
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   :focus-visible {

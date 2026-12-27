@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Calendar, Croissant, Gift, Heart, Mail, Star } from "lucide-react";
+import { Code, Croissant, Heart, LayoutGrid, Mail, Star } from "lucide-react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
@@ -16,10 +16,10 @@ const PROBE = 1024;
 
 const PICKED = [
   { name: "Star", icon: Star },
-  { name: "Gift", icon: Gift },
-  { name: "Envelope", icon: Mail },
   { name: "Heart", icon: Heart },
-  { name: "Calendar", icon: Calendar },
+  { name: "Code", icon: Code },
+  { name: "Grid", icon: LayoutGrid },
+  { name: "Envelope", icon: Mail },
   { name: "Croissant", icon: Croissant },
 ];
 

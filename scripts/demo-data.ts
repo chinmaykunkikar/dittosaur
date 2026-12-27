@@ -9,7 +9,9 @@ import { findSimilarAsset } from "@/lib/mcp/tools";
 import { openProject } from "@/lib/projects";
 import { listSets } from "@/lib/tidy/sets";
 import { packThumbs } from "@/lib/wall/pack-thumbs";
+import { PHONE, WIDE } from "@/site/demo/wall";
 import { readSamples } from "./demo-samples";
+import { drawWall, facesOf } from "./demo-wall";
 
 const config = ConfigSchema.parse({
   extensions: ["svg"],
@@ -25,11 +27,14 @@ export async function readDemo(root: string, origin: { commit: string; date: str
   const images = listStock(db, source.id);
   const { sheet, side, across, drawings, icons } = known;
   const samples = await readSamples(db, source, images);
+  const thumbs = listThumbs(db, source.id);
+  const faces = await facesOf(images, new Map(thumbs.map(({ id, thumb }) => [id, thumb])));
   const [star] = samples;
   if (!star) throw new Error("there are no samples");
   return {
     images,
     samples,
+    wall: faces.map(({ id }) => id),
     agent: await findSimilarAsset(
       db,
       { ...source, label: "This project" },
@@ -49,7 +54,9 @@ export async function readDemo(root: string, origin: { commit: string; date: str
     },
     binary: {
       "known.png": Buffer.from(sheet, "base64"),
-      "thumbs.bin": packThumbs(listThumbs(db, source.id)),
+      "thumbs.bin": packThumbs(thumbs),
+      [PHONE.file]: await drawWall(faces, PHONE),
+      [WIDE.file]: await drawWall(faces, WIDE),
     },
   };
 }

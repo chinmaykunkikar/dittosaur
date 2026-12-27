@@ -27,9 +27,9 @@ export function Print({ href, plate, ink }: Printed & { ink: string }) {
 
 const SHEET = "absolute inset-0 mix-blend-multiply will-change-transform";
 
-type Props = { yours: Printed; theirs: Printed | null; className?: string };
+type Props = { yours: Printed; theirs: Printed | null; landing: string; className?: string };
 
-export function Poster({ yours, theirs, className }: Props) {
+export function Poster({ yours, theirs, landing, className }: Props) {
   const top = useRef<HTMLDivElement>(null);
   const { slider } = usePullable("Pull the two icons apart", ({ x, y }) => {
     if (top.current) top.current.style.transform = `translate3d(${x}px,${y}px,0)`;
@@ -50,10 +50,10 @@ export function Poster({ yours, theirs, className }: Props) {
         className,
       )}
     >
-      <div className={cn(SHEET, "animate-theirs motion-reduce:animate-none")}>
+      <div className={SHEET}>
         <Print {...theirs} ink="fill-theirs" />
       </div>
-      <div ref={top} className={SHEET}>
+      <div ref={top} className={cn(SHEET, landing, "motion-reduce:animate-none")}>
         {mine}
       </div>
     </div>
