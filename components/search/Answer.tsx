@@ -13,18 +13,17 @@ import { copiesOf, type View } from "@/lib/search/views";
 import { matchHeadline, pickHeadline } from "@/lib/search/wording";
 import type { Stop } from "@/lib/tidy/round";
 import type { CopySet } from "@/lib/tidy/status";
+import { Act } from "../tidy/parts";
 import { Band } from "./Band";
 import { Checked } from "./Checked";
-import { FileCard } from "./FileCard";
+import { FileHead, FileMore } from "./FileCard";
 import { FLIGHT_MS, flyFromWall, type Spot } from "./flight";
-import { Ledger } from "./Ledger";
 import { NewFile } from "./NewFile";
 import { Overlay, STAGE, type TakeOff } from "./Overlay";
 import { type Half, SideBySide } from "./SideBySide";
-import { Start } from "./Start";
 import { ItemThumb, Thumb } from "./Thumb";
 
-export type PanelProps = {
+export type SceneProps = {
   scene: Scene;
   stock: Stock;
   sets: CopySet[] | undefined;
@@ -41,7 +40,6 @@ export type PanelProps = {
   say: (text: string) => void;
   onChooseFile: () => void;
   onSample: (sample: (typeof SAMPLES)[number]) => void;
-  where: string;
 };
 
 const pastedIn = (view: View) => (view.type === "check" ? view.check.picture.url : null);
@@ -51,7 +49,7 @@ export function keyOf(view: View): string {
   return pastedIn(view) ?? view.type;
 }
 
-export function useTakeOff({ scene, origin }: PanelProps): TakeOff {
+export function useTakeOff({ scene, origin }: SceneProps): TakeOff {
   const flown = useRef<string | null>(null);
   const { view, chosen, laid } = scene;
   const pasted = pastedIn(view);
@@ -68,33 +66,7 @@ export function useTakeOff({ scene, origin }: PanelProps): TakeOff {
   };
 }
 
-export function Panel(props: PanelProps) {
-  const { scene, stock, sets, label, onOpen, onTidy, say } = props;
-  const { view, chosen } = scene;
-  const takeOff = useTakeOff(props);
-  if (view.type === "filter") {
-    return (
-      <Ledger
-        key={`${scene.kind} ${view.key}`}
-        filter={view.key}
-        kind={scene.kind}
-        stock={stock}
-        sets={sets}
-        label={label}
-        onOpen={onOpen}
-        onTidy={onTidy}
-        say={say}
-      />
-    );
-  }
-  if (view.type === "all" || (view.type === "search" && !chosen)) {
-    const isHome = view.type === "all";
-    return <Start {...props} kind={scene.kind} isHome={isHome} onChoose={props.onChooseFile} />;
-  }
-  return <Answer key={keyOf(view)} {...props} takeOff={takeOff} />;
-}
-
-type HeadlineProps = Pick<PanelProps, "scene" | "project" | "stock" | "where">;
+type HeadlineProps = Pick<SceneProps, "scene" | "project" | "stock"> & { where?: string };
 
 export function answerIn(scene: Scene) {
   const { kind, view, chosen } = scene;
@@ -120,22 +92,13 @@ export function Headline({ scene, project, stock, where }: HeadlineProps) {
   return <Band headline={pickHeadline(copies, groups, isNear, kind, project, where)} />;
 }
 
-function Answer({ takeOff, ...props }: PanelProps & { takeOff: TakeOff }) {
-  const { scene, stock, origin, reach, where } = props;
-  const { kind, view, laid, chosen, inks } = scene;
-  const { halves, place, isUnsure, isOpened } = answerIn(scene);
-  const box = useRef<HTMLElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each new view starts at the top
-  useLayoutEffect(() => {
-    if (box.current) box.current.scrollTop = 0;
-  }, [view]);
+type ComparedProps = Pick<SceneProps, "scene" | "origin"> & { takeOff: TakeOff };
 
+export function Compared({ scene, origin, takeOff }: ComparedProps) {
+  const { view, chosen, inks } = scene;
+  const { halves } = answerIn(scene);
   return (
-    <section
-      ref={box}
-      className="flex h-full max-h-[52dvh] flex-col overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:max-h-none"
-    >
-      <Headline {...props} />
+    <>
       {inks ? <Overlay inks={inks} takeOff={takeOff} /> : null}
       {halves.length > 0 ? <SideBySide halves={halves} /> : null}
       {!inks && chosen && halves.length === 0 ? (
@@ -145,16 +108,42 @@ function Answer({ takeOff, ...props }: PanelProps & { takeOff: TakeOff }) {
           from={() => (view.type === "pick" ? origin(chosen.id) : null)}
         />
       ) : null}
-      {inks?.theirs && chosen ? <Sides {...props} chosen={chosen} /> : null}
-      {chosen ? <FileCard {...props} item={chosen} opened={isOpened} /> : null}
+      {inks?.theirs && chosen ? <Sides scene={scene} chosen={chosen} /> : null}
+    </>
+  );
+}
+
+export function Answer(props: SceneProps) {
+  const { scene, stock, reach, onOpen } = props;
+  const { kind, view, laid, chosen } = scene;
+  const { place, isUnsure, isOpened } = answerIn(scene);
+  const takeOff = useTakeOff(props);
+  return (
+    <section
+      key={keyOf(view)}
+      className="min-h-0 overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]"
+    >
+      <Headline {...props} where="above" />
+      <Compared {...props} takeOff={takeOff} />
+      {chosen ? (
+        <div className="flex flex-col items-start gap-4 px-5 pt-3.5 pb-5">
+          <FileHead {...props} item={chosen} />
+          {isOpened ? null : <Act onClick={() => onOpen(chosen)}>Show similar</Act>}
+          <FileMore {...props} item={chosen} />
+        </div>
+      ) : null}
       {!chosen && laid.groups?.length ? (
-        <p className="px-5 py-4.5 text-md phone:px-6">
-          Pick one {where} to {kind === "icon" ? "lay it over" : "see it next to"} yours.
+        <p className="px-5 py-4.5 text-md">
+          Pick one above to {kind === "icon" ? "lay it over" : "see it next to"} yours.
         </p>
       ) : null}
-      {place ? <NewFile {...props} place={place} alone={!chosen} /> : null}
+      {place ? (
+        <div className="border-t border-border px-5 py-4.5">
+          <NewFile {...props} place={place} alone={!chosen} />
+        </div>
+      ) : null}
       {isUnsure ? (
-        <div className="border-t border-border px-5 py-4.5 text-sm text-text-3 phone:px-6">
+        <div className="border-t border-border px-5 py-4.5 text-sm text-text-3">
           <Checked stock={stock} kind={kind} reach={reach} />
         </div>
       ) : null}
@@ -179,7 +168,7 @@ function halvesOf({ view, chosen }: Scene): Half[] {
   return [halfOf("Picked", view.item), halfOf("Compared", chosen)];
 }
 
-export function Portrait({ item, from }: { item: Item; from: () => Spot | null }) {
+function Portrait({ item, from }: { item: Item; from: () => Spot | null }) {
   const box = useRef<HTMLDivElement>(null);
   const start = useRef(from);
   useLayoutEffect(() => {
@@ -201,15 +190,15 @@ export function Portrait({ item, from }: { item: Item; from: () => Spot | null }
         pale={item.pale}
         className={
           item.kind === "icon"
-            ? "size-25 phone:size-39 low:phone:size-34 short:phone:size-25"
-            : "h-32 w-72 phone:h-54 phone:w-88 low:phone:h-46 short:phone:h-32"
+            ? "size-25 phone:size-39 low:phone:size-25"
+            : "h-32 w-72 phone:h-54 phone:w-80 low:phone:h-32"
         }
       />
     </div>
   );
 }
 
-export function Sides({ scene, chosen }: Pick<PanelProps, "scene"> & { chosen: Item }) {
+function Sides({ scene, chosen }: Pick<SceneProps, "scene"> & { chosen: Item }) {
   const { view } = scene;
   const picture = view.type === "check" ? view.check.picture : null;
   return (

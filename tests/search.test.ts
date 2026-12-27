@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
+import { popFor } from "@/components/search/useBeside";
 import type { StockImage } from "@/lib/db/queries/stock";
 import type { Near, PictureMatch } from "@/lib/match/find";
 import { hangFrom, type Placement, placeBeside, placeUnder } from "@/lib/search/beside";
 import { buildStock, buildStocks, type Item, type Meaning, search } from "@/lib/search/stock";
-import { type Context, copiesOf, filterOn, layOut, MANY, textIn } from "@/lib/search/views";
+import type { Scene } from "@/lib/search/useSearch";
+import {
+  type Context,
+  copiesOf,
+  filterOn,
+  layOut,
+  MANY,
+  textIn,
+  type View,
+} from "@/lib/search/views";
 import { maybeText, similarText, specsText, usesText } from "@/lib/search/wording";
 
 let nextId = 1;
@@ -374,5 +384,38 @@ describe("an icon opened on the wall", () => {
     expect(filterOn([search, opened])).toBe("copies");
     expect(textIn([search, opened])).toBe("heart");
     expect(textIn([search, { ...opened, onWall: false }])).toBe("");
+  });
+});
+
+describe("what opens beside the wall", () => {
+  const context = contextOf([
+    image("icons/bell.svg", { hash: "same" }),
+    image("shop/bell.svg", { hash: "same" }),
+  ]);
+  const [bell] = context.stocks.icon.items as [Item];
+  const none = { peeked: null, shut: null };
+  const sceneOf = (view: View): Scene => {
+    const laid = layOut(view, "icon", context);
+    return { tab: "icon", kind: "icon", trail: [view], view, laid, chosen: laid.first, inks: null };
+  };
+
+  it("opens an icon on the wall, and a list until it is closed", () => {
+    const picked = { type: "pick" as const, item: bell, near: null, onWall: true };
+    const list = { type: "filter" as const, key: "copies" as const };
+    expect(popFor(sceneOf(picked), none, false)).toMatchObject({ way: "wall", item: bell });
+    expect(popFor(sceneOf(list), none, false)?.way).toBe("list");
+    expect(popFor(sceneOf(list), { ...none, shut: list }, false)).toBeNull();
+  });
+
+  it("opens a search result only when it was asked for", () => {
+    const search = { type: "search" as const, text: "bell" };
+    expect(popFor(sceneOf(search), none, false)).toBeNull();
+    expect(popFor(sceneOf(search), { ...none, peeked: search }, false)?.way).toBe("tile");
+  });
+
+  it("puts the answer in a sheet on a phone and above the tiles elsewhere", () => {
+    const similar = { type: "pick" as const, item: bell, near: null };
+    expect(popFor(sceneOf(similar), none, true)?.way).toBe("answer");
+    expect(popFor(sceneOf(similar), none, false)).toBeNull();
   });
 });

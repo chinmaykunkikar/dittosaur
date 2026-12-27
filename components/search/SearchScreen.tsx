@@ -18,21 +18,19 @@ import { usePastedText } from "@/lib/search/usePastedText";
 import { usePictureInput } from "@/lib/search/usePictureInput";
 import { useSearch } from "@/lib/search/useSearch";
 import { matchHeadline, placeText, plural, shortProject, usesText } from "@/lib/search/wording";
-import { useExplorerStore } from "@/lib/store";
 import type { Stop } from "@/lib/tidy/round";
 import type { Wall } from "@/lib/wall/wall";
 import { ColourScreen } from "../colours/ColourScreen";
 import { TidyUp } from "../tidy/TidyUp";
+import type { SceneProps } from "./Answer";
 import { Bar } from "./Bar";
 import { Checked } from "./Checked";
 import type { Spot } from "./flight";
 import { HoverLabel } from "./HoverLabel";
 import { IconWall } from "./IconWall";
 import { countTabs, KindTabs, type Tab } from "./KindTabs";
-import { LayoutSwitch } from "./LayoutSwitch";
 import { Matches } from "./Matches";
 import { ColoursNotice, DropHere, Notice } from "./Notices";
-import { Panel, type PanelProps } from "./Panel";
 import { PasteLine } from "./PasteLine";
 import { Popped } from "./Popped";
 import { Strip } from "./Strip";
@@ -43,9 +41,6 @@ import { useWave } from "./useWave";
 
 const LEAVING_MS = 120;
 const TYPING_PAUSE_MS = 600;
-const WITH_SIDEBAR =
-  "grid-rows-[auto_minmax(0,1fr)_auto] phone:grid-cols-[minmax(0,1fr)_21.25rem] phone:grid-rows-[auto_minmax(0,1fr)] wide:grid-cols-[minmax(0,1fr)_22.5rem] full:grid-cols-[minmax(0,1fr)_25rem]";
-const WITHOUT_SIDEBAR = "grid-rows-[auto_minmax(0,1fr)] phone:grid-cols-[minmax(0,1fr)_auto]";
 
 function originIn(wall: RefObject<Wall | null>, stock: Stock) {
   return (id: number): Spot | null => {
@@ -93,8 +88,7 @@ export function SearchScreen({ source, stocks }: Props) {
   const say = useCallback((item: Item) => setSpoken(`${item.name}, ${usesText(item)}`), []);
   const focusField = () => field.current?.focus();
   const isPhone = useIsPhone();
-  const { isBeside, setBeside } = useExplorerStore();
-  const beside = useBeside({ isOn: isBeside, isPhone, search, wall });
+  const beside = useBeside({ isPhone, search, wall });
   const refreshStock = useRefreshStock(source.id);
   const leaveTidyUp = () => {
     setTidying(null);
@@ -130,28 +124,20 @@ export function SearchScreen({ source, stocks }: Props) {
     if (getSelection()?.type === "Range" || beside.dismiss()) return;
     if (view.type === "pick") goHome();
   };
+  const announce = (item: Item) =>
+    setSpoken(`${item.name}, ${usesText(item)}. Press Tab for the details.`);
   const pick = (item: Item) => {
-    if (isBeside) {
-      beside.pick(item);
-      setSpoken(`${item.name}, ${usesText(item)}. Press Tab for the details.`);
-      return;
-    }
-    void search.pick(item);
+    beside.pick(item);
+    announce(item);
+  };
+  const show = (item: Item) => {
+    beside.show(item);
+    if (view.type === "search") announce(item);
   };
   const openSimilar = (item: Item) => {
     beside.forget();
     void search.pick(item);
-    if (isBeside && !isPhone) focusField();
-  };
-  const switchLayout = (next: boolean) => {
-    setBeside(next);
-    search.relay(next);
-    if (next) beside.keep();
     if (!isPhone) focusField();
-  };
-  const copy = (item: Item) => {
-    copyText(item.written);
-    beside.show(item);
   };
   const place = view.type === "check" && !chosen ? view.check.match.place : null;
   useKeys({
@@ -161,20 +147,20 @@ export function SearchScreen({ source, stocks }: Props) {
     search,
     pick,
     dismiss: () => beside.dismiss(true),
-    copy,
-    copyPlace: place ? () => copyText(place.path) : null,
+    show,
     say,
   });
 
   const { title, groups } = scene.laid;
+  const isOpen = beside.pop !== null;
   useEffect(() => {
-    if (view.type !== "search" || !title) return;
+    if (view.type !== "search" || !title || isOpen) return;
     const next = chosen
-      ? `${chosen.name} is chosen. Press Enter to copy its path.`
+      ? `${chosen.name} is chosen. Press Enter for the details.`
       : "Nothing is chosen.";
     const timer = setTimeout(() => setSpoken(`${title}. ${next}`), TYPING_PAUSE_MS);
     return () => clearTimeout(timer);
-  }, [view, title, chosen]);
+  }, [view, title, chosen, isOpen]);
 
   const hasNearest = Boolean(groups?.length);
   useEffect(() => {
@@ -183,10 +169,10 @@ export function SearchScreen({ source, stocks }: Props) {
     const suggested = place && placeText(place, true);
     const about = suggested && `${suggested.title}: ${place.path}. ${suggested.note}`;
     const path = chosen ? `${chosen.written}.` : about;
-    setSpoken(path ? `${headline}. ${path} Press Enter to copy the path.` : headline);
+    setSpoken(path ? `${headline}. ${path}` : headline);
   }, [view, chosen, place, project, hasNearest]);
 
-  const panel: PanelProps = {
+  const shared: SceneProps = {
     scene,
     stock,
     sets,
@@ -202,23 +188,20 @@ export function SearchScreen({ source, stocks }: Props) {
     onTidy: setTidying,
     say: setSpoken,
     onChooseFile: chooseFile,
-    where: isPhone ? "above" : "on the left",
     onSample: ({ name, svg }) => {
       void search.check(svgPicture(svg, name));
       focusField();
     },
   };
-  const hasStrip =
-    isBeside && !isPhone && (shown?.view.type === "check" || shown?.view.type === "pick");
-  const isUnderSheet = isPhone && beside.pop !== null;
+  const hasStrip = !isPhone && (shown?.view.type === "check" || shown?.view.type === "pick");
+  const isUnderSheet = isPhone && isOpen;
 
   return (
     <ThumbUrls value={urlOf}>
       <div
         inert={isTidying || isOnColours}
         className={cn(
-          "grid h-full grid-cols-[minmax(0,1fr)] wide:grid-rows-[4rem_minmax(0,1fr)]",
-          isBeside ? WITHOUT_SIDEBAR : WITH_SIDEBAR,
+          "grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] phone:grid-cols-[minmax(0,1fr)_auto] wide:grid-rows-[4rem_minmax(0,1fr)]",
           (isTidying || isOnColours) && "isolate",
         )}
       >
@@ -236,19 +219,12 @@ export function SearchScreen({ source, stocks }: Props) {
         <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
           <Wordmark />
         </p>
-        <main
-          className={cn(
-            "flex min-h-0 min-w-0 flex-col bg-surface",
-            isBeside && "[--line:3rem] phone:col-span-2",
-          )}
-        >
+        <main className="flex min-h-0 min-w-0 flex-col bg-surface [--line:3rem] phone:col-span-2">
           <KindTabs
             counts={countTabs(stocks, palette?.colours.length, scene.laid.found)}
             shown={wantsColours ? "colour" : scene.kind}
             onShow={showTab}
-          >
-            <LayoutSwitch isBeside={isBeside} onSwitch={switchLayout} />
-          </KindTabs>
+          />
           <div className="relative min-h-0 flex-1 overflow-hidden">
             <IconWall
               wall={wall}
@@ -259,35 +235,25 @@ export function SearchScreen({ source, stocks }: Props) {
               keep={scene.laid.keep}
               marked={scene.laid.groups ? null : chosen}
               covered={scene.laid.groups !== null}
-              onPick={(item) => {
-                pick(item);
-                if (!isBeside) focusField();
-              }}
+              onPick={pick}
               onEmpty={deselect}
               onColumns={setColumns}
               isUnderSheet={isUnderSheet}
-              foot={
-                isBeside
-                  ? (hovered) => (
-                      <>
-                        <HoverLabel
-                          item={hovered === beside.pop?.item ? null : hovered}
-                          wall={wall}
-                        />
-                        <PasteLine
-                          {...panel}
-                          kind={scene.kind}
-                          isHome={!groups && view.type !== "filter"}
-                        />
-                      </>
-                    )
-                  : undefined
-              }
+              foot={(hovered) => (
+                <>
+                  <HoverLabel item={hovered === beside.pop?.item ? null : hovered} wall={wall} />
+                  <PasteLine
+                    {...shared}
+                    kind={scene.kind}
+                    isHome={!groups && view.type !== "filter"}
+                  />
+                </>
+              )}
             />
             <canvas
               ref={arrival}
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100%-var(--line,0rem))] w-full phone:h-[calc(100%-var(--line,2.25rem))]"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100%-3rem)] w-full"
             />
             <Notice
               count={stock.items.length}
@@ -302,11 +268,11 @@ export function SearchScreen({ source, stocks }: Props) {
                 columns={columns}
                 rowHeight={wall.current?.layout.stepY ?? 1}
                 origin={origin}
-                strip={hasStrip ? <Strip {...panel} scene={shown} where="below" /> : null}
+                strip={hasStrip ? <Strip {...shared} scene={shown} /> : null}
                 isUnderSheet={isUnderSheet}
                 onChoose={(item) => {
                   void search.choose(item);
-                  beside.show(item);
+                  show(item);
                 }}
                 onOpen={openSimilar}
                 onBack={() => {
@@ -330,16 +296,7 @@ export function SearchScreen({ source, stocks }: Props) {
             ) : null}
           </div>
         </main>
-        {isBeside ? (
-          <Popped {...beside} isPhone={isPhone} wall={wall} panel={panel} />
-        ) : (
-          <aside
-            aria-label="Details"
-            className="relative overflow-hidden border-t border-border bg-sunken phone:border-t-0 phone:border-l"
-          >
-            <Panel {...panel} />
-          </aside>
-        )}
+        <Popped {...beside} isPhone={isPhone} wall={wall} shared={shared} />
         <p role="status" className="sr-only">
           {spoken}
         </p>

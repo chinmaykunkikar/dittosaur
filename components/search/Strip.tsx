@@ -1,18 +1,17 @@
+import { Act } from "../tidy/parts";
+import { answerIn, Compared, Headline, keyOf, type SceneProps, useTakeOff } from "./Answer";
 import { Checked } from "./Checked";
-import { FileActs, FileHead, FileMore } from "./FileCard";
+import { FileHead, FileMore } from "./FileCard";
 import { NewFile } from "./NewFile";
-import { Overlay } from "./Overlay";
-import { answerIn, Headline, keyOf, type PanelProps, Portrait, Sides, useTakeOff } from "./Panel";
-import { SideBySide } from "./SideBySide";
 
 const COLUMN =
   "min-h-0 min-w-0 px-6 py-4.5 low:py-2.5 wide:overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]";
 
-export function Strip(props: PanelProps) {
-  const { scene, stock, reach, origin } = props;
+export function Strip(props: SceneProps) {
+  const { scene, stock, reach, onOpen } = props;
   const { kind, view, laid, chosen, inks } = scene;
   const takeOff = useTakeOff(props);
-  const { halves, place, isUnsure, isOpened } = answerIn(scene);
+  const { place, isUnsure, isOpened } = answerIn(scene);
   const checked = isUnsure ? (
     <div className="mt-4 text-sm text-text-3 first:mt-0">
       <Checked stock={stock} kind={kind} reach={reach} />
@@ -21,21 +20,11 @@ export function Strip(props: PanelProps) {
   return (
     <section
       aria-label="Details"
-      data-strip
       key={keyOf(view)}
-      className="sticky top-15 z-1 low:min-h-58 -mx-5 mb-4 grid grid-cols-[21rem_minmax(0,1fr)] border-y border-border bg-sunken [@media(max-height:560px)]:static"
+      className="sticky top-15 z-1 low:min-h-58 -mx-5 mb-4 grid grid-cols-[21rem_minmax(0,1fr)] border-y border-border bg-sunken short:static"
     >
       <div className="border-r border-border bg-surface">
-        {inks ? <Overlay inks={inks} takeOff={takeOff} /> : null}
-        {halves.length > 0 ? <SideBySide halves={halves} /> : null}
-        {!inks && chosen && halves.length === 0 ? (
-          <Portrait
-            key={chosen.id}
-            item={chosen}
-            from={() => (view.type === "pick" ? origin(chosen.id) : null)}
-          />
-        ) : null}
-        {inks?.theirs && chosen ? <Sides scene={scene} chosen={chosen} /> : null}
+        <Compared {...props} takeOff={takeOff} />
         {inks && !chosen ? (
           <p className="grid h-16.5 place-items-center border-t border-border px-4 text-sm text-text-3">
             {laid.groups?.length ? "Pick one below to lay it over yours" : null}
@@ -48,20 +37,20 @@ export function Strip(props: PanelProps) {
             <Headline {...props} />
           </div>
           <div className={COLUMN}>
-            {chosen ? <FileHead item={chosen} /> : null}
-            {chosen ? (
-              <div className="mt-3.5">
-                <FileActs {...props} item={chosen} similar={isOpened ? null : "Show similar"} />
-              </div>
+            {chosen ? <FileHead {...props} item={chosen} /> : null}
+            {chosen && !isOpened ? (
+              <Act onClick={() => onOpen(chosen)} className="mt-3.5 low:mt-2">
+                Show similar
+              </Act>
             ) : null}
-            {!chosen && place ? <NewFile {...props} place={place} alone bare /> : null}
+            {!chosen && place ? <NewFile {...props} place={place} alone /> : null}
             {!chosen && !place ? checked : null}
           </div>
           <div className={COLUMN}>
             {chosen ? <FileMore {...props} item={chosen} /> : null}
             {chosen && place ? (
               <div className="mt-4">
-                <NewFile {...props} place={place} alone={false} bare />
+                <NewFile {...props} place={place} alone={false} />
               </div>
             ) : null}
             {chosen || place ? checked : null}

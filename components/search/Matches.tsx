@@ -80,10 +80,10 @@ export class Matches extends Component<Props> {
           if (!isControl && e.detail < 2) onEmpty();
         }}
         className={cn(
-          "absolute inset-x-0 top-0 max-h-[calc(100%-var(--line,0rem))] overflow-auto bg-surface px-5 pb-2 [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:max-h-[calc(100%-var(--line,2.25rem))]",
+          "absolute inset-x-0 top-0 max-h-[calc(100%-3rem)] overflow-auto bg-surface px-5 pb-2 [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]",
           leaving && "pointer-events-none opacity-0 transition-opacity duration-120",
           isUnderSheet && "scroll-pt-12 scroll-pb-[52dvh] pb-[52dvh]",
-          strip && "scroll-pt-100 low:scroll-pt-75 [@media(max-height:560px)]:scroll-pt-15",
+          strip && "scroll-pt-100 low:scroll-pt-75 short:scroll-pt-15",
         )}
       >
         <About {...this.props} />

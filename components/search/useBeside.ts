@@ -34,21 +34,20 @@ export function openersOf({ way, item }: Pop): HTMLElement[] {
 }
 
 type Options = {
-  isOn: boolean;
   isPhone: boolean;
   search: Search;
   wall: RefObject<Wall | null>;
 };
 
-export function useBeside({ isOn, isPhone, search, wall }: Options) {
+export function useBeside({ isPhone, search, wall }: Options) {
   const { scene } = search;
   const { view, trail, laid } = scene;
   const under = trail.at(-2) ?? null;
   const [peeked, setPeeked] = useState<View | null>(null);
   const [shut, setShut] = useState<View | null>(null);
   const pop = useMemo(
-    () => (isOn ? popFor(scene, { peeked, shut }, isPhone) : null),
-    [isOn, scene, peeked, shut, isPhone],
+    () => popFor(scene, { peeked, shut }, isPhone),
+    [scene, peeked, shut, isPhone],
   );
 
   useLayoutEffect(() => {
@@ -84,17 +83,15 @@ export function useBeside({ isOn, isPhone, search, wall }: Options) {
     pop,
     pick,
     show(item: Item) {
-      if (!isOn) return;
       setShut(null);
       if (view.type === "search" && laid.groups) setPeeked(view);
       else if (!laid.groups && pop?.item !== item) fromAfar(item);
     },
     forget: () => setPeeked(null),
-    keep: () => setPeeked(view),
     fromAfar,
     back: under?.type === "filter" && under !== shut ? showList : null,
     reopen(key: FilterKey): boolean {
-      const isHidden = isOn && view.type !== "search" && pop?.way !== "list";
+      const isHidden = view.type !== "search" && pop?.way !== "list";
       if (!isHidden || filterOn(trail) !== key) return false;
       showList();
       return true;

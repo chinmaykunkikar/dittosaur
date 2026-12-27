@@ -97,7 +97,7 @@ export function pickHeadline(
   compared: boolean,
   kind: Kind,
   project: string,
-  where = "on the left",
+  where = "below",
 ): Headline {
   if (copies > 0) {
     const note = `This ${kind} is saved ${copies + 1} times.`;

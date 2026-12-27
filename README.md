@@ -61,11 +61,11 @@ Then run `dittosaur init` in each project where you ran `pigmento init`. It repl
 
 ## In the app
 
-One page. Every image in the project is on the left, in two tabs: **Icons**, and **Pictures** for illustrations, photos, screenshots and backgrounds. You can look around while the code is still being read; the uses fill in when it is done. A separate tab, **Colours**, lists the colours in your code. It reads them the first time you open it.
+One page. Every image in the project is on one wall, in two tabs: **Icons**, and **Pictures** for illustrations, photos, screenshots and backgrounds. You can look around while the code is still being read; the uses fill in when it is done. A separate tab, **Colours**, lists the colours in your code. It reads them the first time you open it.
 
 - **Type a name.** It also finds other words for the same thing, so "bin" finds `trash.svg`, and it corrects a typo.
 - **Give it a picture.** Paste or drop an icon, a screenshot, or SVG or JSX code. You get a verdict and the closest files. In a screenshot, Dittosaur finds the icon and leaves out the label next to it. Icons are laid over each other; drag to pull them apart. Pictures are found even after they were resized, cropped or recoloured, and shown side by side.
-- **Click an image** for its exact copies, other sizes and styles, look-alikes, similar names, and the lines of code that mention it. `Enter` copies its path the way your code writes it, such as `~assets/icons/bell.svg`, or the file's own path where the code uses relative ones.
+- **Click an image** and its details open beside it: the format, dimensions and file size, the lines of code that mention it, and its path the way your code writes it, such as `~assets/icons/bell.svg`, or the file's own path where the code uses relative ones. From there, see its exact copies, other sizes and styles, look-alikes and similar names. Pointing at an image shows its name without opening anything.
 - **No match?** When most of the nearest files are in one folder, Dittosaur suggests saving yours there, named like the files around it.
 - **Clean up duplicates.** Review them with the keyboard: `Enter` keeps the suggested file, `S` leaves a set separate. **Pick the best** settles every likely set at once, and you can still change any of them. Every line that has to change is shown before you decide. Then copy the instructions for your coding agent, and press **Check the code** when it is done. Whatever doesn't match yet is listed.
 - **Check what nothing references.** Copy the instructions, and your agent looks into each file before anything is deleted.

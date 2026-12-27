@@ -2,14 +2,15 @@ import { cn } from "@/lib/cn";
 import type { Item } from "@/lib/search/stock";
 import { copiesOf } from "@/lib/search/views";
 import { pickHeadline, similarText } from "@/lib/search/wording";
-import { FileActs, FileHead, FileMore } from "./FileCard";
-import type { PanelProps } from "./Panel";
+import { Act } from "../tidy/parts";
+import type { SceneProps } from "./Answer";
+import { FileHead, FileMore } from "./FileCard";
 import { ItemThumb } from "./Thumb";
 
-type Props = PanelProps & { item: Item };
+type Props = SceneProps & { item: Item };
 
 export function Details({ item, ...props }: Props) {
-  const { scene, stock, project } = props;
+  const { scene, stock, project, onOpen } = props;
   const { view, laid } = scene;
   const { similar } = laid;
   const copies = copiesOf(item, stock).length;
@@ -35,13 +36,17 @@ export function Details({ item, ...props }: Props) {
             item.kind === "icon" && "pr-7 group-data-back/beside:pr-18",
           )}
         >
-          <FileHead item={item} />
+          <FileHead {...props} item={item} />
         </div>
       </div>
-      <div className="sticky bottom-0 z-1 bg-sunken px-4 py-3 phone:px-5 phone:pt-3.5">
-        <FileActs {...props} item={item} similar={link} />
-      </div>
-      <div className="px-4 pt-1 pb-5 phone:px-5">
+      {link ? (
+        <div className="sticky bottom-0 z-1 mt-2 bg-sunken px-4 pt-2 phone:px-5">
+          <Act main onClick={() => onOpen(item)}>
+            {link}
+          </Act>
+        </div>
+      ) : null}
+      <div className="px-4 pt-4 pb-5 phone:px-5">
         {alone ? (
           <p className="mb-3 text-sm text-pretty text-text-3">
             <b className="text-text">{alone.title}.</b> {alone.note}

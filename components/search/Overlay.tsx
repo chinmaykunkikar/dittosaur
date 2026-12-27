@@ -13,9 +13,9 @@ const LIFT = 90;
 const PUSH = 620;
 
 export const STAGE =
-  "relative isolate grid h-37.5 flex-none touch-none place-items-center overflow-hidden bg-surface phone:h-65 low:phone:h-56 short:phone:h-37.5";
+  "relative isolate grid h-37.5 flex-none touch-none place-items-center overflow-hidden bg-surface phone:h-65 low:phone:h-37.5";
 const PRINT =
-  "absolute top-2 left-[calc(50%-3.6875rem)] size-29.5 mix-blend-multiply phone:top-6.5 phone:left-[calc(50%-6.125rem)] phone:size-49 low:phone:top-4.5 low:phone:left-[calc(50%-5.375rem)] low:phone:size-43 short:phone:top-2 short:phone:left-[calc(50%-3.6875rem)] short:phone:size-29.5";
+  "absolute top-2 left-[calc(50%-3.6875rem)] size-29.5 mix-blend-multiply phone:top-6.5 phone:left-[calc(50%-6.125rem)] phone:size-49 low:phone:top-2 low:phone:left-[calc(50%-3.6875rem)] low:phone:size-29.5";
 function Print({
   ink,
   colour,

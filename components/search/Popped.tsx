@@ -2,10 +2,10 @@ import { type RefObject, useCallback } from "react";
 import { useLingering } from "@/lib/hooks/useLingering";
 import { hangFrom, type Placement, placeBeside, placeUnder } from "@/lib/search/beside";
 import type { Wall } from "@/lib/wall/wall";
+import { Answer, type SceneProps } from "./Answer";
 import { Beside } from "./Beside";
 import { Details } from "./Details";
 import { Ledger } from "./Ledger";
-import { Panel, type PanelProps } from "./Panel";
 import { type BesideState, openersOf, type Pop } from "./useBeside";
 
 const LEAVING_MS = 120;
@@ -13,10 +13,10 @@ const LEAVING_MS = 120;
 type Props = BesideState & {
   isPhone: boolean;
   wall: RefObject<Wall | null>;
-  panel: PanelProps;
+  shared: SceneProps;
 };
 
-export function Popped({ pop, back, dismiss, fromAfar, isPhone, wall, panel }: Props) {
+export function Popped({ pop, back, dismiss, fromAfar, isPhone, wall, shared }: Props) {
   const { shown, leaving } = useLingering(pop, LEAVING_MS);
   const place = useCallback(
     (before: Placement | null) => {
@@ -45,18 +45,18 @@ export function Popped({ pop, back, dismiss, fromAfar, isPhone, wall, panel }: P
       onClose={() => dismiss()}
       onBack={shown.way === "wall" ? back : null}
     >
-      <Contents shown={shown} panel={{ ...panel, scene: shown.scene }} fromAfar={fromAfar} />
+      <Contents shown={shown} shared={{ ...shared, scene: shown.scene }} fromAfar={fromAfar} />
     </Beside>
   );
 }
 
-type ContentsProps = { shown: Pop; panel: PanelProps } & Pick<BesideState, "fromAfar">;
+type ContentsProps = { shown: Pop; shared: SceneProps } & Pick<BesideState, "fromAfar">;
 
-function Contents({ shown, panel, fromAfar }: ContentsProps) {
+function Contents({ shown, shared, fromAfar }: ContentsProps) {
   const { way, item, scene } = shown;
-  if (item) return <Details key={item.id} {...panel} item={item} />;
+  if (item) return <Details key={item.id} {...shared} item={item} />;
   if (way === "list" && scene.view.type === "filter") {
-    return <Ledger {...panel} filter={scene.view.key} kind={scene.kind} onOpen={fromAfar} />;
+    return <Ledger {...shared} filter={scene.view.key} kind={scene.kind} onOpen={fromAfar} />;
   }
-  return <Panel {...panel} />;
+  return <Answer {...shared} />;
 }

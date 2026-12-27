@@ -140,19 +140,6 @@ export function useSearch(context: Context, sourceId: number) {
     [open, back],
   );
 
-  const relay = useCallback(
-    (onWall: boolean) => {
-      const { trail, view, chosen } = current.current;
-      if (view.type !== "pick" || !chosen) return;
-      const isCompared = chosen !== view.item;
-      const under = trail.slice(0, -1);
-      const top = under.at(-1);
-      const before = top?.type === "pick" && top.item === view.item ? under.slice(0, -1) : under;
-      void present([...before, { ...view, onWall: onWall && !isCompared }], chosen);
-    },
-    [present],
-  );
-
   const showKind = useCallback(
     (kind: Kind) => {
       const { view } = current.current;
@@ -218,7 +205,6 @@ export function useSearch(context: Context, sourceId: number) {
     type,
     showKind,
     toggleFilter,
-    relay,
     pick,
     choose,
     check,

@@ -66,7 +66,7 @@ export function Ledger({ filter, kind, stock, sets, label, onOpen, onTidy, say }
   return (
     <div
       onScroll={onScroll}
-      className="h-full max-h-[52dvh] overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:max-h-none"
+      className="min-h-0 overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]"
     >
       <Band isPageTitle headline={headlineFor(filter, kind, rows.length, stock)}>
         {filter === "copies" ? (
