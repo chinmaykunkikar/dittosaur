@@ -20,7 +20,7 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
 await build({
-  entryPoints: [resolve(root, "scripts/pigmento.ts")],
+  entryPoints: [resolve(root, "scripts/dittosaur.ts")],
   outfile,
   bundle: true,
   platform: "node",
@@ -30,8 +30,8 @@ await build({
   alias: { "@": root },
   banner: { js: "#!/usr/bin/env node" },
   define: {
-    __PIGMENTO_VERSION__: JSON.stringify(pkg.version),
-    __PIGMENTO_BUNDLED__: "true",
+    __DITTOSAUR_VERSION__: JSON.stringify(pkg.version),
+    __DITTOSAUR_BUNDLED__: "true",
   },
   logLevel: "info",
 });
@@ -46,7 +46,7 @@ async function buildPage() {
   execFileSync(next, ["build", "--webpack"], {
     cwd: root,
     stdio: "inherit",
-    env: { ...process.env, PIGMENTO_PACKAGE: "1" },
+    env: { ...process.env, DITTOSAUR_PACKAGE: "1" },
   });
   const built = resolve(root, ".next-package");
   const standalone = resolve(built, "standalone");
@@ -69,19 +69,19 @@ async function forgetThisFolder(app) {
     const file = resolve(entry.parentPath, entry.name);
     const text = await readFile(file, "utf8");
     const clean = text
-      .replaceAll(root, "/pigmento")
-      .replaceAll(encodeURIComponent(root), encodeURIComponent("/pigmento"));
+      .replaceAll(root, "/dittosaur")
+      .replaceAll(encodeURIComponent(root), encodeURIComponent("/dittosaur"));
     if (clean !== text) await writeFile(file, clean);
   }
 }
 
 async function copyLinkedPackagesFlat(store, target) {
-  const INSTALLED_PER_MACHINE = /^(sharp|better-sqlite3|node-addon-api|detect-libc|semver|@img)$/;
+  const INSTALLED_BY_NPM = /^(sharp|better-sqlite3|jiti|node-addon-api|detect-libc|semver|@img)$/;
   const seen = new Map();
   for (const folder of await readdir(store)) {
     const modules = resolve(store, folder, "node_modules");
     for (const name of await packagesIn(modules)) {
-      if (INSTALLED_PER_MACHINE.test(name.split("/")[0])) continue;
+      if (INSTALLED_BY_NPM.test(name.split("/")[0])) continue;
       const from = resolve(modules, name);
       if (seen.has(name)) throw new Error(`two versions of ${name}: ${seen.get(name)}, ${from}`);
       seen.set(name, from);

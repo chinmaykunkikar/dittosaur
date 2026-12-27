@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import type { ApiResponse } from "@/lib/api/response";
+import { getDb } from "@/lib/db/client";
 import type { Source } from "@/lib/db/schema";
 import { repoRootOf } from "@/lib/mcp/repo";
 import { projectRoot } from "@/lib/projects";
@@ -18,6 +19,7 @@ export async function openPage(folder: string | undefined, options: Options): Pr
   }
   const root = folder === undefined ? repoRootOf(process.cwd()) : projectRoot(folder);
 
+  failIfIndexCannotOpen();
   const { port, isNew } = await startPage(wanted);
   const project = await openIn(port, root, options.anyway);
   if ("error" in project && folder !== undefined) {
@@ -25,18 +27,22 @@ export async function openPage(folder: string | undefined, options: Options): Pr
     throw new Error(project.isDoubt ? `${project.error} ${HOW_TO_ADD_ANYWAY}` : project.error);
   }
   if ("error" in project) {
-    say(`${project.error} Pigmento is open at`);
+    say(`${project.error} Dittosaur is open at`);
     show(`http://localhost:${port}/`, options.browser);
   } else {
     say(`${project.label} is open at`);
     show(`http://localhost:${port}/?project=${project.id}`, options.browser);
   }
-  const command = process.env.npm_command === "exec" ? "npx pigmento" : "pigmento";
+  const command = process.env.npm_command === "exec" ? "npx dittosaur" : "dittosaur";
   say(`It keeps running in the background. \`${command} stop\` ends it.`);
 }
 
 export async function closePage(): Promise<void> {
-  say((await stopPage()) ? "Pigmento has stopped." : "Pigmento isn’t running.");
+  say((await stopPage()) ? "Dittosaur has stopped." : "Dittosaur isn’t running.");
+}
+
+function failIfIndexCannotOpen(): void {
+  getDb();
 }
 
 async function openIn(
@@ -49,7 +55,7 @@ async function openIn(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ root, anyway }),
   });
-  const unread = { success: false, error: `Pigmento couldn’t read ${root}.` } as const;
+  const unread = { success: false, error: `Dittosaur couldn’t read ${root}.` } as const;
   const body: ApiResponse<Source> = await res.json().catch(() => unread);
   return body.success ? body.data : { error: body.error, isDoubt: res.status === 409 };
 }

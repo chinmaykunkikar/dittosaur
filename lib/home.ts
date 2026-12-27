@@ -1,6 +1,9 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export function pigmentoHome(): string {
-  return process.env.PIGMENTO_HOME ?? join(homedir(), ".pigmento");
-}
+const homeNamed = (folder: string): string =>
+  process.env.DITTOSAUR_HOME ?? process.env.PIGMENTO_HOME ?? join(homedir(), folder);
+
+export const dittosaurHome = (): string => homeNamed(".dittosaur");
+
+export const pigmentoHome = (): string => homeNamed(".pigmento");

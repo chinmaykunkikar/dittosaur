@@ -2,7 +2,7 @@ import { z } from "zod";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-const LEGACY_UI_KEY = "pika:ui";
+const OLD_UI_KEYS = ["pigmento:ui", "pika:ui"];
 
 const uiStorage = createJSONStorage(() => {
   const storage = window.localStorage;
@@ -10,12 +10,12 @@ const uiStorage = createJSONStorage(() => {
     getItem: (name: string) => {
       const current = storage.getItem(name);
       if (current !== null) return current;
-      const legacy = storage.getItem(LEGACY_UI_KEY);
-      if (legacy !== null) {
-        storage.setItem(name, legacy);
-        storage.removeItem(LEGACY_UI_KEY);
-      }
-      return legacy;
+      const oldKey = OLD_UI_KEYS.find((key) => storage.getItem(key) !== null);
+      if (oldKey === undefined) return null;
+      const old = storage.getItem(oldKey) as string;
+      storage.setItem(name, old);
+      storage.removeItem(oldKey);
+      return old;
     },
     setItem: (name: string, value: string) => storage.setItem(name, value),
     removeItem: (name: string) => storage.removeItem(name),
@@ -74,7 +74,7 @@ export const useExplorerStore = create<ExplorerState>()(
       greet: (id) => set(({ greeted }) => ({ greeted: [...greeted, id] })),
     }),
     {
-      name: "pigmento:ui",
+      name: "dittosaur:ui",
       storage: uiStorage,
       version: 6,
       migrate: migrateUiState,

@@ -21,11 +21,11 @@ import {
 } from "./round";
 import { type Choice, type CopySet, choiceOf, isUnfinished, statusOf, withChoice } from "./status";
 
-const NO_SERVER = "Pigmento isn’t running. Run npx pigmento again, then try once more.";
+const NO_SERVER = "Dittosaur isn’t running. Run npx dittosaur again, then try once more.";
 const NOT_SAVED =
-  "Pigmento isn’t running, so your last choice was not saved. Run npx pigmento again, then choose once more.";
+  "Dittosaur isn’t running, so your last choice was not saved. Run npx dittosaur again, then choose once more.";
 const CHANGED =
-  "Those files have changed since Pigmento read them, so your last choice was not saved. Check the code first.";
+  "Those files have changed since Dittosaur read them, so your last choice was not saved. Check the code first.";
 const NO_COPY = "The browser didn’t allow copying. Select the text and copy it yourself.";
 
 type Options = {
@@ -42,8 +42,8 @@ function checkProblem(error: Error | null): string {
   if (!error) return "";
   if (!(error instanceof ApiError)) return NO_SERVER;
   return error.status === 409
-    ? "Pigmento is already reading this project. Try again in a moment."
-    : `Pigmento couldn’t read the project: ${error.message}`;
+    ? "Dittosaur is already reading this project. Try again in a moment."
+    : `Dittosaur couldn’t read the project: ${error.message}`;
 }
 
 function saveProblem(error: Error | null): string {

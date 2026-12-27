@@ -13,14 +13,23 @@ describe("init — marker block", () => {
 
   it("upsertBlock replaces an existing block in place", () => {
     const first = upsertBlock("");
-    const edited = first.replace("(pigmento)", "(pigmento) EDITED");
+    const edited = first.replace("(dittosaur)", "(dittosaur) EDITED");
     expect(upsertBlock(edited)).toBe(first);
   });
 
-  it("upsertBlock replaces the block an older version wrote", () => {
+  it("upsertBlock replaces the block Pigmento wrote", () => {
     const old =
       "# Repo\n\n<!-- pigmento:start -->\n- list_drift\n- get_palette\n<!-- pigmento:end -->\n\nAfter.\n";
     expect(upsertBlock(old)).toBe(`# Repo\n\n${renderBlock()}\n\nAfter.\n`);
+  });
+
+  it("upsertBlock leaves one note when Pigmento wrote its own again", () => {
+    const both = `${upsertBlock("# Repo\n")}\n<!-- pigmento:start -->\nold\n<!-- pigmento:end -->\nAfter.\n`;
+    const once = upsertBlock(both);
+    expect(once).toContain(renderBlock());
+    expect(once).toContain("After.");
+    expect(once).not.toContain("pigmento");
+    expect(upsertBlock(once)).toBe(once);
   });
 
   it("runInit creates AGENTS.md when neither exists, byte-identical on re-run", () => {
@@ -31,7 +40,7 @@ describe("init — marker block", () => {
       const first = readFileSync(join(dir, "AGENTS.md"), "utf8");
       runInit(dir);
       expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toBe(first);
-      expect(first).toContain("pigmento:start");
+      expect(first).toContain("dittosaur:start");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

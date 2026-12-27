@@ -6,7 +6,7 @@ import sharp from "sharp";
 
 const SIDE = 32;
 const ACROSS = 72;
-const work = mkdtempSync(join(tmpdir(), "pigmento-known-"));
+const work = mkdtempSync(join(tmpdir(), "dittosaur-known-"));
 
 function unpack(name) {
   const file = execFileSync("npm", ["pack", name, "--silent"], { cwd: work }).toString().trim();

@@ -120,7 +120,7 @@ function Intro() {
         <span className="block">See if you already have it.</span>
       </h1>
       <p className="mt-8 max-w-[34ch] text-lead text-pretty">
-        Pigmento compares it with the image files in your project, shows you the closest one and
+        Dittosaur compares it with the image files in your project, shows you the closest one and
         gives you its path.
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -170,7 +170,7 @@ type VerdictProps = {
 function Verdict({ answer, icons, checking, problem, children }: VerdictProps) {
   const { match, found } = answer;
   const { title, note } = matchHeadline(match, "the project", false);
-  let text = found ? note : `Pigmento checked it against ${icons} icon files. ${note}`;
+  let text = found ? note : `Dittosaur checked it against ${icons} icon files. ${note}`;
   if (checking) text = "The first one takes a moment.";
   if (problem) text = problem;
   return (

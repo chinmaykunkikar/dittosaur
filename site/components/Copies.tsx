@@ -28,8 +28,8 @@ export function Copies({ sets, usages, unreferenced }: Props) {
           </h2>
           <p className="mt-6 max-w-[44ch] text-lead text-pretty">
             This project has saved {word(sets.length)} icons twice. Pick the file to keep, and
-            Pigmento lists the lines that use the other one, for you or your coding agent to change.
-            It doesn’t edit your code.
+            Dittosaur lists the lines that use the other one, for you or your coding agent to
+            change. It doesn’t edit your code.
           </p>
           <fieldset className="mt-9">
             <legend className="text-md font-semibold">Duplicates in this project</legend>
@@ -50,7 +50,7 @@ export function Copies({ sets, usages, unreferenced }: Props) {
             </div>
           </fieldset>
           <p className="mt-10 max-w-[48ch] text-md text-text-3 text-pretty">
-            Pigmento also found no reference to {word(unreferenced)} icon files. It doesn’t call
+            Dittosaur also found no reference to {word(unreferenced)} icon files. It doesn’t call
             them unused, because code can build a path from pieces.
           </p>
         </div>

@@ -18,7 +18,7 @@ export type StageEvent =
 
 type Bus = { emitter: EventEmitter; current: Map<number, StageEvent[]> };
 
-const GLOBAL_KEY = Symbol.for("pigmento.indexerEvents");
+const GLOBAL_KEY = Symbol.for("dittosaur.indexerEvents");
 
 type GlobalStore = { [k: symbol]: Bus | undefined };
 

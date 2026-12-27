@@ -13,7 +13,7 @@ export function FirstIndex({ source }: { source: Source }) {
       </header>
       <div className="m-auto max-w-120 p-8">
         <h1 className="text-3xl font-bold text-balance">
-          Pigmento needs to read the images in {source.label}
+          Dittosaur needs to read the images in {source.label}
         </h1>
         <p className="mt-4 text-lg text-pretty">
           It looks at every picture once, so it can compare them with yours. Nothing leaves your

@@ -7,8 +7,8 @@ import { withNamespace } from "@/lib/match/namespace";
 const checkout = process.argv[2];
 if (!checkout) throw new Error("usage: pnpm site:demo <folder with a checkout of TryGhost/Ghost>");
 const root = resolve(checkout);
-const home = await mkdtemp(join(tmpdir(), "pigmento-demo-"));
-process.env.PIGMENTO_HOME = home;
+const home = await mkdtemp(join(tmpdir(), "dittosaur-demo-"));
+process.env.DITTOSAUR_HOME = home;
 
 const { readDemo } = await import("./demo-data");
 const out = join(import.meta.dirname, "../site/public/demo");

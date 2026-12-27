@@ -27,7 +27,7 @@ export class NotIndexedError extends Error {
 
 export class IndexFailedError extends Error {
   readonly code = "index_failed";
-  readonly remedy = "run `pigmento index` to see stage output, then retry";
+  readonly remedy = "run `dittosaur index` to see stage output, then retry";
   constructor(
     message: string,
     readonly stage?: string,

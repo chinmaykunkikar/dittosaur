@@ -100,7 +100,7 @@ function Caption({ chosen }: { chosen: Item | null }) {
           <span className="ml-3">{usesText(chosen)}</span>
         </>
       ) : (
-        "Pigmento sorts the drawings by shape, so icons that look alike sit close together. Pick one to see its path."
+        "Dittosaur sorts the drawings by shape, so icons that look alike sit close together. Pick one to see its path."
       )}
     </p>
   );

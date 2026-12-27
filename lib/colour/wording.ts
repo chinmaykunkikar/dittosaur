@@ -106,7 +106,7 @@ export function listText(list: ListKey, book: Book): { title: string; about: str
     ],
     missing: [
       plural(missing.length, "missing name"),
-      "The code asks for these names, but Pigmento found nothing that defines them. The browser then skips the colour without an error.",
+      "The code asks for these names, but Dittosaur found nothing that defines them. The browser then skips the colour without an error.",
     ],
     repeats: [
       plural(repeatCount, "token repeats another", "tokens repeat another"),
@@ -114,7 +114,7 @@ export function listText(list: ListKey, book: Book): { title: string; about: str
     ],
     idle: [
       `${plural(idle.length, "token")} with no reference`,
-      "Pigmento found no line in this project that uses them. Another project still could.",
+      "Dittosaur found no line in this project that uses them. Another project still could.",
     ],
   };
   const [title, about] = texts[list];

@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
-const packaging = process.env.PIGMENTO_PACKAGE === "1";
+const packaging = process.env.DITTOSAUR_PACKAGE === "1";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["better-sqlite3", "sharp"],
+  serverExternalPackages: ["better-sqlite3", "jiti", "sharp"],
   turbopack: {
     root: import.meta.dirname,
   },

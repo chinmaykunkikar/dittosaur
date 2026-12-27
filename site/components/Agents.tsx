@@ -29,7 +29,7 @@ export function Agents({ stars, answer }: Props) {
           </div>
           <div className="self-start">
             <p className="text-md">
-              With Pigmento, the agent passes in the SVG it was about to add:
+              With Dittosaur, the agent passes in the SVG it was about to add:
             </p>
             <pre className="mt-4 bg-text p-5 font-mono text-sm whitespace-pre-wrap wrap-anywhere">
               {'find_similar_asset({ svg: "<svg … lucide-star …>" })'}
@@ -44,12 +44,12 @@ export function Agents({ stars, answer }: Props) {
               <p className="mt-3 text-md">{rest.join(" ")}</p>
             </blockquote>
             <p className="mt-4 text-sm">
-              Pigmento’s own answer, recorded with the star from Lucide, an icon set.
+              Dittosaur’s own answer, recorded with the star from Lucide, an icon set.
             </p>
           </div>
         </div>
         <p className="mt-14 text-lead text-pretty wide:mt-20">
-          One command adds Pigmento to Claude Code, and any agent that speaks MCP can use it.{" "}
+          One command adds Dittosaur to Claude Code, and any agent that speaks MCP can use it.{" "}
           <a href="#start" className="font-bold underline decoration-2 underline-offset-6">
             Set up your agent
           </a>

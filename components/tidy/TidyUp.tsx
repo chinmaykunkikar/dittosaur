@@ -167,7 +167,7 @@ export function TidyUp({ source, stocks, thumbs, sets, stop, onLeave }: Props) {
         </button>
       </header>
       <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
-        pigmento
+        dittosaur
       </p>
       {body}
       <p role="status" className="sr-only">

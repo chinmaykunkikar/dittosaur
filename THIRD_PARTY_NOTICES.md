@@ -1,6 +1,6 @@
 # Third-party notices
 
-`lib/match/known.json` holds small renderings, names and tags of icons from two open-source packs. Pigmento uses them to recognise what a drawing shows and to find words with the same meaning. `lib/search/samples.ts` holds the four example icons on the start panel.
+`lib/match/known.json` holds small renderings, names and tags of icons from two open-source packs. Dittosaur uses them to recognise what a drawing shows and to find words with the same meaning. `lib/search/samples.ts` holds the four example icons on the start panel.
 
 ## Lucide
 
@@ -114,4 +114,4 @@ The Discord sample. Released under CC0 1.0. Discord and its logo are trademarks 
 
 ## Ghost
 
-Used on the website only, not in the npm package. `site/public/demo` holds the SVG files of [TryGhost/Ghost](https://github.com/TryGhost/Ghost) at commit `9cfad05`, and what Pigmento read about them. They are under the MIT licence, copied in [`site/public/demo/LICENSE`](./site/public/demo/LICENSE). Logos among them are trademarks of their owners. Pigmento is not connected with the Ghost Foundation.
+Used on the website only, not in the npm package. `site/public/demo` holds the SVG files of [TryGhost/Ghost](https://github.com/TryGhost/Ghost) at commit `9cfad05`, and what Dittosaur read about them. They are under the MIT licence, copied in [`site/public/demo/LICENSE`](./site/public/demo/LICENSE). Logos among them are trademarks of their owners. Dittosaur is not connected with the Ghost Foundation.

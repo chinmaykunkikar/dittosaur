@@ -63,7 +63,7 @@ async function usualBase(root: string): Promise<string> {
   }
   const why = await lacksHistory(root);
   throw new Error(
-    `couldn't find a branch to compare with${why || ". name one: `pigmento check <branch>`"}`,
+    `couldn't find a branch to compare with${why || ". name one: `dittosaur check <branch>`"}`,
   );
 }
 

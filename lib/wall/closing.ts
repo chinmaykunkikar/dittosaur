@@ -196,7 +196,7 @@ export async function drawResult(
     pen.fillText(text, 1690, y, 650);
   };
   const fewer = tiles.length - left.length;
-  write("pigmento", 118, "700 64px", ink, -2);
+  write("dittosaur", 118, "700 64px", ink, -2);
   write(fewer.toLocaleString("en"), 900, "700 330px", ink, -18);
   write(fewer === 1 ? "fewer image" : "fewer images", 1010, "700 104px", ink, -4);
   write(`${project} had ${tiles.length.toLocaleString("en")}.`, 1130, "500 48px", soft, 0);

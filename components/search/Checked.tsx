@@ -11,7 +11,7 @@ export function Checked({ stock, kind, reach }: Props) {
   const unchecked = kind === "icon" ? uncheckedText(reach) : null;
   return (
     <p className="text-pretty">
-      Pigmento checked {compared}. {unchecked}
+      Dittosaur checked {compared}. {unchecked}
     </p>
   );
 }

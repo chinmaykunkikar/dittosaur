@@ -8,6 +8,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,12 +20,12 @@ const root = resolve(import.meta.dirname, "..");
 const given = process.argv.slice(2);
 const bundles = given[0] === "--bundles" ? resolve(given[1]) : null;
 const PORT = bundles ? 9988 : 9987;
-const work = mkdtempSync(join(tmpdir(), "pigmento-smoke-"));
+const work = mkdtempSync(join(tmpdir(), "dittosaur-smoke-"));
 const user = join(work, "user");
 const project = join(user, "shop");
 const env = bundles
   ? { HOME: user, PATH: "/usr/bin:/bin:/usr/sbin" }
-  : { ...process.env, PIGMENTO_HOME: join(user, ".pigmento") };
+  : { ...process.env, DITTOSAUR_HOME: join(user, ".dittosaur") };
 
 mkdirSync(join(project, "icons"), { recursive: true });
 for (const name of ["house.svg", "bolt.svg"]) {
@@ -34,12 +35,14 @@ mkdirSync(join(project, "icons/old"));
 copyFileSync(join(project, "icons/house.svg"), join(project, "icons/old/house.svg"));
 writeFileSync(join(project, "app.ts"), 'import "./icons/house.svg";\n');
 writeFileSync(join(project, "package.json"), '{ "name": "shop" }\n');
+mkdirSync(join(project, "icons/drafts"));
+copyFileSync(join(project, "icons/bolt.svg"), join(project, "icons/drafts/bolt.svg"));
 writeFileSync(join(project, "app.css"), ".a { color: #b00020 }\n");
 
 const [command, ...first] = bundles
   ? installFrom(bundles)
   : installPackage(resolve(given[0] ?? root));
-const pigmento = (args, cwd = project) =>
+const dittosaur = (args, cwd = project) =>
   execFileSync(command, [...first, ...args], { cwd, env, encoding: "utf8" });
 const isUp = () =>
   fetch(`http://127.0.0.1:${PORT}/api/page`).then(
@@ -48,9 +51,15 @@ const isUp = () =>
   );
 
 const variant = join(root, "tests/fixtures/svg/house-variant.svg");
-const matched = JSON.parse(pigmento(["match", variant, "--json"]));
+const matched = JSON.parse(dittosaur(["match", variant, "--json"]));
 assert.equal(matched.matches[0].relPath, "icons/house.svg");
 assert.equal(matched.matches[0].usageCount, 1);
+
+const settingsOnlyThePageReads = join(project, "dittosaur.config.ts");
+writeFileSync(
+  settingsOnlyThePageReads,
+  'const ignore: string[] = ["**/drafts/**"];\nexport default { ignore };\n',
+);
 
 const start = ["--no-browser", "--port", String(PORT)];
 try {
@@ -58,14 +67,14 @@ try {
     promisify(execFile)(command, [...first, ...args], { cwd: project, env }),
   );
   for (const { stdout } of await Promise.all(twice)) assert.match(stdout, /:\d+\/\?project=1\n/);
-  pigmento(["stop"]);
+  dittosaur(["stop"]);
   assert.equal(await isUp(), false, "two starts at once leave a page nobody can stop");
 
-  assert.match(pigmento(start), /shop is open at\s+http:\/\/localhost:\d+\/\?project=1\n/);
-  assert.match(pigmento(["--no-browser"]), /localhost:\d+\/\?project=1\n/);
+  assert.match(dittosaur(start), /shop is open at\s+http:\/\/localhost:\d+\/\?project=1\n/);
+  assert.match(dittosaur(["--no-browser"]), /localhost:\d+\/\?project=1\n/);
   assert.match(
-    pigmento(["--no-browser"], user),
-    /Pigmento is open at\s+http:\/\/localhost:\d+\/\n/,
+    dittosaur(["--no-browser"], user),
+    /Dittosaur is open at\s+http:\/\/localhost:\d+\/\n/,
   );
 
   const get = async (path) => {
@@ -97,22 +106,29 @@ try {
     }),
   });
   assert.equal(saved.status, 200);
-  assert.match(pigmento(["plan"]), /Delete:\n- `icons\/old\/house\.svg`/);
+  assert.match(dittosaur(["plan"]), /Delete:\n- `icons\/old\/house\.svg`/);
   if (bundles) {
     installFrom(bundles);
     assert.equal(await isUp(), false, "an update leaves the old page running");
-    assert.match(pigmento(["status"]), /shop/);
+    assert.match(dittosaur(["status"]), /shop/);
     refuseDamaged(bundles);
     refuseToReplace(bundles);
-    assert.match(pigmento(start), /\?project=1\n/);
+    assert.match(dittosaur(start), /\?project=1\n/);
+    mkdirSync(join(user, ".pigmento"));
+    renameSync(join(user, ".dittosaur/page.json"), join(user, ".pigmento/page.json"));
+    assert.match(
+      dittosaur(["--no-browser"]),
+      new RegExp(`:${PORT}/`),
+      "Pigmento's page is left on",
+    );
   }
 } finally {
-  pigmento(["stop"]);
+  dittosaur(["stop"]);
 }
 assert.equal(await isUp(), false);
-assert.match(pigmento(["stop"]), /isn’t running/);
+assert.match(dittosaur(["stop"]), /isn’t running/);
 const how = bundles ? "the installer" : `node ${process.version}`;
-process.stdout.write(`pigmento works on ${process.platform} with ${how}\n`);
+process.stdout.write(`dittosaur works on ${process.platform} with ${how}\n`);
 process.exit(0);
 
 function installPackage(packed) {
@@ -121,12 +137,12 @@ function installPackage(packed) {
     : join(packed, readdirSync(packed).find((f) => f.endsWith(".tgz")) ?? "missing.tgz");
   execSync("npm init -y", { cwd: work, stdio: "ignore" });
   execSync(`npm install --no-audit --no-fund "${tarball}"`, { cwd: work, stdio: "inherit" });
-  return [process.execPath, join(work, "node_modules/pigmento/dist/cli.js")];
+  return [process.execPath, join(work, "node_modules/dittosaur/dist/cli.js")];
 }
 
 function runInstaller(folder, more = {}) {
   return spawnSync("sh", [join(folder, "install.sh")], {
-    env: { ...env, PIGMENTO_DOWNLOADS: pathToFileURL(folder).href, ...more },
+    env: { ...env, DITTOSAUR_DOWNLOADS: pathToFileURL(folder).href, ...more },
     encoding: "utf8",
   });
 }
@@ -135,10 +151,10 @@ function installFrom(folder) {
   const { status, stderr } = runInstaller(folder);
   assert.equal(status, 0, stderr);
   assert.deepEqual(
-    readdirSync(join(user, ".pigmento")).filter((name) => name.startsWith("new")),
+    readdirSync(join(user, ".dittosaur")).filter((name) => name.startsWith("new")),
     [],
   );
-  return [join(user, ".local/bin/pigmento")];
+  return [join(user, ".local/bin/dittosaur")];
 }
 
 function refuseDamaged(folder) {
@@ -150,17 +166,17 @@ function refuseDamaged(folder) {
   const { status, stderr } = runInstaller(damaged);
   assert.equal(status, 1);
   assert.match(stderr, /arrived damaged/);
-  assert.ok(existsSync(join(user, ".pigmento/app/bin/node")));
+  assert.ok(existsSync(join(user, ".dittosaur/app/bin/node")));
 }
 
 function refuseToReplace(folder) {
   const theirs = join(work, "code");
   mkdirSync(join(theirs, "app"), { recursive: true });
   writeFileSync(join(theirs, "app/notes.txt"), "keep me");
-  const taken = runInstaller(folder, { PIGMENTO_HOME: theirs });
+  const taken = runInstaller(folder, { DITTOSAUR_HOME: theirs });
   assert.match(taken.stderr, /code\/app is already there/);
   assert.ok(existsSync(join(theirs, "app/notes.txt")));
 
-  const linked = runInstaller(folder, { PIGMENTO_HOME: join(work, "elsewhere") });
-  assert.match(linked.stderr, /\.local\/bin\/pigmento is already there/);
+  const linked = runInstaller(folder, { DITTOSAUR_HOME: join(work, "elsewhere") });
+  assert.match(linked.stderr, /\.local\/bin\/dittosaur is already there/);
 }

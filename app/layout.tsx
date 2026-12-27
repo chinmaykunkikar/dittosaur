@@ -13,24 +13,24 @@ const familjen = Familjen_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "pigmento · paste an icon, see if you already have it",
-    template: "%s · pigmento",
+    default: "dittosaur · paste an icon, see if you already have it",
+    template: "%s · dittosaur",
   },
   description:
     "See every image in your repo, and find out whether you already have an icon before you add another.",
-  applicationName: "pigmento",
-  authors: [{ name: "Pigmento" }],
+  applicationName: "dittosaur",
+  authors: [{ name: "Dittosaur" }],
   keywords: ["icons", "images", "duplicates", "codebase"],
   openGraph: {
-    title: "pigmento",
+    title: "dittosaur",
     description:
       "See every image in your repo, and find out whether you already have an icon before you add another.",
-    siteName: "pigmento",
+    siteName: "dittosaur",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "pigmento",
+    title: "dittosaur",
     description:
       "See every image in your repo, and find out whether you already have an icon before you add another.",
   },

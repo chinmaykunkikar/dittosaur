@@ -11,7 +11,7 @@ import {
 import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { z } from "zod";
-import { pigmentoHome } from "@/lib/home";
+import { dittosaurHome, pigmentoHome } from "@/lib/home";
 import { version } from "@/lib/version";
 
 export const HOST = "127.0.0.1";
@@ -30,13 +30,13 @@ type Saved = z.infer<typeof Saved>;
 type Running = Saved & { version: string | null };
 type Started = { port: number; isNew: boolean };
 
-const savedAt = () => join(pigmentoHome(), "page.json");
-const logAt = () => join(pigmentoHome(), "page.log");
+const savedAt = (home = dittosaurHome()) => join(home, "page.json");
+const logAt = () => join(dittosaurHome(), "page.log");
 const pause = (ms: number) => new Promise((next) => setTimeout(next, ms));
 
-function saved(): Saved | null {
+function saved(home: string): Saved | null {
   try {
-    return Saved.parse(JSON.parse(readFileSync(savedAt(), "utf8")));
+    return Saved.parse(JSON.parse(readFileSync(savedAt(home), "utf8")));
   } catch {
     return null;
   }
@@ -52,8 +52,12 @@ async function answers({ port, pid }: Saved): Promise<Running | null> {
 }
 
 async function running(): Promise<Running | null> {
-  const page = saved();
-  return page && answers(page);
+  for (const home of [dittosaurHome(), pigmentoHome()]) {
+    const page = saved(home);
+    const answer = page && (await answers(page));
+    if (answer) return answer;
+  }
+  return null;
 }
 
 export function startPage(wanted: number | null): Promise<Started> {
@@ -80,8 +84,8 @@ export function stopPage(): Promise<boolean> {
 }
 
 async function inTurn<T>(work: () => Promise<T>): Promise<T> {
-  mkdirSync(pigmentoHome(), { recursive: true });
-  const lock = join(pigmentoHome(), "page.lock");
+  mkdirSync(dittosaurHome(), { recursive: true });
+  const lock = join(dittosaurHome(), "page.lock");
   const end = Date.now() + STARTUP_MS;
   while (!claim(lock)) {
     if (isAbandoned(lock) || Date.now() > end) rmSync(lock, { force: true });
@@ -154,7 +158,7 @@ function launch(port: number): ChildProcess {
       NODE_ENV: "production",
       PORT: String(port),
       HOSTNAME: HOST,
-      PIGMENTO_VERSION: version,
+      DITTOSAUR_VERSION: version,
     },
     stdio: ["ignore", log, log],
     detached: true,

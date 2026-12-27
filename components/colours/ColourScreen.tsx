@@ -111,7 +111,7 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
         </SearchField>
       </header>
       <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
-        pigmento
+        dittosaur
       </p>
       <main className="flex min-h-0 min-w-0 flex-col bg-surface">
         <KindTabs

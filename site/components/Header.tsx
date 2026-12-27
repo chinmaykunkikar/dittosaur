@@ -9,7 +9,7 @@ export function Header() {
     <header className="gutter mx-auto flex h-18 w-full max-w-page items-center gap-4 text-md font-semibold phone:gap-6">
       <Link href="/" className="mr-auto flex items-center gap-2.5 text-2xl font-bold">
         <Mark className="size-6" />
-        <span className="-mt-1">pigmento</span>
+        <span className="-mt-1">dittosaur</span>
       </Link>
       <Link href="/try/" className={LINK}>
         Demo

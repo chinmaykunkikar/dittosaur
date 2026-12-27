@@ -33,7 +33,7 @@ for (const system of systems) assert.ok(SYSTEMS.includes(system), `no bundle for
 
 const root = resolve(import.meta.dirname, "..");
 const out = resolve(folder);
-const work = await mkdtemp(join(tmpdir(), "pigmento-bundle-"));
+const work = await mkdtemp(join(tmpdir(), "dittosaur-bundle-"));
 await mkdir(out, { recursive: true });
 
 const published = await readFile(download("SHASUMS256.txt"), "utf8");
@@ -46,15 +46,15 @@ for (const line of bundles) process.stdout.write(`${line}\n`);
 
 async function bundle(system) {
   const [os, cpu] = system.split("-");
-  const inside = join(work, system, "pigmento");
+  const inside = join(work, system, "dittosaur");
   await mkdir(join(inside, "bin"), { recursive: true });
   await addPackages(inside, os, cpu);
   await addNode(inside, system);
-  await copyFile(join(root, "scripts/launcher.sh"), join(inside, "bin/pigmento"));
-  await chmod(join(inside, "bin/pigmento"), 0o755);
+  await copyFile(join(root, "scripts/launcher.sh"), join(inside, "bin/dittosaur"));
+  await chmod(join(inside, "bin/dittosaur"), 0o755);
 
-  const file = `pigmento-${system}.tar.gz`;
-  const from = ["-C", join(work, system), "pigmento"];
+  const file = `dittosaur-${system}.tar.gz`;
+  const from = ["-C", join(work, system), "dittosaur"];
   run("tar", ["-czf", join(out, file), ...PLAIN, ...OWNED_BY_NOBODY, ...from]);
   return `${hash(await readFile(join(out, file)))}  ${file}`;
 }

@@ -30,7 +30,7 @@ function manifest(path: string): void {
 }
 
 beforeEach(() => {
-  home = realpathSync(mkdtempSync(join(tmpdir(), "pigmento-home-")));
+  home = realpathSync(mkdtempSync(join(tmpdir(), "dittosaur-home-")));
 });
 
 afterEach(() => {

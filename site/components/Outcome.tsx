@@ -29,7 +29,7 @@ export function Outcome({ set, choice }: Props) {
           <p className="text-md">
             <strong className="block text-xl font-bold">Nothing changes.</strong>
             <span className="mt-1.5 block">
-              Pigmento remembers it and won’t ask about them again.
+              Dittosaur remembers it and won’t ask about them again.
             </span>
           </p>
         ) : null}
@@ -87,7 +87,7 @@ function Brief({ text }: { text: string }) {
     <div className="border-t border-border">
       <details>
         <summary className="flex min-h-14 cursor-pointer items-center px-5 text-md font-semibold underline decoration-2 underline-offset-6 hover:decoration-yours focus-visible:-outline-offset-5 phone:px-6">
-          Read the instructions Pigmento writes
+          Read the instructions Dittosaur writes
         </summary>
         <pre className="border-t border-border bg-sunken p-5 font-mono text-2xs whitespace-pre-wrap wrap-anywhere phone:p-6">
           {text}

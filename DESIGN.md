@@ -1,10 +1,10 @@
-# Pigmento design system
+# Dittosaur design system
 
 Approved 2026-12-24. Tokens are defined once, in `app/theme.css` under `@theme`; this file says how to use them.
 
 ## The idea
 
-Pigmento answers one question: do we already have this icon, picture or colour? The whole app is one page that goes from many to one to a comparison.
+Dittosaur answers one question: do we already have this icon, picture or colour? The whole app is one page that goes from many to one to a comparison.
 
 1. **Narrow down.** Every image in the project is on the left. Typing a name or giving a picture dims the rest and brings the matches forward.
 2. **Pick.** Choosing one shows its copies, other sizes and styles, look-alikes and similar names, and where the code uses it.
@@ -74,7 +74,7 @@ Square corners. One-pixel `border` lines between regions. Chosen and focused thi
 
 ## Cleaning up duplicates
 
-A round over the whole page, one set at a time. The user decides, their agent changes the code, Pigmento reads it again.
+A round over the whole page, one set at a time. The user decides, their agent changes the code, Dittosaur reads it again.
 
 - Say "duplicates" for the files and "delete" for what happens to them. "Undo" is the only word for taking a choice back, and what is copied for the agent is always "instructions".
 - One question per screen: "Which one stays?" The best guess is already chosen, so `Enter` is enough. The panel shows every line that will change, before the decision.
@@ -87,11 +87,11 @@ A round over the whole page, one set at a time. The user decides, their agent ch
 
 ## Adding a project
 
-Pigmento finds the projects; nobody should have to type a path. One field, one list, and the first row is ready for `Enter`.
+Dittosaur finds the projects; nobody should have to type a path. One field, one list, and the first row is ready for `Enter`.
 
 - Projects beside one you already have come first, then the last used. The row says when, so the order explains itself.
 - The same field takes a path and completes it. A plain folder ends in a slash and is stepped into; a project is added.
-- Nothing is read before Pigmento knows it is a project. If the folder holds others, it says how many and lists them. If nothing says it is one, it says what it looked for. Adding it all the same takes a second click.
+- Nothing is read before Dittosaur knows it is a project. If the folder holds others, it says how many and lists them. If nothing says it is one, it says what it looked for. Adding it all the same takes a second click.
 - There is no name to fill in. It is the folder's name.
 
 ## Motion
@@ -132,7 +132,7 @@ Text meets WCAG AA (4.5:1). Every control has a visible focus edge and a name. R
 
 - The two inks carry the page. Orange is what you bring: your icon, your word. Blue is what the project has. Where both meet, ink. So the search band is orange, the agent band is blue, and the last block is the mark itself, with the command where they overlap.
 - Everything that looks like the product is the product, running on Ghost's files. No drawn mock-ups, no made-up numbers.
-- Three authored movements, and each one shows what Pigmento does. In the hero, your icon stands still and the project's slides in once and lands on it: one thing moves at a time, so it reads without a caption. Under "The same 198 icons", every icon flies out of its file name to its place on the wall, once. At the end, the two blocks slide together as you scroll and build the logo. Everything else answers the pointer or the keyboard.
+- Three authored movements, and each one shows what Dittosaur does. In the hero, your icon stands still and the project's slides in once and lands on it: one thing moves at a time, so it reads without a caption. Under "The same 198 icons", every icon flies out of its file name to its place on the wall, once. At the end, the two blocks slide together as you scroll and build the logo. Everything else answers the pointer or the keyboard.
 - The written answer never waits for a movement.
 - Its own sizes (`text-display`, `text-title`, `text-lead`) are in `site/app/globals.css`.
 

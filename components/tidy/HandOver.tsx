@@ -49,7 +49,7 @@ export function HandOver({ tidying, sets, faceOf, shown }: Props) {
       </h1>
       {pickedForYou > 0 && !problem ? (
         <p className={ABOUT}>
-          In {plural(pickedForYou, "set")}, Pigmento picked the copy your code uses most, or the
+          In {plural(pickedForYou, "set")}, Dittosaur picked the copy your code uses most, or the
           shortest path when they tie. <TextLink onClick={takeBack}>Undo</TextLink>
         </p>
       ) : null}
@@ -69,9 +69,9 @@ type AboutProps = { left: number; nothingGone: boolean; sets: CopySet[]; onGo: (
 
 function About({ left, nothingGone, sets, onGo }: AboutProps) {
   if (nothingGone) {
-    return "Pigmento read the code again and every duplicate is still there. Run your agent first, then check again.";
+    return "Dittosaur read the code again and every duplicate is still there. Run your agent first, then check again.";
   }
-  if (left > 0) return "Pigmento read the code again. This is what doesn’t match yet.";
+  if (left > 0) return "Dittosaur read the code again. This is what doesn’t match yet.";
   const open = sets.filter(isOpen);
   const likely = open.filter(isLikely).length;
   if (likely > 0) {
@@ -177,7 +177,7 @@ function Unclear({ lines }: { lines: CodeLine[] }) {
   return (
     <details className={DETAIL}>
       <summary className="cursor-pointer text-sm text-text-3 hover:text-text">
-        {count} more {either(lines.length, "line names", "lines name")} this file. Pigmento can’t
+        {count} more {either(lines.length, "line names", "lines name")} this file. Dittosaur can’t
         tell which copy
       </summary>
       <div className="mt-1 font-mono text-2xs leading-relaxed text-text-2 wrap-anywhere">

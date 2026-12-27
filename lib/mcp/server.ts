@@ -31,7 +31,7 @@ function mapError(e: unknown): object {
   return err(
     "internal",
     e instanceof Error ? e.message : String(e),
-    "retry; if it persists, run `pigmento index` manually",
+    "retry; if it persists, run `dittosaur index` manually",
   );
 }
 
@@ -57,13 +57,13 @@ function progressForwarder(extra: ProgressExtra) {
   };
 }
 
-const SERVER_INSTRUCTIONS = `pigmento knows every icon and image file in this repository. Before adding or drawing an icon or image, call find_similar_asset with its path, its SVG code or its name to check whether the repo already has one like it. say is the answer in words: follow it, and write the path in writeAs when there is one. If you do add the file, save it where ifNew says. pigmento can't see icons that are drawn in code or come from a package; notChecked counts them.
+const SERVER_INSTRUCTIONS = `dittosaur knows every icon and image file in this repository. Before adding or drawing an icon or image, call find_similar_asset with its path, its SVG code or its name to check whether the repo already has one like it. say is the answer in words: follow it, and write the path in writeAs when there is one. If you do add the file, save it where ifNew says. dittosaur can't see icons that are drawn in code or come from a package; notChecked counts them.
 It can also name a colour: call find_colour with the value and what it is for before typing it into code, and write the name in writeAs when there is one.
 Both tools are read-only. The first call on an unindexed repo runs a synchronous full index and may take a while; if a call times out, retry and the index resumes.`;
 
 export function buildServer(): McpServer {
   const server = new McpServer(
-    { name: "pigmento", version },
+    { name: "dittosaur", version },
     { instructions: SERVER_INSTRUCTIONS },
   );
   async function dispatch(
@@ -106,7 +106,7 @@ export function buildServer(): McpServer {
     "find_similar_asset",
     {
       title: "Find similar asset",
-      description: `Find out whether the repo already has an icon or image like this one. Pass one of: path (an image file), svg (SVG or JSX code), or name (what it shows, such as "trash"; other words for the same thing are found too). Icons are compared by shape, photos and illustrations as whole images. say is the answer in words. verdict: same, near, drawn, named, close, related (another word for the same thing) or none. matches is best first. usageCount is lines that use that exact file; maybeUsageCount is lines that could mean it. writeAs is the path as this repo's code writes it, or null when the code uses relative paths or has no example. ifNew, only with none, says where the nearest files suggest saving a new one. checked counts the files that were compared; notChecked counts code files with SVG drawings and icon packages, which pigmento can't compare. New and changed images are read before it answers. ${FIRST_CALL}`,
+      description: `Find out whether the repo already has an icon or image like this one. Pass one of: path (an image file), svg (SVG or JSX code), or name (what it shows, such as "trash"; other words for the same thing are found too). Icons are compared by shape, photos and illustrations as whole images. say is the answer in words. verdict: same, near, drawn, named, close, related (another word for the same thing) or none. matches is best first. usageCount is lines that use that exact file; maybeUsageCount is lines that could mean it. writeAs is the path as this repo's code writes it, or null when the code uses relative paths or has no example. ifNew, only with none, says where the nearest files suggest saving a new one. checked counts the files that were compared; notChecked counts code files with SVG drawings and icon packages, which dittosaur can't compare. New and changed images are read before it answers. ${FIRST_CALL}`,
       inputSchema: {
         path: z
           .string()
@@ -130,7 +130,7 @@ export function buildServer(): McpServer {
     "find_colour",
     {
       title: "Find colour",
-      description: `Find out whether this repo's code already has a colour, and which name to write for it. verdict: have; use-token (typed by hand here, but a named colour looks the same); near (you couldn't tell it from yours); see-through, dark-only or elsewhere (a name gives this colour only at some opacity, in dark mode or in another theme, so it won't do here); new (nothing looks the same, so check closest before you add yours). say is the answer in words. writeAs is what to write: a name, or the value the code already uses when it has no name; null when nothing fits for sure, or when a name would lose the opacity. names has the name used most for each job, where it is defined, what it turns into in dark mode, and like, a real line that uses it: write it the way that line or the file you are editing does, for example as a Tailwind class or with a Sass module in front. ${FIRST_CALL} It answers from the last time the repo was read; \`pigmento index\` reads it again.`,
+      description: `Find out whether this repo's code already has a colour, and which name to write for it. verdict: have; use-token (typed by hand here, but a named colour looks the same); near (you couldn't tell it from yours); see-through, dark-only or elsewhere (a name gives this colour only at some opacity, in dark mode or in another theme, so it won't do here); new (nothing looks the same, so check closest before you add yours). say is the answer in words. writeAs is what to write: a name, or the value the code already uses when it has no name; null when nothing fits for sure, or when a name would lose the opacity. names has the name used most for each job, where it is defined, what it turns into in dark mode, and like, a real line that uses it: write it the way that line or the file you are editing does, for example as a Tailwind class or with a Sass module in front. ${FIRST_CALL} It answers from the last time the repo was read; \`dittosaur index\` reads it again.`,
       inputSchema: {
         colour: z
           .string()

@@ -1,10 +1,12 @@
-# Pigmento: project instructions
+# Dittosaur: project instructions
 
 Local-first developer tool that answers one question about a codebase: do we already have this icon or picture? It indexes image files, finds exact copies and look-alikes, and shows where each one is used.
 
-**Scope (narrowed 2026-12-24, colours added back 2026-12-26).** Images, and the colours in the code: which have a name, which name to use, and where. Typography, spacing, coverage scores, the poster, running agents from the app, renaming files in the user's repo, and CLIP matching were removed. Don't bring them back without asking; `git log` has the code. **Colours is frozen (2026-12-27)**: it stays in the product as it is, gets fixes only, and is not part of how Pigmento is presented.
+**Scope (narrowed 2026-12-24, colours added back 2026-12-26).** Images, and the colours in the code: which have a name, which name to use, and where. Typography, spacing, coverage scores, the poster, running agents from the app, renaming files in the user's repo, and CLIP matching were removed. Don't bring them back without asking; `git log` has the code. **Colours is frozen (2026-12-27)**: it stays in the product as it is, gets fixes only, and is not part of how Dittosaur is presented.
 
 **Test repo**: `~/tribe/cohort-live-web` (Nuxt project with many images). Treat it as read-only.
+
+**The name.** Dittosaur was Pigmento up to 0.2.0, and Pika before that. What people already had is carried over: the index (`lib/db/carry-over.ts` copies it once and leaves the old one alone), the config file, the saved UI state, the agent note and a page that is still running. Those are the only places the old names may appear.
 
 ## Design Context
 
@@ -116,12 +118,12 @@ API (app/api/**)
     │ Drizzle queries
 Storage (lib/db/)
     │ drizzle-kit migrations
-Indexer (lib/indexer/, scripts/pigmento.ts)
+Indexer (lib/indexer/, scripts/dittosaur.ts)
 ```
 
 - **UI imports from `lib/db/` and `lib/indexer/` are type-only** (`import type`). Runtime data flows exclusively via TanStack Query → `app/api/**`.
 - **Only the indexer scans the source tree.** API handlers may `stat` a path to validate it, serve a single asset via `/api/preview/:id`, and read the code lines the index already points at (`/api/tidy`); none of them walk directories. The exception is finding a project to add (`/api/projects`, `/api/folders`), which reads folder names and dates, never what is in a file.
-- **One writer:** the indexer (assets, pictures, usages, palettes, `index_runs`), plus `lib/projects.ts` for adding and removing projects. The user's choices about copies (`decisions`) are the exception: `POST /api/tidy` saves them, and the indexer adds what is left to do. Nothing changes images or code in the user's repo; a merge leaves Pigmento as text for the user's agent. The only thing Pigmento writes into a repo is the block `pigmento init` adds to `CLAUDE.md` / `AGENTS.md`. The page, CLI and MCP server share one index, `~/.pigmento/pigmento.db` (`PIGMENTO_HOME` moves it).
+- **One writer:** the indexer (assets, pictures, usages, palettes, `index_runs`), plus `lib/projects.ts` for adding and removing projects. The user's choices about copies (`decisions`) are the exception: `POST /api/tidy` saves them, and the indexer adds what is left to do. Nothing changes images or code in the user's repo; a merge leaves Dittosaur as text for the user's agent. The only thing Dittosaur writes into a repo is the block `dittosaur init` adds to `CLAUDE.md` / `AGENTS.md`. The page, CLI and MCP server share one index, `~/.dittosaur/dittosaur.db` (`DITTOSAUR_HOME` moves it).
 - **Cross-process exclusion lives in SQLite.** The `index_runs` partial unique index is the lock; the in-process `globalThis` registry holds live handles only. Never add a JS-only guard for something a second process can race.
 - **Every UI-facing query must hit an index.** Drizzle gives you type-safe query builders; if the compiled SQL has an unindexed scan on a >1k-row table, it's a bug.
 - **Never mount hundreds of rows at once.** The wall is a canvas, tiles stop at 160, and long lists add 48 rows at a time as you scroll.
@@ -131,7 +133,7 @@ Indexer (lib/indexer/, scripts/pigmento.ts)
 - Schema lives at `lib/db/schema.ts`. One `pgTable`-style definition per table. Relationships defined via `relations()` for type-inferred joins.
 - Migrations generated with `pnpm db:generate`. `getDb()` applies them, so nobody runs a migration by hand.
 - Queries live in `lib/db/queries/{domain}.ts`. One exported function per use case. Never compose queries inline inside route handlers.
-- Connection singleton at `lib/db/client.ts`: one index per machine, in `~/.pigmento`, WAL mode.
+- Connection singleton at `lib/db/client.ts`: one index per machine, in `~/.dittosaur`, WAL mode.
 - Prefer Drizzle's query API (`db.query.assets.findMany({...})`) over raw SQL. Drop to raw `sql\`...\`` only for `PRAGMA` and for expressions the builder lacks.
 - Transactions: `db.transaction((tx) => { ... })`. Always wrap bulk writes.
 
@@ -154,7 +156,7 @@ Indexer (lib/indexer/, scripts/pigmento.ts)
 
 ## UI state
 
-`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project and which projects have played their first look, in `localStorage` under `pigmento:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
+`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project and which projects have played their first look, in `localStorage` under `dittosaur:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
 
 ## Adding a project
 
@@ -164,7 +166,7 @@ Indexer (lib/indexer/, scripts/pigmento.ts)
 - A text that starts with `/`, `~` or a drive letter is a path. `/api/folders` completes it.
 - `lib/choose-folder.ts` opens the macOS folder window from the server, which knows the real path. Never use a folder input in the page: browsers hide the path and ask to upload every file.
 - `requireProject` guards every way in (the page, the terminal, the MCP server). A folder that holds other projects, or has no sign of being one, is refused with a 409; the page asks, and `--anyway` or "Add it anyway" adds it. Folders that were added before are never asked about again.
-- Everything ends in `POST /api/sources`, which starts reading the folder. From the terminal: `pigmento [folder]`, or `pigmento source add <path>`.
+- Everything ends in `POST /api/sources`, which starts reading the folder. From the terminal: `dittosaur [folder]`, or `dittosaur source add <path>`.
 
 ## Directory layout
 
@@ -204,7 +206,7 @@ lib/
   queries/          TanStack query key factory + shared hooks
   store.ts          zustand store
   motion.ts         The easing curves for scripts, and the reduced-motion check
-scripts/pigmento.ts     CLI entry (commander), binary name `pigmento`
+scripts/dittosaur.ts    CLI entry (commander), binary name `dittosaur`
 scripts/build-demo.ts   Reads a Ghost checkout into site/public/demo
 site/                   The website, a second Next app (see "The website")
 drizzle.config.ts
@@ -215,9 +217,9 @@ biome.json
 
 **Paths to copy.** The scan stores each sure path as the code has it (`usages.written`). `learnWays` in `lib/match/ways.ts` learns from those lines how this project turns a file's path into a written one, and gives null where the code uses relative paths or has no example. Each code file counts once per way, so one page full of links can't decide for the project. `suggestPlace` in `lib/match/place.ts` picks a folder and a name for a picture with no sure match, and gives null unless at least 60% of its nearest files (3 to 10 of them, the same type, all with or all without colour) share a folder. No suggestion is better than a wrong one. Tests and JSON files never count as an example.
 
-**Copies.** `lib/tidy/sets.ts` rebuilds the sets of identical files from every reading; only the choice is stored (`decisions`, keyed by content hash). `statusOf` in `lib/tidy/status.ts` is the one place that says how far a set is. A merge is done when the copies are gone and no sure line leads to a deleted one, which `lib/indexer/merges.ts` checks on every index. The page and `pigmento plan` build the agent's text with the same `mergeBrief`. It must not mention a command that is not published yet.
+**Copies.** `lib/tidy/sets.ts` rebuilds the sets of identical files from every reading; only the choice is stored (`decisions`, keyed by content hash). `statusOf` in `lib/tidy/status.ts` is the one place that says how far a set is. A merge is done when the copies are gone and no sure line leads to a deleted one, which `lib/indexer/merges.ts` checks on every index. The page and `dittosaur plan` build the agent's text with the same `mergeBrief`. It must not mention a command that is not published yet.
 
-**Matching.** `lib/match` is the only matcher; the page, `pigmento match` and the MCP tool all go through `matchPicture`. Every image is drawn at 96px and sorted into icon or picture (`kind.ts`), and the two are never compared with each other. Icons are ranked by shape fingerprint (`shape.ts`, `compare.ts`) and named with the help of `known.json` (Lucide and Phosphor drawings and tags, rebuilt with `node scripts/build-known.mjs`). Pictures are ranked by sliding one small grey copy over the other at several sizes (`scene.ts`). The limits are at the top of `verdict.ts`. A pasted screenshot is also cut into parts (`parts.ts`), and the part that matches best wins, so a label beside an icon is left out. Only `draw.ts`, `find.ts` and `known.ts` use sharp or the database; `answer.ts`, `drawing.ts` and `known-icons.ts` must stay free of Node, because the website runs them in the browser. If you change how a fingerprint is made or what counts as an icon, the stored ones no longer match: add a migration that clears `pictures` and `last_indexed_at`.
+**Matching.** `lib/match` is the only matcher; the page, `dittosaur match` and the MCP tool all go through `matchPicture`. Every image is drawn at 96px and sorted into icon or picture (`kind.ts`), and the two are never compared with each other. Icons are ranked by shape fingerprint (`shape.ts`, `compare.ts`) and named with the help of `known.json` (Lucide and Phosphor drawings and tags, rebuilt with `node scripts/build-known.mjs`). Pictures are ranked by sliding one small grey copy over the other at several sizes (`scene.ts`). The limits are at the top of `verdict.ts`. A pasted screenshot is also cut into parts (`parts.ts`), and the part that matches best wins, so a label beside an icon is left out. Only `draw.ts`, `find.ts` and `known.ts` use sharp or the database; `answer.ts`, `drawing.ts` and `known-icons.ts` must stay free of Node, because the website runs them in the browser. If you change how a fingerprint is made or what counts as an icon, the stored ones no longer match: add a migration that clears `pictures` and `last_indexed_at`.
 
 **What it can't see.** `lib/indexer/reach.ts` counts code files that draw their own SVG and files that import an icon package. The page and `find_similar_asset` say so next to an answer. A path that code builds from pieces (`built-paths.ts`) makes the files in that folder "might be used".
 
@@ -234,21 +236,21 @@ A false claim costs more than a missed one. `canSwap` only says yes when the nam
 
 The page and `find_colour` both answer through `answerFor`. The name for each job is the one used most for it, unless its own name says another job; a Sass name needs twice the uses of a CSS one, because it works only in files that load it. An agent acts on `writeAs` without looking, so leave it null whenever the name is a guess: nothing uses it yet, or it is not used for that job. If you change what a palette stores, add a migration that clears `last_indexed_at`.
 
-`pigmento check` (`lib/colour/branch.ts`) reads the project fresh, without the index, and keeps what sits on lines the branch added. A value counts only if the branch types it more often than it removes it, so moving or editing a line never blames anyone for an old colour. It reports and exits 0; only `--strict` fails, because some hits are deliberate and there is no way to mark them.
+`dittosaur check` (`lib/colour/branch.ts`) reads the project fresh, without the index, and keeps what sits on lines the branch added. A value counts only if the branch types it more often than it removes it, so moving or editing a line never blames anyone for an old colour. It reports and exits 0; only `--strict` fails, because some hits are deliberate and there is no way to mark them.
 
 Known gaps: Tailwind's default palette classes (`bg-red-500`), and uses of colours that a JS theme file exports.
 
 ## The npm package and the downloads
 
-`npx pigmento` is `dist/cli.js` plus `dist/app`, a standalone Next build that `scripts/page.ts` starts on 127.0.0.1. `npm pack` builds both (`scripts/build-cli.mjs`).
+`npx dittosaur` is `dist/cli.js` plus `dist/app`, a standalone Next build that `scripts/page.ts` starts on 127.0.0.1. `npm pack` builds both (`scripts/build-cli.mjs`).
 
-The page runs in the background, one per `PIGMENTO_HOME`. `page.json` there holds its port and process id, and `page.log` what it printed. A process is stopped only when the page on that port reports the same id, so an old `page.json` can never end something else. A page left over from another version is replaced on the next `pigmento`. API routes load a project's config with `loadOwnConfig`, never `loadConfig`: any account on the computer can call them, and a config file is code.
+The page runs in the background, one per `DITTOSAUR_HOME`. `page.json` there holds its port and process id, and `page.log` what it printed. A process is stopped only when the page on that port reports the same id, so an old `page.json` can never end something else. A page left over from another version is replaced on the next `dittosaur`. API routes load a project's config with `loadOwnConfig`, never `loadConfig`: any account on the computer can call them, and a config file is code.
 
-`install.sh` is for people without Node, on macOS and Linux. `scripts/bundle.mjs` builds what it downloads: the npm package, its dependencies and a Node binary for each system, plus `SHA256SUMS`. It installs to `~/.pigmento/app` and links `~/.local/bin/pigmento`. It never edits shell settings. To release, run it on a Mac and attach everything in `bundles/` to the GitHub release; `install.sh` always takes the latest published one. Raise `NODE` in `bundle.mjs` with each release.
+`install.sh` is for people without Node, on macOS and Linux. `scripts/bundle.mjs` builds what it downloads: the npm package, its dependencies and a Node binary for each system, plus `SHA256SUMS`. It installs to `~/.dittosaur/app` and links `~/.local/bin/dittosaur`. It never edits shell settings. To release, run it on a Mac and attach everything in `bundles/` to the GitHub release; `install.sh` always takes the latest published one. Raise `NODE` in `bundle.mjs` with each release.
 
 - `dependencies` is what a user's machine installs. Anything only the page needs goes in `devDependencies`, because the page ships prebuilt.
-- `sharp` and `better-sqlite3` are never copied into `dist/app`; npm installs them for the user's machine.
-- No dependency may need an install script: npm 12 blocks them, and `npx pigmento` would not start.
+- `sharp`, `better-sqlite3` and `jiti` are never copied into `dist/app`; npm installs them for the user's machine. `jiti` finds its own files at run time, so bundling it breaks every project with a config file.
+- No dependency may need an install script: npm 12 blocks them, and `npx dittosaur` would not start.
 - `proxy.ts` refuses API requests from other websites and other hosts. Keep it: the API can read any project folder.
 - Nothing runs on GitHub for a PR or on `master`. Before publishing, run `node scripts/smoke.mjs <package.tgz>` and `node scripts/smoke.mjs --bundles bundles` by hand. Publish only when Chinmay says so.
 
@@ -265,9 +267,9 @@ The page runs in the background, one per `PIGMENTO_HOME`. `page.json` there hold
 
 - `pnpm dev` — Next dev (Turbopack)
 - `pnpm build && pnpm start`
-- `pnpm index` — `tsx scripts/pigmento.ts index`
+- `pnpm index` — `tsx scripts/dittosaur.ts index`
 - `pnpm index:full` — drop caches, re-scan everything
-- `pnpm pigmento <cmd>` — general CLI (`stop`, `status`, `source add <path>`, `source remove <id>`, `match <file>`, `plan`, `check`, `mcp`, `init`)
+- `pnpm dittosaur <cmd>` — general CLI (`stop`, `status`, `source add <path>`, `source remove <id>`, `match <file>`, `plan`, `check`, `mcp`, `init`)
 - `pnpm db:generate` — drizzle-kit generate (new migration from schema diff)
 - `pnpm db:studio` — drizzle-kit studio (web UI for inspecting DB)
 - `pnpm typecheck`: `tsc --noEmit` for the app and the website
@@ -300,7 +302,7 @@ The page runs in the background, one per `PIGMENTO_HOME`. `page.json` there hold
 2. Add the stage to `lib/indexer/run.ts` as a sequenced step, writing inside a `db.transaction()`.
 3. If new columns are needed: add to `lib/db/schema.ts`, then `pnpm db:generate`.
 4. Update `lib/db/queries/*.ts` with any new query that reads the field.
-5. Run `pnpm pigmento index --full` against a real repo to verify end-to-end.
+5. Run `pnpm dittosaur index --full` against a real repo to verify end-to-end.
 
 ## When adding a new API route
 
@@ -313,8 +315,8 @@ The page runs in the background, one per `PIGMENTO_HOME`. `page.json` there hold
 
 1. `pnpm typecheck && pnpm lint && pnpm test` clean
 2. `pnpm dev` renders; manually walk the affected screens
-3. For DB changes: `pnpm db:studio` and verify counts/indexes, or `sqlite3 ~/.pigmento/pigmento.db`
-4. For indexer changes: `pnpm pigmento index --full` against a real repo
+3. For DB changes: `pnpm db:studio` and verify counts/indexes, or `sqlite3 ~/.dittosaur/dittosaur.db`
+4. For indexer changes: `pnpm dittosaur index --full` against a real repo
 5. Visual check against `DESIGN.md`, including a phone width and keyboard only
 
 ## Git workflow (PRs, not direct pushes)

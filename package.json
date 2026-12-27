@@ -1,6 +1,6 @@
 {
-  "name": "pigmento",
-  "version": "0.2.0",
+  "name": "dittosaur",
+  "version": "0.3.0",
   "type": "module",
   "license": "MIT",
   "description": "Find out whether your project already has an icon before you add another. Runs on your computer.",
@@ -11,14 +11,14 @@
     "duplicates",
     "mcp"
   ],
-  "homepage": "https://github.com/chinmaykunkikar/pigmento#readme",
-  "bugs": "https://github.com/chinmaykunkikar/pigmento/issues",
+  "homepage": "https://github.com/chinmaykunkikar/dittosaur#readme",
+  "bugs": "https://github.com/chinmaykunkikar/dittosaur/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chinmaykunkikar/pigmento.git"
+    "url": "git+https://github.com/chinmaykunkikar/dittosaur.git"
   },
   "bin": {
-    "pigmento": "dist/cli.js"
+    "dittosaur": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -33,9 +33,9 @@
     "build:cli": "node scripts/build-cli.mjs",
     "prepack": "node scripts/build-cli.mjs",
     "start": "next start -p 9900",
-    "pigmento": "tsx scripts/pigmento.ts",
-    "index": "tsx scripts/pigmento.ts index",
-    "index:full": "tsx scripts/pigmento.ts index --full",
+    "dittosaur": "tsx scripts/dittosaur.ts",
+    "index": "tsx scripts/dittosaur.ts index",
+    "index:full": "tsx scripts/dittosaur.ts index --full",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",

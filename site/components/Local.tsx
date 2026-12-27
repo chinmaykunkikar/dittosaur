@@ -10,8 +10,8 @@ const FACTS: { what: string; answer: ReactNode }[] = [
     what: "Keeps",
     answer: (
       <>
-        Its index, in <Path>~/.pigmento</Path> in your home folder. Delete that folder to remove
-        everything Pigmento has saved.
+        Its index, in <Path>~/.dittosaur</Path> in your home folder. Delete that folder to remove
+        everything Dittosaur has saved.
       </>
     ),
   },
@@ -19,7 +19,7 @@ const FACTS: { what: string; answer: ReactNode }[] = [
     what: "Changes",
     answer: (
       <>
-        None of your images or code. <Path>npx pigmento init</Path> is the one command that writes
+        None of your images or code. <Path>npx dittosaur init</Path> is the one command that writes
         into a project: it adds a note for agents to <Path>CLAUDE.md</Path> or{" "}
         <Path>AGENTS.md</Path>.
       </>
@@ -30,7 +30,7 @@ const FACTS: { what: string; answer: ReactNode }[] = [
     answer: (
       <>
         Nothing. There is no account and no tracking, and the page opens on <Path>127.0.0.1</Path>.
-        If a coding agent asks Pigmento something, the answer, with its file paths, goes to that
+        If a coding agent asks Dittosaur something, the answer, with its file paths, goes to that
         agent and the model behind it.
       </>
     ),

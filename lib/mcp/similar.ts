@@ -37,7 +37,7 @@ function answerText({ verdict, matches }: Answer, project: string): string {
 export function withContext<T extends Answer>(db: Db, source: Source, found: T) {
   const checked = checkedIn(db, source);
   const unchecked = found.verdict === "none" ? uncheckedText(source.reach) : null;
-  const compared = `Pigmento checked ${plural(checked.icons, "icon file")} and ${plural(checked.pictures, "picture")}.`;
+  const compared = `Dittosaur checked ${plural(checked.icons, "icon file")} and ${plural(checked.pictures, "picture")}.`;
   const look = unchecked && `${unchecked} Search the code before you add a new one.`;
   const say = [answerText(found, source.label), compared, look].filter(Boolean).join(" ");
   return { say, ...found, checked, notChecked: source.reach };

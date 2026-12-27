@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, readFileSync, renameSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { pigmentoHome } from "@/lib/home";
+import { dittosaurHome } from "@/lib/home";
 
 // ponytail: single-file JSONL with one .1 rollover; bump to N-file rotation only
 // if an agent session ever fills a megabyte of tool calls in practice.
@@ -26,12 +26,12 @@ export function argDigest(args: unknown): string {
 }
 
 function logPath(): string {
-  return join(pigmentoHome(), LOG_NAME);
+  return join(dittosaurHome(), LOG_NAME);
 }
 
 export function appendToolLog(entry: ToolLogEntry): void {
   const file = logPath();
-  mkdirSync(pigmentoHome(), { recursive: true });
+  mkdirSync(dittosaurHome(), { recursive: true });
   const size = statSync(file, { throwIfNoEntry: false })?.size ?? 0;
   if (size >= MAX_LOG_BYTES) renameSync(file, `${file}.1`);
   appendFileSync(file, `${JSON.stringify(entry)}\n`);

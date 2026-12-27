@@ -36,13 +36,13 @@ export function mergeBrief(project: string, sets: CopySet[]): string {
   if (fresh.length > 0) {
     const which = fresh.length === 1 ? "the set" : `each of the ${fresh.length} sets`;
     intro.push(
-      `Pigmento found images that are saved more than once, byte for byte. For ${which} ${started.length > 0 ? "marked New" : "below"}: change the lines, then delete the listed files. ${plural(files, "file goes", "files go")} in total. Line numbers are from before you start, so if a line has moved, find it by its old text.`,
+      `Dittosaur found images that are saved more than once, byte for byte. For ${which} ${started.length > 0 ? "marked New" : "below"}: change the lines, then delete the listed files. ${plural(files, "file goes", "files go")} in total. Line numbers are from before you start, so if a line has moved, find it by its old text.`,
       "",
     );
   }
   if (started.length > 0) {
     intro.push(
-      `Pigmento read the code again after the last merge. ${plural(started.length, "set doesn't", "sets don't")} match yet.`,
+      `Dittosaur read the code again after the last merge. ${plural(started.length, "set doesn't", "sets don't")} match yet.`,
       "",
     );
   }
@@ -102,7 +102,7 @@ function setText(set: CopySet): string[] {
     ),
     ...section("Probably change: these lines seem to mean a deleted copy:", inFiles(likely)),
     ...section(
-      "Check: these lines name the file, and Pigmento can't tell which copy they mean. Change the ones that mean a deleted copy:",
+      "Check: these lines name the file, and Dittosaur can't tell which copy they mean. Change the ones that mean a deleted copy:",
       inFiles(unclear),
     ),
     ...(likely.length + unclear.length >= COUNTED
@@ -130,13 +130,13 @@ export function unusedBrief(project: string, paths: string[]): string {
   return [
     `# Check images with no reference in ${project}`,
     "",
-    `Pigmento found no line in the code that leads to the ${plural(paths.length, "image")} below. That doesn't prove nothing uses them. Don't delete anything until I say so.`,
+    `Dittosaur found no line in the code that leads to the ${plural(paths.length, "image")} below. That doesn't prove nothing uses them. Don't delete anything until I say so.`,
     "",
     "## What to check",
     "",
     "- Read AGENTS.md, CLAUDE.md or CONTRIBUTING.md first if the project has them.",
     "- Search for each file name without its extension, and for the folder it is in. Code can build a path from pieces, or load every file in a folder.",
-    "- Look where Pigmento doesn't: server templates, scripts, native app folders, build settings, emails and test snapshots.",
+    "- Look where Dittosaur doesn't: server templates, scripts, native app folders, build settings, emails and test snapshots.",
     "- Some files are used by their place alone, such as favicons, app icons and share images.",
     "",
     "## What to tell me",

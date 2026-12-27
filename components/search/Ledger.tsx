@@ -45,7 +45,7 @@ function headlineFor(key: FilterKey, kind: Kind, rows: number, stock: Stock) {
   return {
     tone: "plain" as const,
     title: `${plural(rows, kind)} with no reference`,
-    note: "Pigmento found no line in the code that leads to these images. A file can still be loaded some other way, so have your agent check them before you delete any.",
+    note: "Dittosaur found no line in the code that leads to these images. A file can still be loaded some other way, so have your agent check them before you delete any.",
   };
 }
 
