@@ -111,3 +111,7 @@ SOFTWARE.
 ## Simple Icons
 
 The Discord sample. Released under CC0 1.0. Discord and its logo are trademarks of Discord Inc.
+
+## Ghost
+
+Used on the website only, not in the npm package. `site/public/demo` holds the SVG files of [TryGhost/Ghost](https://github.com/TryGhost/Ghost) at commit `9cfad05`, and what Pigmento read about them. They are under the MIT licence, copied in [`site/public/demo/LICENSE`](./site/public/demo/LICENSE). Logos among them are trademarks of their owners. Pigmento is not connected with the Ghost Foundation.

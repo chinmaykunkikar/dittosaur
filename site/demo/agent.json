@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "say": "This project already has it: koenig/koenig-lexical/src/assets/icons/kg-card-type-product.svg. Use that file. Pigmento checked 198 icon files and 3 pictures.",
+  "verdict": "same",
+  "matches": [
+    {
+      "relPath": "koenig/koenig-lexical/src/assets/icons/kg-card-type-product.svg",
+      "writeAs": null,
+      "name": "kg-card-type-product.svg",
+      "via": "shape",
+      "usageCount": 3,
+      "maybeUsageCount": 0
+    }
+  ],
+  "ifNew": null,
+  "checked": {
+    "icons": 198,
+    "pictures": 3
+  },
+  "notChecked": {
+    "drawings": 43,
+    "packages": [
+      {
+        "name": "lucide-react",
+        "files": 82
+      }
+    ]
+  }
+}

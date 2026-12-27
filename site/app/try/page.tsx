@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Providers from "@/app/providers";
+import { Command } from "@/site/components/Command";
+import { COMMAND, GHOST } from "@/site/components/links";
+import { Mark } from "@/site/components/Mark";
+import { Demo } from "@/site/demo/Demo";
+
+export const metadata: Metadata = {
+  title: "Demo",
+  description:
+    "Pigmento’s own page, running in your browser on the SVG files of Ghost, an open source blogging app. What you paste stays in the browser.",
+};
+
+export default function TryPage() {
+  return (
+    <Providers>
+      <div className="flex h-dvh flex-col">
+        <aside
+          aria-label="About this demo"
+          className="flex flex-none items-center gap-x-6 bg-text pl-4 text-sm text-white phone:pl-5"
+        >
+          <Link
+            href="/"
+            className="flex flex-none items-center gap-2.5 py-3 font-semibold underline-offset-4 hover:underline"
+          >
+            <span className="bg-white p-1">
+              <Mark className="size-4" />
+            </span>
+            What is Pigmento?
+          </Link>
+          <p className="hidden min-w-0 flex-1 truncate wide:block">
+            Pigmento on{" "}
+            <a href={GHOST} className="underline underline-offset-3">
+              Ghost
+            </a>
+            , an open source blogging app. What you paste stays in your browser.
+          </p>
+          <Command
+            command={COMMAND}
+            compact
+            className="ml-auto min-h-12 bg-white/12 hover:bg-white/20 max-phone:gap-3 max-phone:pl-4 max-phone:[&_code]:text-sm"
+          />
+        </aside>
+        <Demo />
+      </div>
+    </Providers>
+  );
+}
