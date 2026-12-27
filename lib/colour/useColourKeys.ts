@@ -15,7 +15,13 @@ export function useColourKeys(options: Options): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const { root, field, onBack } = latest.current;
-      if (e.defaultPrevented || document.querySelector("[role=dialog],[role=menu]")) return;
+      if (
+        e.defaultPrevented ||
+        document.querySelector(
+          "[role=dialog]:not([data-state=closed]),[role=menu]:not([data-state=closed])",
+        )
+      )
+        return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         field.current?.focus();

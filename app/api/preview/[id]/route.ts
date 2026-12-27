@@ -1,10 +1,11 @@
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { z } from "zod";
 import { fail } from "@/lib/api/response";
 import { getDb } from "@/lib/db/client";
 import { findAsset } from "@/lib/db/queries/stock";
+import { withNamespace } from "@/lib/match/namespace";
 
 const MIME: Record<string, string> = {
   svg: "image/svg+xml",
@@ -28,18 +29,26 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const st = await stat(asset.absPath).catch(() => null);
   if (!st) return fail("file missing on disk", 410);
 
-  const contentType = MIME[asset.ext] ?? "application/octet-stream";
-  const stream = Readable.toWeb(createReadStream(asset.absPath)) as ReadableStream<Uint8Array>;
-
-  const headers: Record<string, string> = {
-    "Content-Type": contentType,
-    "Content-Length": String(st.size),
+  const headers = {
+    "Content-Type": MIME[asset.ext] ?? "application/octet-stream",
     "Cache-Control": "public, max-age=3600",
     "X-Content-Type-Options": "nosniff",
   };
   if (asset.ext === "svg") {
-    headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+    return new Response(await readSvg(asset.absPath), {
+      headers: {
+        ...headers,
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      },
+    });
   }
+  const stream = Readable.toWeb(createReadStream(asset.absPath)) as ReadableStream<Uint8Array>;
+  return new Response(stream, { headers: { ...headers, "Content-Length": String(st.size) } });
+}
 
-  return new Response(stream, { headers });
+async function readSvg(path: string): Promise<BodyInit> {
+  const bytes = await readFile(path);
+  const text = bytes.toString("utf8");
+  const drawable = withNamespace(text);
+  return drawable === text ? new Uint8Array(bytes) : drawable;
 }

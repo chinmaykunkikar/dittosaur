@@ -1,27 +1,17 @@
 import sharp from "sharp";
 import data from "./known.json";
-import { type Shape, shapeOf } from "./shape";
-import { meaningfulWords } from "./words";
-
-const BATCH = 40;
-
-export type KnownIcon = { name: string; words: string[]; tags: string[] };
-
-const icons = data.icons as [string, string[]][];
+import { type KnownIcon, type KnownNames, readKnownNames, readKnownSheet } from "./known-icons";
+import type { KnownDrawing } from "./verdict";
 
 let named: KnownIcon[] | undefined;
-let drawn: Promise<{ icon: KnownIcon; shapes: Shape[] }[]> | undefined;
+let drawn: Promise<KnownDrawing[]> | undefined;
 
 export function knownIcons(): KnownIcon[] {
-  named ??= icons.map(([name, tags]) => ({
-    name: name.replaceAll("-", " "),
-    words: meaningfulWords(name),
-    tags: [...new Set(tags.flatMap((tag) => (tag.includes(" ") ? [] : meaningfulWords(tag))))],
-  }));
+  named ??= readKnownNames(data.icons as KnownNames);
   return named;
 }
 
-export function knownDrawings() {
+export function knownDrawings(): Promise<KnownDrawing[]> {
   drawn ??= readSheet();
   return drawn;
 }
@@ -32,19 +22,5 @@ async function readSheet() {
     .extractChannel(0)
     .raw()
     .toBuffer({ resolveWithObject: true });
-  const out: { icon: KnownIcon; shapes: Shape[] }[] = [];
-  for (const [n, icon] of drawings.entries()) {
-    if (n % BATCH === 0) await new Promise(setImmediate);
-    const left = (n % across) * side;
-    const top = Math.floor(n / across) * side;
-    const cell = new Uint8ClampedArray(side * side * 4).fill(24);
-    for (let i = 0; i < side * side; i++) {
-      const from = (top + Math.floor(i / side)) * info.width + left + (i % side);
-      cell[i * 4 + 3] = px[from] ?? 0;
-    }
-    const shape = shapeOf({ px: cell, width: side, height: side });
-    const known = knownIcons()[icon];
-    if (shape && known) out.push({ icon: known, shapes: [shape] });
-  }
-  return out;
+  return readKnownSheet({ side, across, drawings, px, width: info.width }, knownIcons());
 }

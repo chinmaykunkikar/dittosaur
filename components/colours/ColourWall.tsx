@@ -1,9 +1,11 @@
 "use client";
 
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
 import type { PaletteColour } from "@/lib/colour/palette";
 import type { Colours } from "@/lib/colour/useColours";
 import { hoverText } from "@/lib/colour/wording";
+import { prefersCalm } from "@/lib/motion";
 import { ColourWall as Wall } from "@/lib/wall/colours";
 
 const WAYS: Record<string, [number, number]> = {
@@ -23,8 +25,7 @@ export function ColourWall({ colours: { book, project, lit, chosen, merges, pick
 
   useLayoutEffect(() => {
     if (!canvas.current) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const engine = new Wall(canvas.current, colours, calm);
+    const engine = new Wall(canvas.current, colours, prefersCalm());
     wall.current = engine;
     const watch = new ResizeObserver(() => engine.resize());
     watch.observe(canvas.current);
@@ -84,7 +85,12 @@ export function ColourWall({ colours: { book, project, lit, chosen, merges, pick
 
 function HoverLine({ colour }: { colour: PaletteColour | undefined }) {
   return (
-    <p className="absolute inset-x-0 bottom-0 hidden h-9 items-center gap-3 border-t border-border bg-surface px-5 text-sm whitespace-nowrap text-text-3 phone:flex">
+    <p
+      className={cn(
+        "absolute inset-x-0 bottom-0 hidden h-9 items-center gap-3 border-t border-border bg-surface px-5 text-sm whitespace-nowrap text-text-3 phone:flex",
+        colour && "z-12",
+      )}
+    >
       {colour ? (
         <>
           <strong className="font-bold text-text">{colour.hex}</strong>

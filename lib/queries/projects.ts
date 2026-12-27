@@ -2,8 +2,8 @@
 
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
+import { apiGet, apiPost } from "@/lib/queries/client";
 import type { Folder, Typed } from "../find-projects";
-import { apiGet, apiPost } from "./client";
 import { qk } from "./keys";
 
 type FoundProjects = { home: string; found: Folder[]; canChoose: boolean };

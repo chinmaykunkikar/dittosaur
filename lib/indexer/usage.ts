@@ -10,7 +10,7 @@ import { writtenAs } from "./written-path";
 
 const CODE_GLOB =
   "**/*.{ts,tsx,js,jsx,mjs,cjs,vue,svelte,astro,html,htm,css,scss,sass,less,styl,json,md,mdx,yml,yaml}";
-const MOST_UNSURE = 50;
+export const MOST_UNSURE = 50;
 
 export type UsageHit = {
   assetId: number;
@@ -29,10 +29,13 @@ type ScanOpts = {
   codeRoots: string[];
   ignore: string[];
   assets: ImageFile[];
+  onFile?: (file: CodeFile) => void;
 };
 
+export type CodeFile = { relPath: string; absPath: string; text: string; lines: string[] };
+
 export async function scanUsages(opts: ScanOpts): Promise<UsageHit[]> {
-  const { sourceId, codeRoots, ignore, assets } = opts;
+  const { sourceId, codeRoots, ignore, assets, onFile } = opts;
   const findReferences = createReferenceMatcher([...new Set(assets.map((a) => a.name))]);
 
   const unsurePerAsset = new Map<number, number>();
@@ -71,6 +74,7 @@ export async function scanUsages(opts: ScanOpts): Promise<UsageHit[]> {
           let blockState = initialBlockState();
 
           const lines = text.split("\n");
+          onFile?.({ relPath: relativePath(root, codeFile), absPath: codeFile, text, lines });
           for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
             if (!line) continue;

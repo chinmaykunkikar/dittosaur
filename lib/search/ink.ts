@@ -1,36 +1,53 @@
+import { withoutBackground } from "@/lib/match/raster";
+
 const PROBE = 256;
 export const INK_SIDE = 512;
 
 export type Ink = Uint8Array;
 
+type Sheet = { image: CanvasImageSource; width: number; height: number; isBare: boolean };
+
 const measured = new Map<string, Promise<Ink>>();
 
-export function inkOf(url: string, pale: boolean): Promise<Ink> {
+export function inkOf(url: string, pale: boolean, isPasted = false): Promise<Ink> {
   const hit = measured.get(url);
   if (hit) return hit;
-  const ink = loadImage(url).then((image) => measure(image, pale));
+  const ink = loadImage(url).then((image) => measure(isPasted ? bareSheet(image) : image, pale));
   measured.set(url, ink);
   ink.catch(() => measured.delete(url));
   return ink;
 }
 
-async function loadImage(url: string): Promise<HTMLImageElement> {
+async function loadImage(url: string): Promise<Sheet> {
   const image = new Image();
   image.src = url;
   await image.decode();
-  return image;
+  return { image, width: image.naturalWidth, height: image.naturalHeight, isBare: false };
 }
 
-function pen(side: number): OffscreenCanvasRenderingContext2D {
-  const context = new OffscreenCanvas(side, side).getContext("2d", { willReadFrequently: true });
+function pen(width: number, height = width): OffscreenCanvasRenderingContext2D {
+  const context = new OffscreenCanvas(width, height).getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("canvas is not available");
   return context;
 }
 
-function inkedBox(image: HTMLImageElement) {
+function bareSheet(sheet: Sheet): Sheet {
+  const scale = Math.min(1, INK_SIDE / Math.max(sheet.width, sheet.height));
+  const width = Math.max(1, Math.round(sheet.width * scale));
+  const height = Math.max(1, Math.round(sheet.height * scale));
+  const context = pen(width, height);
+  context.drawImage(sheet.image, 0, 0, width, height);
+  const { data } = context.getImageData(0, 0, width, height);
+  const bare = withoutBackground({ px: data, width, height }, true);
+  if (!bare) return sheet;
+  context.putImageData(new ImageData(new Uint8ClampedArray(bare.px), width, height), 0, 0);
+  return { image: context.canvas, width, height, isBare: true };
+}
+
+function inkedBox({ image, width, height }: Sheet) {
   const probe = pen(PROBE);
-  const scale = PROBE / Math.max(image.naturalWidth, image.naturalHeight);
-  probe.drawImage(image, 0, 0, image.naturalWidth * scale, image.naturalHeight * scale);
+  const scale = PROBE / Math.max(width, height);
+  probe.drawImage(image, 0, 0, width * scale, height * scale);
   const { data } = probe.getImageData(0, 0, PROBE, PROBE);
   let [left, top, right, bottom] = [PROBE, PROBE, 0, 0];
   for (let i = 0; i < PROBE * PROBE; i++) {
@@ -49,27 +66,28 @@ function inkedBox(image: HTMLImageElement) {
   };
 }
 
-function measure(image: HTMLImageElement, pale: boolean): Ink {
-  const box = inkedBox(image);
-  const sheet = pen(INK_SIDE);
+function measure(sheet: Sheet, pale: boolean): Ink {
+  const box = inkedBox(sheet);
+  const plate = pen(INK_SIDE);
   const scale = (INK_SIDE - 8) / box.side;
   const middle = INK_SIDE / 2;
-  sheet.imageSmoothingQuality = "high";
-  sheet.drawImage(
-    image,
+  plate.imageSmoothingQuality = "high";
+  plate.drawImage(
+    sheet.image,
     middle - box.x * scale,
     middle - box.y * scale,
-    image.naturalWidth * scale,
-    image.naturalHeight * scale,
+    sheet.width * scale,
+    sheet.height * scale,
   );
-  const { data } = sheet.getImageData(0, 0, INK_SIDE, INK_SIDE);
-  const mask = new Uint8Array(INK_SIDE * INK_SIDE);
-  for (let i = 0; i < mask.length; i++) {
-    const at = i * 4;
+  const { data } = plate.getImageData(0, 0, INK_SIDE, INK_SIDE);
+  const strengthAt = (at: number) => {
+    if (sheet.isBare) return 1;
     const light =
       ((data[at] ?? 0) * 0.3 + (data[at + 1] ?? 0) * 0.59 + (data[at + 2] ?? 0) * 0.11) / 255;
-    mask[i] = (data[at + 3] ?? 0) * (pale ? light : 1 - light * 0.9);
-  }
+    return pale ? light : 1 - light * 0.9;
+  };
+  const mask = new Uint8Array(INK_SIDE * INK_SIDE);
+  for (let i = 0; i < mask.length; i++) mask[i] = (data[i * 4 + 3] ?? 0) * strengthAt(i * 4);
   return strengthened(mask);
 }
 

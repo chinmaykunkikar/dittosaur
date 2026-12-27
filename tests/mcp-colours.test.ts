@@ -61,14 +61,14 @@ describe("find_colour", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  const ask = (colour: string, job?: "text" | "background" | "border" | "icon") => {
-    const found = findColour(t.db, source, { colour, job });
+  const ask = async (colour: string, job?: "text" | "background" | "border" | "icon") => {
+    const found = await findColour(t.db, source, { colour, job });
     if (!found.ok) throw new Error(found.message);
     return found;
   };
 
-  it("gives the name to write, where it is defined and a line that uses it", () => {
-    const found = ask("border: 1px solid #e7e7e7;", "border");
+  it("gives the name to write, where it is defined and a line that uses it", async () => {
+    const found = await ask("border: 1px solid #e7e7e7;", "border");
     expect(found).toMatchObject({ verdict: "use-token", writeAs: "var(--color-line)" });
     expect(found.names).toEqual([
       {
@@ -83,57 +83,57 @@ describe("find_colour", () => {
     ]);
   });
 
-  it("never offers a name that says it is for something else", () => {
-    expect(ask("#1e2023", "text").writeAs).toBe("var(--color-text-strong)");
-    expect(ask("#1e2023", "background").writeAs).toBe("var(--color-ink)");
+  it("never offers a name that says it is for something else", async () => {
+    expect((await ask("#1e2023", "text")).writeAs).toBe("var(--color-text-strong)");
+    expect((await ask("#1e2023", "background")).writeAs).toBe("var(--color-ink)");
   });
 
-  it("holds back when no name is used for that job, or nothing uses the name", () => {
-    expect(ask("#e6e6e6", "text")).toMatchObject({ verdict: "have", writeAs: null });
-    expect(ask("#e6e6e6", "text").say).toContain("No name for this colour is used for text yet.");
-    expect(ask("#ffcc00")).toMatchObject({ verdict: "have", writeAs: null });
-    expect(ask("#ffcc00").names[0]?.name).toBe("--color-spare");
+  it("holds back when no name is used for that job, or nothing uses the name", async () => {
+    expect(await ask("#e6e6e6", "text")).toMatchObject({ verdict: "have", writeAs: null });
+    expect((await ask("#e6e6e6", "text")).say).toContain(
+      "No name for this colour is used for text yet.",
+    );
+    expect(await ask("#ffcc00")).toMatchObject({ verdict: "have", writeAs: null });
+    expect((await ask("#ffcc00")).names[0]?.name).toBe("--color-spare");
   });
 
-  it("matches a see-through colour with a name at the same opacity", () => {
-    expect(ask("rgba(0, 0, 0, 0.5)", "background").writeAs).toBe("var(--color-veil)");
-    const other = ask("rgb(0 0 0 / 20%)", "text");
+  it("matches a see-through colour with a name at the same opacity", async () => {
+    expect((await ask("rgba(0, 0, 0, 0.5)", "background")).writeAs).toBe("var(--color-veil)");
+    const other = await ask("rgb(0 0 0 / 20%)", "text");
     expect(other.writeAs).toBeNull();
     expect(other.names[0]?.name).toBe("--color-black");
     expect(other.say).toContain("The name alone would lose your opacity.");
   });
 
-  it("says where a Sass name works", () => {
-    const found = ask("#b00020", "text");
+  it("says where a Sass name works", async () => {
+    const found = await ask("#b00020", "text");
     expect(found.writeAs).toBe("$danger");
     expect(found.say).toContain("works only in files that load it");
     expect(found.names[0]?.like?.code).toBe(".a { color: vars.$danger }");
   });
 
-  it("gives the value in use when it has no name, and the closest ones when it is new", () => {
-    expect(ask("#00c2a9")).toMatchObject({
+  it("gives the value in use when it has no name, and the closest ones when it is new", async () => {
+    expect(await ask("#00c2a9")).toMatchObject({
       verdict: "near",
       writeAs: "#00c2a8",
       typedIn: ["old.css:2", "old.css:3"],
     });
-    const added = ask("#7a1fa2");
+    const added = await ask("#7a1fa2");
     expect(added).toMatchObject({ verdict: "new", writeAs: null, names: [] });
     expect(added.closest).toHaveLength(5);
   });
 
-  it("offers a see-through name only for its own job, and answers for one plain colour", () => {
-    expect(ask("rgb(0 0 0 / 30%)", "text").writeAs).toBeNull();
+  it("offers a see-through name only for its own job, and answers for one plain colour", async () => {
+    expect((await ask("rgb(0 0 0 / 30%)", "text")).writeAs).toBeNull();
     for (const colour of ["transparent", "color-mix(in srgb, #000 10%, white)", "#fff #000"]) {
-      expect(findColour(t.db, source, { colour })).toMatchObject({ code: "invalid_input" });
+      expect(await findColour(t.db, source, { colour })).toMatchObject({ code: "invalid_input" });
     }
   });
 
-  it("refuses what is not a colour, and a project whose colours were not read", () => {
-    expect(findColour(t.db, source, { colour: "--color-line" })).toMatchObject({
+  it("refuses what is not a colour", async () => {
+    expect(await findColour(t.db, source, { colour: "--color-line" })).toMatchObject({
       ok: false,
       code: "invalid_input",
     });
-    const unread = seedSource(t.db, join(dir, "elsewhere"));
-    expect(findColour(t.db, unread, { colour: "#fff" })).toMatchObject({ code: "not_indexed" });
   });
 });

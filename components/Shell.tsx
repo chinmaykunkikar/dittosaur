@@ -1,14 +1,16 @@
 "use client";
 
 import { type ReactNode, useEffect } from "react";
+import type { Source } from "@/lib/db/schema";
 import { useSelectedSource } from "@/lib/hooks/useSelectedSource";
-import { type IndexerRun, useIndexerStatus } from "@/lib/queries/indexer-status";
+import { hasImages, type Reading, useIndexerStatus } from "@/lib/queries/indexer-status";
+import { useReindex } from "@/lib/queries/reindex";
 import { useSources } from "@/lib/queries/sources";
 import { useExplorerStore } from "@/lib/store";
-import { PikaMark } from "./brand/PikaMark";
-import { IndexingCenter } from "./indexing/IndexingCenter";
-import { IndexingStrip } from "./indexing/IndexingStrip";
+import { FirstReading } from "./indexing/FirstReading";
+import { ReadingLine } from "./indexing/ReadingLine";
 import { ErrorState } from "./primitives/ErrorState";
+import { Loading } from "./primitives/Loading";
 import { FirstIndex } from "./projects/FirstIndex";
 import { FirstProject } from "./projects/FirstProject";
 
@@ -23,28 +25,21 @@ function useProjectInAddress(): void {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const run = useIndexerStatus();
+  const reading = useIndexerStatus();
   useProjectInAddress();
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-bg">
-      <Content run={run}>{children}</Content>
+      <Content reading={reading}>{children}</Content>
     </div>
   );
 }
 
-function Content({ run, children }: { run: IndexerRun | null; children: ReactNode }) {
+function Content({ reading, children }: { reading: Reading | null; children: ReactNode }) {
   const sources = useSources();
   const source = useSelectedSource();
   const select = useExplorerStore((s) => s.setSelectedSource);
 
-  if (sources.isLoading) {
-    return (
-      <div role="status" className="m-auto flex items-center gap-3 text-lg">
-        <PikaMark size={20} blink />
-        Loading…
-      </div>
-    );
-  }
+  if (sources.isLoading) return <Loading>Loading…</Loading>;
   if (sources.isError) {
     return (
       <div className="m-auto w-full max-w-140 p-8">
@@ -57,17 +52,26 @@ function Content({ run, children }: { run: IndexerRun | null; children: ReactNod
     );
   }
   if (!source) {
-    return run ? <IndexingCenter run={run} /> : <FirstProject onAdded={select} />;
+    return reading ? <FirstReading reading={reading} /> : <FirstProject onAdded={select} />;
   }
 
-  const running = run?.sourceId === source.id ? run : null;
-  if (!source.lastIndexedAt) {
-    return running ? <IndexingCenter run={running} /> : <FirstIndex source={source} />;
-  }
+  const mine = reading?.sourceId === source.id ? reading : null;
+  const isFirst = !source.lastIndexedAt;
+  const isShown = !isFirst || (mine !== null && hasImages(mine) && !mine.error);
+  if (!isShown) return <NotRead source={source} reading={mine} />;
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-      {running ? <IndexingStrip run={running} /> : null}
+      <ReadingLine reading={mine} isFirst={isFirst} />
     </>
+  );
+}
+
+function NotRead({ source, reading }: { source: Source; reading: Reading | null }) {
+  const reindex = useReindex(source.id);
+  return reading ? (
+    <FirstReading reading={reading} onRetry={() => reindex.mutate()} />
+  ) : (
+    <FirstIndex source={source} />
   );
 }

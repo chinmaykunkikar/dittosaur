@@ -31,5 +31,5 @@
     ".next-package/types/**/*.ts",
     ".next-package/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "design-source"]
+  "exclude": ["node_modules", "design-source", "site"]
 }

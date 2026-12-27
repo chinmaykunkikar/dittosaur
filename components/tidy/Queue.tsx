@@ -18,9 +18,11 @@ type Props = {
   faceOf: (set: CopySet) => Item | undefined;
   onJump: (set: CopySet) => void;
   onPickBest: () => void;
+  onLeaveRest: () => void;
 };
 
-export function Queue({ sets, current, going, faceOf, onJump, onPickBest }: Props) {
+export function Queue(props: Props) {
+  const { sets, current, going, faceOf, onJump, onPickBest, onLeaveRest } = props;
   const strip = useRef<HTMLDivElement>(null);
   const at = sets.findIndex(({ hash }) => hash === current.hash);
   const from = Math.max(0, at - AROUND);
@@ -50,10 +52,13 @@ export function Queue({ sets, current, going, faceOf, onJump, onPickBest }: Prop
         <p className="text-text-3 tabular-nums">
           <b className="font-bold text-text">{total - open} settled</b>, {open} to go
           {going > 0
-            ? `. ${upper(word(going))} ${either(going, "file goes", "files go")} so far`
+            ? `. ${upper(word(going))} ${either(going, "file", "files")} to delete so far`
             : ""}
         </p>
         {likely > 1 ? <TextLink onClick={onPickBest}>{bestText(sets)}</TextLink> : null}
+        {current.maybeOnPurpose && open > 1 ? (
+          <TextLink onClick={onLeaveRest}>Leave all {open} separate</TextLink>
+        ) : null}
       </div>
       <div>
         <div

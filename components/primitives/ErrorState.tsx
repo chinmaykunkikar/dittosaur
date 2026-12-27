@@ -13,7 +13,7 @@ type Props = {
   className?: string;
 };
 
-export function ErrorState({ error, title, onRetry, retryLabel = "Retry", className }: Props) {
+export function ErrorState({ error, title, onRetry, retryLabel = "Try again", className }: Props) {
   const info = normalizeError(error);
   const [copied, setCopied] = useState(false);
 

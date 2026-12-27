@@ -1,4 +1,7 @@
 const TRANSPARENT = 40;
+const PLAIN_EDGE = 0.94;
+const PLAIN_ENOUGH = 0.5;
+const PLAIN_CORNERS = 0.05;
 
 export type Raster = { px: Uint8ClampedArray; width: number; height: number };
 export type Box = { x: number; y: number; width: number; height: number };
@@ -37,21 +40,57 @@ function edgeOffsets({ width }: Raster, box: Box): number[] {
   return out;
 }
 
-export function withoutBackground(raster: Raster): Raster | null {
+type Colour = number[];
+type Pixels = { at: number[]; px: Uint8ClampedArray };
+
+function middleColour({ at, px }: Pixels): Colour {
+  return [0, 1, 2].map(
+    (c) => at.map((i) => px[i + c] ?? 0).sort((a, b) => a - b)[at.length >> 1] ?? 0,
+  );
+}
+
+function awayFrom(paper: Colour, px: Uint8ClampedArray): (i: number) => number {
+  const at = (i: number) => px[i] ?? 0;
+  return (i) =>
+    at(i + 3) === 0 ? 0 : Math.max(...paper.map((value, c) => Math.abs(at(i + c) - value)));
+}
+
+function plainShare(paper: Colour, { at, px }: Pixels): number {
+  const away = awayFrom(paper, px);
+  return at.filter((i) => away(i) < 14).length / at.length;
+}
+
+function cornerColour({ px, width }: Raster, box: Box): Colour | null {
+  const [left, top] = [box.x, box.y];
+  const [right, bottom] = [box.x + box.width - 1, box.y + box.height - 1];
+  const corners = [
+    [left, top],
+    [right, top],
+    [left, bottom],
+    [right, bottom],
+  ].map(([x = 0, y = 0]) => (y * width + x) * 4);
+  const colour = middleColour({ at: corners, px });
+  return plainShare(colour, { at: corners, px }) >= 0.75 ? colour : null;
+}
+
+function paperOf(raster: Raster, box: Box, edge: Pixels, pasted: boolean): Colour | null {
+  const corner = pasted ? cornerColour(raster, box) : null;
+  if (corner && plainShare(corner, edge) >= PLAIN_CORNERS) return corner;
+  const middle = middleColour(edge);
+  const enough = pasted ? PLAIN_ENOUGH : PLAIN_EDGE;
+  return plainShare(middle, edge) >= enough ? middle : null;
+}
+
+export function withoutBackground(raster: Raster, pasted = false): Raster | null {
   const box = inkBox(raster);
   if (!box) return null;
   const { px, width, height } = raster;
-  const edge = edgeOffsets(raster, box);
-  const at = (i: number) => px[i] ?? 0;
-  if (edge.filter((i) => at(i + 3) > 250).length < edge.length * 0.98) return null;
+  const edge = { at: edgeOffsets(raster, box), px };
+  if (edge.at.filter((i) => (px[i + 3] ?? 0) > 250).length < edge.at.length * 0.98) return null;
+  const paper = paperOf(raster, box, edge, pasted);
+  if (!paper) return null;
 
-  const paper = [0, 1, 2].map(
-    (c) => edge.map((i) => at(i + c)).sort((a, b) => a - b)[edge.length >> 1] ?? 0,
-  );
-  const fromPaper = (i: number) =>
-    at(i + 3) === 0 ? 0 : Math.max(...paper.map((value, c) => Math.abs(at(i + c) - value)));
-  if (edge.filter((i) => fromPaper(i) < 14).length < edge.length * 0.94) return null;
-
+  const fromPaper = awayFrom(paper, px);
   let furthest = 40;
   for (let i = 0; i < width * height * 4; i += 4) furthest = Math.max(furthest, fromPaper(i));
   const out = new Uint8ClampedArray(px);
@@ -59,4 +98,17 @@ export function withoutBackground(raster: Raster): Raster | null {
     out[i + 3] = (Math.max(0, fromPaper(i) - 8) / (furthest * 0.55)) * 255;
   }
   return { px: out, width, height };
+}
+
+export function touchesEdge(raster: Raster): boolean {
+  const area = inkBox(raster);
+  const bare = area && withoutBackground(raster, true);
+  const ink = bare && inkBox(bare);
+  if (!area || !ink) return false;
+  return (
+    ink.x === area.x ||
+    ink.y === area.y ||
+    ink.x + ink.width === area.x + area.width ||
+    ink.y + ink.height === area.y + area.height
+  );
 }

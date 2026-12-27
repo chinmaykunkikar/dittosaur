@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ProjectMenu } from "@/components/search/ProjectMenu";
 import { holdsColour, valueIn } from "@/lib/colour/ask";
 import { openBook } from "@/lib/colour/book";
 import type { Palette } from "@/lib/colour/palette";
@@ -15,7 +16,6 @@ import { drawColours } from "@/lib/wall/colours";
 import { downloadPicture } from "@/lib/wall/download";
 import { type countTabs, KindTabs, type Tab } from "../search/KindTabs";
 import { Key } from "../search/Matches";
-import { ProjectMenu } from "../search/ProjectMenu";
 import { SearchField } from "../search/SearchField";
 import { ColourCard } from "./ColourCard";
 import { ColourList } from "./ColourList";
@@ -124,7 +124,7 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
           <button
             type="button"
             onClick={save}
-            className="ml-auto hidden cursor-pointer px-2.5 text-sm font-semibold hover:underline hover:underline-offset-3 focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent phone:block"
+            className="hidden cursor-pointer px-2.5 text-sm font-semibold hover:underline hover:underline-offset-3 focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent phone:block"
           >
             Save as a picture
           </button>

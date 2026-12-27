@@ -1,8 +1,8 @@
-# Pika — project instructions
+# Pigmento: project instructions
 
-Local-first developer tool that answers one question about a codebase: do we already have this icon, picture or colour? It indexes image files, finds exact copies and look-alikes, reads the colours in the code, and shows where each one is used.
+Local-first developer tool that answers one question about a codebase: do we already have this icon or picture? It indexes image files, finds exact copies and look-alikes, and shows where each one is used.
 
-**Scope (narrowed 2026-12-24, colours added back 2026-12-26).** Images, and the colours in the code: which have a name, which name to use, and where. Typography, spacing, coverage scores, the poster, running agents from the app, renaming files in the user's repo, and CLIP matching were removed. Don't bring them back without asking; `git log` has the code.
+**Scope (narrowed 2026-12-24, colours added back 2026-12-26).** Images, and the colours in the code: which have a name, which name to use, and where. Typography, spacing, coverage scores, the poster, running agents from the app, renaming files in the user's repo, and CLIP matching were removed. Don't bring them back without asking; `git log` has the code. **Colours is frozen (2026-12-27)**: it stays in the product as it is, gets fixes only, and is not part of how Pigmento is presented.
 
 **Test repo**: `~/tribe/cohort-live-web` (Nuxt project with many images). Treat it as read-only.
 
@@ -16,9 +16,9 @@ Developers about to add an icon who want to know whether one like it is already 
 
 One page with three tabs (Icons, Pictures, Colours), approved 2026-12-24: narrow down, pick, compare. `DESIGN.md` is the reference for colour, type, motion, wording and keyboard; read it before changing anything visible. In short:
 
-- White, soft grey and near-black. The project's own icons and colours are the colour. Orange (`yours`) and blue (`theirs`) belong to the overlay only.
+- White, soft grey and near-black. The project's own icons and colours are the colour. Orange (`yours`) and blue (`theirs`) belong to the overlay; blue also frames matches on the wall.
 - Usable before clever. Nothing may cover, move or delay the icon someone is pointing at.
-- Animation runs at 60fps or better, and only when it shows where something came from.
+- Animation runs at 60fps or better, and only when it shows where something came from. Everyday actions stay under 200ms; the few big moments play once (see Motion in `DESIGN.md`).
 - Precomputed, never lazy: the indexer stores what a query needs, and the page never draws or hashes an indexed image on request.
 - WCAG AA contrast, visible focus, everything reachable by keyboard, reduced motion respected.
 
@@ -30,7 +30,7 @@ One page with three tabs (Icons, Pictures, Colours), approved 2026-12-24: narrow
 - **TypeScript 7.1** (no `baseUrl` in tsconfig; `paths` resolve relative to the config file)
 - **React 19.3.1**
 - **Tailwind CSS v4.3.5** (CSS-first config, no JS config file)
-- **Radix Primitives** for Dialog, DropdownMenu, ScrollArea
+- **Radix Primitives** for Dialog and DropdownMenu
 - **`lucide-react`** for UI chrome icons (NOT for the indexed assets, which are user-owned)
 - **`drizzle-orm` 0.45** + **`drizzle-kit` 0.31** for SQLite access and migrations
 - **`better-sqlite3` 13** + WAL (driver under Drizzle; ships its binaries)
@@ -63,9 +63,9 @@ Do NOT add: Base Web, styled-components, emotion, styletron, CSS Modules, Vanill
 
 ## Styling rules (Tailwind v4)
 
-### Tokens live in `app/globals.css` via `@theme`
+### Tokens live in `app/theme.css` via `@theme`
 
-`app/globals.css` is the single source of truth for every colour, font, type size, shadow, breakpoint and easing. Read `@theme` before naming any value, and don't copy hex values into docs.
+`app/theme.css` is the single source of truth, for the page and for the website, for every colour, font, type size, shadow, breakpoint and easing. Read `@theme` before naming any value, and don't copy hex values into docs.
 
 Tokens auto-generate utilities: `bg-surface`, `text-accent`, `border-border`, `font-mono`, `text-base`, `rounded-sm`.
 
@@ -154,7 +154,7 @@ Indexer (lib/indexer/, scripts/pigmento.ts)
 
 ## UI state
 
-`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project, in `localStorage` under `pigmento:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
+`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project and which projects have played their first look, in `localStorage` under `pigmento:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
 
 ## Adding a project
 
@@ -172,7 +172,8 @@ Indexer (lib/indexer/, scripts/pigmento.ts)
 app/
   layout.tsx        Root HTML + fonts; wraps every route in <Shell> chrome
   providers.tsx     "use client" — QueryClientProvider
-  globals.css       Tailwind @import + @theme tokens
+  globals.css       Tailwind @import
+  theme.css         @theme tokens and base styles, shared with site/
   page.tsx          Loads the project's images, renders SearchScreen
   api/**            Route handlers, zod-validated
 components/
@@ -181,11 +182,12 @@ components/
   colours/          The Colours tab: wall, answers, lists, the merge
   tidy/             Tidying up copies: the round, the hand-over, the ending
   projects/         Choosing a project: the picker, its dialog, the first-run screen
-  indexing/ brand/ primitives/
+  indexing/         The first reading, and the line that shows the code is still being read
+  primitives/
 lib/
   search/           Names, groups, views, wording, keyboard, picture input
   colour/           Reading colours from code, sorting, answers, wording, plans, the trail
-  wall/             Canvas walls: the icon grid, the colour treemap, saving a picture
+  wall/             Canvas walls: the icon grid and how it arrives, the colour treemap, saving a picture
   git/              What a branch adds and removes
   picker/           The rows of the project picker and its keyboard
   hooks/            useSelectedSource, useBatches, useCopying
@@ -195,13 +197,16 @@ lib/
     client.ts       Singleton + WAL
     queries/        Per-domain query functions
     migrations/     Generated by drizzle-kit
-  indexer/          scan, hash, pictures, arrange, usage, written-path, pin, merges, colours
-  match/            draw, kind, shape, compare, scene, known icons, verdict, find
+  indexer/          scan, hash, pictures, arrange, usage, built-paths, reach, stale, written-path, pin, merges, colours, palette
+  match/            draw, drawing, parts, kind, shape, compare, scene, known icons, verdict, answer, find
   mcp/              stdio server, find_similar_asset, find_colour, init block
   tidy/             sets of copies, line changes, status, text for the agent, the round
   queries/          TanStack query key factory + shared hooks
   store.ts          zustand store
+  motion.ts         The easing curves for scripts, and the reduced-motion check
 scripts/pigmento.ts     CLI entry (commander), binary name `pigmento`
+scripts/build-demo.ts   Reads a Ghost checkout into site/public/demo
+site/                   The website, a second Next app (see "The website")
 drizzle.config.ts
 biome.json
 ```
@@ -212,9 +217,11 @@ biome.json
 
 **Copies.** `lib/tidy/sets.ts` rebuilds the sets of identical files from every reading; only the choice is stored (`decisions`, keyed by content hash). `statusOf` in `lib/tidy/status.ts` is the one place that says how far a set is. A merge is done when the copies are gone and no sure line leads to a deleted one, which `lib/indexer/merges.ts` checks on every index. The page and `pigmento plan` build the agent's text with the same `mergeBrief`. It must not mention a command that is not published yet.
 
-**Matching.** `lib/match` is the only matcher; the page, `pigmento match` and the MCP tool all go through `matchPicture`. Every image is drawn at 96px and sorted into icon or picture (`kind.ts`), and the two are never compared with each other. Icons are ranked by shape fingerprint (`shape.ts`, `compare.ts`) and named with the help of `known.json` (Lucide and Phosphor drawings and tags, rebuilt with `node scripts/build-known.mjs`). Pictures are ranked by sliding one small grey copy over the other at several sizes (`scene.ts`). The limits are at the top of `verdict.ts`. If you change how a fingerprint is made or what counts as an icon, the stored ones no longer match: add a migration that clears `pictures` and `last_indexed_at`.
+**Matching.** `lib/match` is the only matcher; the page, `pigmento match` and the MCP tool all go through `matchPicture`. Every image is drawn at 96px and sorted into icon or picture (`kind.ts`), and the two are never compared with each other. Icons are ranked by shape fingerprint (`shape.ts`, `compare.ts`) and named with the help of `known.json` (Lucide and Phosphor drawings and tags, rebuilt with `node scripts/build-known.mjs`). Pictures are ranked by sliding one small grey copy over the other at several sizes (`scene.ts`). The limits are at the top of `verdict.ts`. A pasted screenshot is also cut into parts (`parts.ts`), and the part that matches best wins, so a label beside an icon is left out. Only `draw.ts`, `find.ts` and `known.ts` use sharp or the database; `answer.ts`, `drawing.ts` and `known-icons.ts` must stay free of Node, because the website runs them in the browser. If you change how a fingerprint is made or what counts as an icon, the stored ones no longer match: add a migration that clears `pictures` and `last_indexed_at`.
 
-**Colours.** `lib/indexer/colours.ts` finds the code files (what git keeps, submodules too) and stores one finished `Palette` per project as JSON in `palettes`; the page sorts and searches it without asking again. The steps in `lib/colour`:
+**What it can't see.** `lib/indexer/reach.ts` counts code files that draw their own SVG and files that import an icon package. The page and `find_similar_asset` say so next to an answer. A path that code builds from pieces (`built-paths.ts`) makes the files in that folder "might be used".
+
+**Colours.** A palette is read the first time the Colours tab, `find_colour` or `check` needs it (`lib/indexer/palette.ts`), never during a normal index. `lib/indexer/colours.ts` finds the code files (what git keeps, submodules too) and stores one finished `Palette` per project as JSON in `palettes`; the page sorts and searches it without asking again. The steps in `lib/colour`:
 
 1. `read.ts` turns a file into a `Reading`: names defined, values typed, names used. `styles.ts` reads CSS, Sass, Less and Stylus, `classes.ts` Tailwind classes, `code.ts` everything else. Values in drawings, emails, data lists and rainbows are set `aside`.
 2. `resolve.ts` and `tokens.ts` follow each name to its value in light and dark mode. The `:root` or `@theme` value wins over one theme's. A name only counts as usable in light mode if it is defined at the root, in a light or default theme, or by one selector that defines a whole palette (20 names). Otherwise it belongs to one component or theme, and is never offered.
@@ -245,6 +252,15 @@ The page runs in the background, one per `PIGMENTO_HOME`. `page.json` there hold
 - `proxy.ts` refuses API requests from other websites and other hosts. Keep it: the API can read any project folder.
 - Nothing runs on GitHub for a PR or on `master`. Before publishing, run `node scripts/smoke.mjs <package.tgz>` and `node scripts/smoke.mjs --bundles bundles` by hand. Publish only when Chinmay says so.
 
+## The website
+
+`site/` is a static Next export (`pnpm site:build` writes `site/out`). It never ships in the npm package.
+
+- It runs the real page, search and matcher. `site/next.config.ts` swaps three modules for stand-ins in `site/demo`: the API client, the preview address and the project menu. When you add an API route that the page needs, add its answer to `site/demo/client.ts`.
+- The data is real: `pnpm site:demo <checkout>` indexes Ghost (MIT, SVG files only) and writes `site/public/demo`, the six sample answers and the agent's answer. Counts on the page come from that data, so don't type numbers into the copy.
+- The landing page names Ghost once, in the footer's credit. Everywhere else it says "the project" or "this project", because visitors don't know Ghost and the page isn't about it. The full demo at `/try/` shows the name, as the app does for any project.
+- Say only what the code does. Never use private repos, or n8n (its licence isn't open source), in screenshots or examples.
+
 ## Commands
 
 - `pnpm dev` — Next dev (Turbopack)
@@ -254,7 +270,8 @@ The page runs in the background, one per `PIGMENTO_HOME`. `page.json` there hold
 - `pnpm pigmento <cmd>` — general CLI (`stop`, `status`, `source add <path>`, `source remove <id>`, `match <file>`, `plan`, `check`, `mcp`, `init`)
 - `pnpm db:generate` — drizzle-kit generate (new migration from schema diff)
 - `pnpm db:studio` — drizzle-kit studio (web UI for inspecting DB)
-- `pnpm typecheck` — `tsc --noEmit`
+- `pnpm typecheck`: `tsc --noEmit` for the app and the website
+- `pnpm site:dev`, `pnpm site:build`, `pnpm site:demo <Ghost checkout>`: the website
 - `pnpm lint` — `biome check .`
 - `pnpm fmt` — `biome format --write .`
 

@@ -5,6 +5,7 @@ export type Place = { view: "round" | "hand" | "end"; hash: string | null; picke
 
 export const isOpen = (set: CopySet) => statusOf(set) === "open";
 export const isLikely = (set: CopySet) => isOpen(set) && !set.maybeOnPurpose;
+export const mayBeOnPurpose = (set: CopySet) => isOpen(set) && set.maybeOnPurpose;
 export const isMerged = ({ decision, gone }: CopySet) =>
   Boolean(decision?.keep) && (decision?.done === true || gone.length > 0);
 export const goneIn = (sets: CopySet[]) => sets.reduce((n, { gone }) => n + gone.length, 0);

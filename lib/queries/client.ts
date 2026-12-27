@@ -21,6 +21,16 @@ function ensureJson(res: Response, path: string): void {
   }
 }
 
+export async function apiBytes(path: string): Promise<ArrayBuffer> {
+  const res = await fetch(path);
+  if (!res.ok) throw new ApiError(res.status, res.statusText, path, "Couldn’t load the images");
+  return res.arrayBuffer();
+}
+
+export function apiForm<T>(path: string, body: FormData): Promise<T> {
+  return request(path, { method: "POST", body });
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, {
     ...init,

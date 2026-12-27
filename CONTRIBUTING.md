@@ -27,9 +27,8 @@ Point it at a real repo with plenty of images. Anything Nuxt or Next-shaped work
 ```
 app/                Next 16 App Router (UI + API)
   api/**            Route handlers, zod-validated, ApiResponse<T> shape
-  globals.css       Tailwind v4 @theme tokens
+  theme.css         Tailwind v4 @theme tokens, shared with site/
 components/         Client components, organized by feature
-  brand/            PikaMark, PikaWordmark
   primitives/       Reusable UI primitives (Button, Toggle, Kbd, ...)
 lib/
   db/               Drizzle schema, client, queries, migrations
@@ -40,6 +39,7 @@ lib/
   queries/          TanStack Query key factory + hooks
   store.ts          Zustand UI-only state
 scripts/pigmento.ts CLI entry (commander)
+site/               The website, a static Next export (pnpm site:dev)
 ```
 
 ## Style

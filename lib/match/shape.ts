@@ -245,8 +245,8 @@ export function shapeOf(raster: Raster): Shape | null {
   };
 }
 
-export function readShapes(drawn: Raster): Shape[] {
+export function readShapes(drawn: Raster, pasted = false): Shape[] {
   const raster = strengthened(drawn);
-  const bare = withoutBackground(raster);
+  const bare = withoutBackground(raster, pasted);
   return [shapeOf(raster), bare && shapeOf(bare)].filter((s): s is Shape => s !== null);
 }

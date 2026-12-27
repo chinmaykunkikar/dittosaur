@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32">
-  <style>
-    .stroke { stroke: #15171a; }
-    @media (prefers-color-scheme: dark) {
-      .stroke { stroke: #e8e6df; }
-    }
-  </style>
-  <path class="stroke" d="M5 4 L13 12 L5 20" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" fill="none"/>
-  <rect x="16" y="14" width="4" height="4" fill="#b8492a"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><path fill="#ff602c" d="M3 3h18v18H3z"/><path fill="#1f5ae6" d="M11 11h18v18H11z"/><path fill="#1e2023" d="M11 11h10v10H11z"/></svg>

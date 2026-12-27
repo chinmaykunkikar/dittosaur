@@ -1,15 +1,14 @@
 # pigmento
 
-> Do we already have this icon? And this colour?
+> Paste an icon. See if you already have it.
 
-Pigmento reads every image and every colour in a codebase, so you can check for
-one before you add another. Paste an icon and it tells you whether the project
-already has it, lays yours over the closest one, and shows where that file is
-used. Paste a colour and it tells you which name to use.
+Pigmento reads every image file in a codebase, so you can check for one before
+you add another. Paste an icon and it tells you whether the project already has
+it, lays yours over the closest one, and shows where that file is used.
 
 ![A pasted bell icon laid over the closest icon in n8n, with the verdict "n8n may have it, drawn differently"](./docs/screenshots/icon.webp)
 
-Local-first. Runs on your machine. Nothing is uploaded. The MCP server for coding
+Local-first. Runs on your computer. Nothing is uploaded. The MCP server for coding
 agents (`pigmento mcp`) is local stdio only: no network listener, no remote transport.
 
 ```
@@ -25,7 +24,7 @@ local-first · macos · linux · windows · MIT
 - Reads the colours in your styles, components and theme files: which have a name, which are typed out by hand, and which are so close to a token that nobody could tell.
 - Lets coding agents ask the same questions before they add an icon or type a colour.
 
-Icons written as code (inline SVG components) and icon packages are not indexed yet.
+It compares files. Icons drawn inside a component, and icons from a package such as `lucide-react`, are not compared yet. Pigmento counts them and says so next to its answer.
 
 ## Quick start
 
@@ -45,18 +44,18 @@ With [Node](https://nodejs.org) 24 or newer, on Windows too, `npx pigmento` does
 
 It reads the project's images and opens the page in your browser. Run it in another project to add that one too. The page keeps running in the background; `pigmento stop` ends it, or `npx pigmento stop` if you didn't install it. Only this computer can open it, but that includes other accounts on it.
 
-Everything is kept in `~/.pigmento`, and Pigmento doesn't write anything into your project. To update, run the install line again. To remove it, run `pigmento stop`, then delete `~/.pigmento` and `~/.local/bin/pigmento`.
+Everything is kept in `~/.pigmento`. The one command that writes into your project is `pigmento init`, which adds a short note for coding agents. To update, run the install line again. To remove it, run `pigmento stop`, then delete `~/.pigmento` and `~/.local/bin/pigmento`.
 
 ## In the app
 
-One page. Every image in the project is on the left, in two tabs: **Icons**, and **Pictures** for illustrations, photos, screenshots and backgrounds. A third tab, **Colours**, does the same for the colours in your code.
+One page. Every image in the project is on the left, in two tabs: **Icons**, and **Pictures** for illustrations, photos, screenshots and backgrounds. You can look around while the code is still being read; the uses fill in when it is done. A separate tab, **Colours**, lists the colours in your code. It reads them the first time you open it.
 
-- **Type a name.** It also finds other words for the same thing: "bin" finds `trash.svg`.
-- **Give it a picture.** Paste or drop an icon, a screenshot, or SVG or JSX code. You get a verdict and the closest files. Icons are laid over each other; drag to pull them apart. Pictures are found even after they were resized, cropped or recoloured, and shown side by side.
+- **Type a name.** It also finds other words for the same thing, so "bin" finds `trash.svg`, and it corrects a typo.
+- **Give it a picture.** Paste or drop an icon, a screenshot, or SVG or JSX code. You get a verdict and the closest files. In a screenshot, Pigmento finds the icon and leaves out the label next to it. Icons are laid over each other; drag to pull them apart. Pictures are found even after they were resized, cropped or recoloured, and shown side by side.
 - **Click an image** for its exact copies, other sizes and styles, look-alikes, similar names, and the lines of code that mention it. `Enter` copies its path the way your code writes it, such as `~assets/icons/bell.svg`, or the file's own path where the code uses relative ones.
 - **No match?** When most of the nearest files are in one folder, Pigmento suggests saving yours there, named like the files around it.
-- **Tidy up copies.** Open the duplicates and go through them with the keyboard: `Enter` keeps the suggested file, `S` leaves a set separate. **Pick the best** settles every likely set at once, and you can still change any of them. Every line that has to change is shown before you decide. Then copy the text for your coding agent, and press **Check the code** when it is done. Whatever doesn't match yet is listed.
-- **Check what nothing references.** Copy the list and ask your agent to look into each file before anything is deleted.
+- **Clean up duplicates.** Review them with the keyboard: `Enter` keeps the suggested file, `S` leaves a set separate. **Pick the best** settles every likely set at once, and you can still change any of them. Every line that has to change is shown before you decide. Then copy the instructions for your coding agent, and press **Check the code** when it is done. Whatever doesn't match yet is listed.
+- **Check what nothing references.** Copy the instructions, and your agent looks into each file before anything is deleted.
 
 ![Every colour in n8n on one wall, with counts of tokens, drifting, hard-coded and one-off colours](./docs/screenshots/colours.webp)
 
@@ -95,7 +94,7 @@ Without installing it, use `npx -y pigmento mcp` after the `--`.
 
 It has two tools.
 
-`find_similar_asset` takes an image file. It returns a verdict (`same`, `near`, `drawn`, `named`, `close` or `none`) and the closest images already in the project, each with the path your code would use. When nothing matches for sure, it can also say where to save a new file and what to call it.
+`find_similar_asset` takes one of three things: the `path` of an image file, the `svg` code of an icon, or a `name` to look for. It returns the answer in words, a verdict (`same`, `near`, `drawn`, `named`, `close` or `none`) and the closest images already in the project, each with the path your code would use. When nothing matches for sure, it can also say where to save a new file and what to call it. It always says how many files it checked, and how many icons it could not check because they are drawn in code or come from a package.
 
 `find_colour` takes a colour value and what it is for: text, a background, a border or an icon. It returns the name to write, where that name is defined, what it turns into in dark mode, and a real line that uses it, so the agent writes it the way your code does. When no name fits for sure it says so and gives none.
 
@@ -157,6 +156,14 @@ pnpm typecheck && pnpm lint && pnpm test
 pnpm db:generate                # new migration from a schema change
 npm pack                        # build the package that npx installs
 node scripts/bundle.mjs *.tgz   # build the downloads for install.sh (on a Mac)
+```
+
+The website is in [`site`](./site): a static Next export that runs the same search, matcher and page in the browser, on the SVG files of [Ghost](https://github.com/TryGhost/Ghost). It is not part of the npm package.
+
+```sh
+pnpm site:dev                   # http://localhost:9901
+SITE_URL=https://... pnpm site:build   # writes site/out; SITE_URL is for link previews
+pnpm site:demo <Ghost checkout> # reads Ghost again and replaces the demo data
 ```
 
 ## Contributing

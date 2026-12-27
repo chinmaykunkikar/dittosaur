@@ -3,18 +3,27 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type RefObject, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { prefersCalm } from "@/lib/motion";
 import { ApiError } from "@/lib/queries/client";
 import { qk } from "@/lib/queries/keys";
 import { useCheck, useChoose } from "@/lib/queries/tidy";
 import { plural } from "@/lib/search/wording";
 import { mergeBrief } from "./brief";
-import { foldInto, moveApart, prefersCalm } from "./motion";
-import { isLikely, type Place, placeAfter, placeAt, placeFor, type Stop } from "./round";
+import { foldInto, moveApart } from "./motion";
+import {
+  isLikely,
+  mayBeOnPurpose,
+  type Place,
+  placeAfter,
+  placeAt,
+  placeFor,
+  type Stop,
+} from "./round";
 import { type Choice, type CopySet, choiceOf, isUnfinished, statusOf, withChoice } from "./status";
 
-const NO_SERVER = "Pigmento is not answering. Start it again, then try once more.";
+const NO_SERVER = "Pigmento isn’t running. Run npx pigmento again, then try once more.";
 const NOT_SAVED =
-  "Pigmento is not answering, so what you just chose was not saved. Start it again.";
+  "Pigmento isn’t running, so your last choice was not saved. Run npx pigmento again, then choose once more.";
 const CHANGED =
   "Those files have changed since Pigmento read them, so your last choice was not saved. Check the code first.";
 const NO_COPY = "The browser didn’t allow copying. Select the text and copy it yourself.";
@@ -39,7 +48,8 @@ function checkProblem(error: Error | null): string {
 
 function saveProblem(error: Error | null): string {
   if (!error) return "";
-  return error instanceof ApiError && error.status === 409 ? CHANGED : NOT_SAVED;
+  if (!(error instanceof ApiError)) return NOT_SAVED;
+  return error.status === 409 ? CHANGED : `Your last choice was not saved: ${error.message}`;
 }
 
 type Decided = { hash: string; before: Choice };
@@ -51,6 +61,7 @@ export function useTidyUp({ sourceId, label, sets, stop, cards, say, onLeave }: 
   const [chosenPlace, setPlace] = useState<Place>(() => placeFor(stop, sets));
   const [history, setHistory] = useState<Decided[]>([]);
   const [best, setBest] = useState<string[]>([]);
+  const [apart, setApart] = useState<string[]>([]);
   const [handed, setHanded] = useState<string[]>(() => unfinishedIn(sets));
   const [copied, setCopied] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -130,14 +141,25 @@ export function useTidyUp({ sourceId, label, sets, stop, cards, say, onLeave }: 
     arrive(placeFor("hand", now()));
   };
 
+  const leaveRest = () => {
+    const rest = now().filter(mayBeOnPurpose);
+    for (const open of rest) change(open, "separate");
+    setApart(rest.map(({ hash }) => hash));
+    setHistory([]);
+    say(`${plural(rest.length, "set")} left separate`);
+    arrive(placeFor("next", now()));
+  };
+
   const pickedForYou = checked
     ? []
     : sets.filter((s) => best.includes(s.hash) && statusOf(s) === "waiting");
 
   const takeBack = () => {
-    for (const picked of pickedForYou) change(picked, "open");
+    const left = now().filter((s) => apart.includes(s.hash) && statusOf(s) === "separate");
+    for (const set of [...pickedForYou, ...left]) change(set, "open");
     setBest([]);
-    say("Taken back");
+    setApart([]);
+    say("Undone");
     arrive(placeFor("next", now()));
   };
 
@@ -194,6 +216,8 @@ export function useTidyUp({ sourceId, label, sets, stop, cards, say, onLeave }: 
     decide,
     undo,
     pickBest,
+    leaveRest,
+    leftForYou: apart.length,
     pickedForYou: pickedForYou.length,
     takeBack,
     readAgain,

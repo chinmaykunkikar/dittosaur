@@ -5,9 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Kind } from "@/lib/match/kind";
 import { postPicture } from "@/lib/queries/match";
 import { fetchSimilar } from "@/lib/queries/stock";
+import { previewUrl } from "@/lib/search/preview";
 import { type Ink, inkOf } from "./ink";
-import type { GivenPicture } from "./picture";
-import { previewUrl } from "./preview";
+import { cutOut, type GivenPicture } from "./picture";
 import type { Item, Stocks } from "./stock";
 import { type Context, type FilterKey, type Laid, layOut, type View } from "./views";
 
@@ -31,7 +31,7 @@ function inksFor({ kind, view, chosen }: Settled): (() => Promise<Inks>) | null 
   if (view.type === "check") {
     const { picture, match } = view.check;
     return async () => {
-      const mine = inkOf(picture.url, match.pale);
+      const mine = inkOf(picture.url, match.pale, true);
       return { mine: await mine, theirs: chosen ? await inkOfItem(chosen) : null };
     };
   }
@@ -173,7 +173,9 @@ export function useSearch(context: Context, sourceId: number) {
       try {
         const match = await postPicture(file, sourceId);
         if (mine !== turn.current) return;
-        const picture = { url: URL.createObjectURL(shown), name };
+        const seen = match.part ? await cutOut(shown, match.part) : shown;
+        if (mine !== turn.current) return;
+        const picture = { url: URL.createObjectURL(seen), name };
         await open({ type: "check", check: { picture, match } });
       } catch (err) {
         if (mine !== turn.current) return;

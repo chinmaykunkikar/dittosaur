@@ -1,6 +1,6 @@
 # Pigmento design system
 
-Approved 2026-12-24. Tokens are defined once, in `app/globals.css` under `@theme`; this file says how to use them.
+Approved 2026-12-24. Tokens are defined once, in `app/theme.css` under `@theme`; this file says how to use them.
 
 ## The idea
 
@@ -16,14 +16,14 @@ It has to be usable before it is clever. Anything that slows down finding or pic
 
 An icon is one simple symbol. A picture is everything else: illustrations, photos, screenshots, banners and backgrounds. They are different questions, so they never mix.
 
-- They have a tab each above the wall, next to Colours. Search, filters, counts and look-alikes stay inside the one that is open. Pasting an image opens the tab it belongs to.
+- They have a tab each above the wall. Colours sits apart, at the far end of the row. Search, filters, counts and look-alikes stay inside the one that is open. Pasting an image opens the tab it belongs to.
 - Icons are compared by shape and laid over each other. Pictures are compared as whole images, so a resized, cropped or recoloured copy is still found, and shown side by side with their dimensions and file size.
 - Say "icon" on one tab and "picture" on the other. Say "image" only when it means both.
 - `lib/match/kind.ts` decides. File size alone can't: a one-shape icon is often saved at 512px, and a detailed drawing at 72px. It will be wrong at the edges, mostly for large logos, so a search always says how many matches the other tab has.
 
 ## Colours
 
-The third tab asks "Do we have this colour?" and works the same way: the wall on the left, one answer on the right.
+Frozen on 2026-12-27: fixes only. The Colours tab opens with "Paste a colour" and works the same way: the wall on the left, one answer on the right.
 
 - The wall is a treemap: a tile for each colour, bigger the more it is used, grouped by family and ordered from light to dark. Pale tiles get a thin edge. What isn't part of the answer fades; nothing moves.
 - Pasting a colour on any tab opens Colours with the answer. The two colours sit side by side with no line between them, so the eye can check the claim.
@@ -37,7 +37,7 @@ The third tab asks "Do we have this colour?" and works the same way: the wall on
 ## Colour
 
 - White paper, soft warm greys and near-black ink. The colour on screen comes from the project's own icons.
-- `yours` (orange) and `theirs` (blue) appear only in the icon overlay and in the dots that label it.
+- `yours` (orange) and `theirs` (blue) appear only in the icon overlay, in the dots that label it, and in the mark: two squares, one in each ink, dark where they overlap. `theirs` also frames matches on the wall, because both mean "what the project has".
 - `accent` is ink. Use it for the chosen tile, the main button, a filter that is on, and focus.
 - The certain verdicts ("already has it", "very like it") sit on ink. The unsure ones ("may have it") sit on `sunken-2`. "No clear match" has no band.
 - `ok`, `warn` and `danger` are for indexing, merges and errors. Pair them with words, never colour alone.
@@ -57,6 +57,14 @@ Square corners. One-pixel `border` lines between regions. Chosen and focused thi
 - One canvas draws every image, so 10,000 stay smooth. Order comes from the index: coloured icons by hue, then the rest by shape, so neighbours look alike.
 - Pointing at an icon enlarges it where it is. Neighbours move aside by less than half a cell, so the icon under the pointer never changes. The name, folder and number of uses appear on the line below, never over the icons.
 - Up to 160 matches open as tiles that fly from their place on the wall. More than that stay lit on the wall.
+- What a filter or a search leaves lit gets a blue frame, because an icon that is light grey itself looks the same as a faded one.
+
+## While it reads
+
+- The wall opens as soon as the images are read. A line under the bar says the code is still being read, and uses say "still reading the code" until it is done. Never show a zero that isn't final.
+- The overlay lines up on the part of a screenshot that matched. The panel says what was left out.
+- When nothing matches, say what was checked and what couldn't be: icons drawn in code, and icon packages.
+- A use is a row with the file, the line number and the line itself.
 
 ## Paths
 
@@ -64,10 +72,11 @@ Square corners. One-pixel `border` lines between regions. Chosen and focused thi
 - A new file gets one suggested place, with the reason in one line ("6 of the 10 nearest SVG files without colour are in this folder"). If the neighbours don't agree, say nothing.
 - "Copied" appears only on the control whose path was copied.
 
-## Tidying up copies
+## Cleaning up duplicates
 
 A round over the whole page, one set at a time. The user decides, their agent changes the code, Pigmento reads it again.
 
+- Say "duplicates" for the files and "delete" for what happens to them. "Undo" is the only word for taking a choice back, and what is copied for the agent is always "instructions".
 - One question per screen: "Which one stays?" The best guess is already chosen, so `Enter` is enough. The panel shows every line that will change, before the decision.
 - "Pick the best" settles all likely sets at once and goes to the hand-over, where one click takes it back. It never touches sets that may be separate on purpose.
 - Sets that are probably separate on purpose come last, ask "Separate on purpose?", and have nothing chosen.
@@ -87,7 +96,16 @@ Pigmento finds the projects; nobody should have to type a path. One field, one l
 
 ## Motion
 
-Everything runs at 60fps or better: only transform, opacity and canvas drawing move. Entrances take 160 to 420ms on `ease-out-expo`, exits 120ms. There are no delays before something responds. With reduced motion on, things appear in place.
+Everything runs at 60fps or better: only transform, opacity and canvas drawing move. The one exception is an answer under Questions on the website, which opens by height. With reduced motion on, things appear in place.
+
+Two speeds:
+
+- **What people do all day is quick.** Entrances take 160 to 200ms, exits 120ms, and nothing waits before it responds. Names are readable at once; only the icon beside them flies. Arrow keys swap what is shown in place, without movement. Buttons shrink to 97% while pressed (the `press` utility).
+- **What happens once may show off.** The first look at a project (1.4s) and the match that leaves the wall for your icon (0.56s) take their time, because they show where something came from. The first look plays once per project, and any click or key ends it.
+
+Nothing that comes and goes may resize the wall. "Checking for changes" slides over its bottom edge, and a hovered icon's name goes on top of that line. In a window narrower than 641px, where the panel sits below the wall, it takes a row of its own.
+
+The curves are tokens in `app/theme.css`, and `lib/motion.ts` has the same ones for scripts. A test keeps the two equal.
 
 On the wall, one frame marks the icon under the pointer. It keeps its size and glides from icon to icon, stretching a little on the way, while the icon it leaves shrinks by as much as the next one grows. What is under the pointer is picked at once, so a click never waits for the frame.
 
@@ -107,6 +125,16 @@ Plain and short. Say what was found and what to do next: "n8n may have it. This 
 | `⌘V` | Checks the picture, SVG code or colour on the clipboard |
 
 Text meets WCAG AA (4.5:1). Every control has a visible focus edge and a name. Results are announced through a status line.
+
+## The website
+
+`site/` uses the same tokens, type and square corners, at poster size.
+
+- The two inks carry the page. Orange is what you bring: your icon, your word. Blue is what the project has. Where both meet, ink. So the search band is orange, the agent band is blue, and the last block is the mark itself, with the command where they overlap.
+- Everything that looks like the product is the product, running on Ghost's files. No drawn mock-ups, no made-up numbers.
+- Three authored movements, and each one shows what Pigmento does. In the hero, your icon stands still and the project's slides in once and lands on it: one thing moves at a time, so it reads without a caption. Under "The same 198 icons", every icon flies out of its file name to its place on the wall, once. At the end, the two blocks slide together as you scroll and build the logo. Everything else answers the pointer or the keyboard.
+- The written answer never waits for a movement.
+- Its own sizes (`text-display`, `text-title`, `text-lead`) are in `site/app/globals.css`.
 
 ## Sizes
 

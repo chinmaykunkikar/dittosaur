@@ -1,8 +1,10 @@
 import type { Item } from "@/lib/search/stock";
+import type { Entrance } from "./entrance";
 import { indexUnder, layOutWall, type WallLayout } from "./layout";
 import {
   aimLens,
   easeLens,
+  frameMatch,
   type Lens,
   type Placed,
   paintLens,
@@ -12,6 +14,7 @@ import {
 import type { Thumbs } from "./thumbs";
 
 const MOST_PIXELS = 16_000_000;
+const MANY_FLYING = 500;
 
 export type WallParts = {
   scroll: HTMLElement;
@@ -29,6 +32,25 @@ type Options = {
   onHover: (item: Item | null) => void;
 };
 
+type Arrival = {
+  stage: HTMLCanvasElement;
+  entrance: Entrance;
+  startedAt: number;
+  skippers?: EventTarget;
+};
+
+function clearStage(stage: HTMLCanvasElement, pen: CanvasRenderingContext2D): void {
+  const sharpness = Math.min(2, window.devicePixelRatio);
+  const { clientWidth, clientHeight } = stage;
+  const width = Math.round(clientWidth * sharpness);
+  const height = Math.round(clientHeight * sharpness);
+  if (stage.width !== width) stage.width = width;
+  if (stage.height !== height) stage.height = height;
+  pen.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+  pen.imageSmoothingQuality = "high";
+  pen.clearRect(0, 0, clientWidth, clientHeight);
+}
+
 export class Wall {
   layout: WallLayout;
   private readonly parts: WallParts;
@@ -37,6 +59,7 @@ export class Wall {
   private readonly onHover: Options["onHover"];
   private readonly ink: string;
   private readonly paper: string;
+  private readonly theirs: string;
   private thumbs: Thumbs | null = null;
   private keep: Set<Item> | null = null;
   private marked: Item | null = null;
@@ -45,6 +68,9 @@ export class Wall {
   private seenFrom: number;
   private frame = 0;
   private last = 0;
+  private entering = 0;
+  private stage: HTMLCanvasElement | null = null;
+  private skippers: EventTarget = window;
 
   constructor({ parts, items, calm, onHover }: Options) {
     this.parts = parts;
@@ -54,11 +80,13 @@ export class Wall {
     const style = getComputedStyle(document.documentElement);
     this.ink = style.getPropertyValue("--color-text").trim();
     this.paper = style.getPropertyValue("--color-surface").trim();
+    this.theirs = style.getPropertyValue("--color-theirs").trim();
     this.seenFrom = parts.scroll.scrollTop;
     this.layout = this.resize();
   }
 
   destroy(): void {
+    this.land();
     cancelAnimationFrame(this.frame);
   }
 
@@ -86,14 +114,19 @@ export class Wall {
     this.light(this.keep);
   }
 
-  private stamp(pen: CanvasRenderingContext2D, index: number, { x, y, size }: Placed): void {
+  private stamp(
+    pen: CanvasRenderingContext2D,
+    index: number,
+    { x, y, size }: Placed,
+    stamp = this.thumbs?.stamp,
+  ): void {
     const item = this.items[index];
-    if (!item || !this.thumbs) return;
+    if (!item || !stamp) return;
     if (item.pale) {
       pen.fillStyle = this.ink;
       pen.fillRect(x - size / 2, y - size / 2, size, size);
     }
-    this.thumbs.stamp(pen, item.id, x, y, item.pale ? size * 0.78 : size);
+    stamp(pen, item.id, x, y, item.pale ? size * 0.78 : size);
   }
 
   private paint(): void {
@@ -113,9 +146,69 @@ export class Wall {
     return { x: x[index] ?? 0, y: y[index] ?? 0, size };
   }
 
+  arrive({ stage, entrance, startedAt, skippers = window }: Arrival): void {
+    this.land();
+    const pen = stage.getContext("2d");
+    const isOver = performance.now() - startedAt >= entrance.lasts;
+    if (!pen || !this.thumbs || this.calm || isOver) return;
+    this.stage = stage;
+    this.skippers = skippers;
+    this.parts.grid.dataset.away = "true";
+    skippers.addEventListener("click", this.land, true);
+    skippers.addEventListener("keydown", this.land, true);
+    const isCrowd = this.items.length > MANY_FLYING;
+    const stamp = isCrowd ? this.thumbs.smallStamp() : this.thumbs.stamp;
+    const step = (time: number) => {
+      const now = Math.max(0, time - startedAt);
+      if (now >= entrance.lasts) {
+        this.land();
+        return;
+      }
+      clearStage(stage, pen);
+      this.paintArrival(pen, stage, entrance, now, stamp);
+      this.entering = requestAnimationFrame(step);
+    };
+    this.entering = requestAnimationFrame(step);
+  }
+
+  private paintArrival(
+    pen: CanvasRenderingContext2D,
+    stage: HTMLCanvasElement,
+    { poseOf, under }: Entrance,
+    now: number,
+    stamp: Thumbs["stamp"],
+  ): void {
+    under?.(pen, now);
+    const from = stage.getBoundingClientRect();
+    const grid = this.parts.grid.getBoundingClientRect();
+    const [left, top] = [grid.left - from.left, grid.top - from.top];
+    for (let i = 0; i < this.items.length; i++) {
+      const { x, y, size } = this.restOf(i);
+      const pose = poseOf(i, { x: x + left, y: y + top, size }, now);
+      if (!pose || pose.y - pose.size > from.height) continue;
+      pen.globalAlpha = pose.alpha;
+      this.stamp(pen, i, pose, stamp);
+    }
+    pen.globalAlpha = 1;
+  }
+
+  readonly land = (): void => {
+    const { stage, skippers } = this;
+    if (!stage) return;
+    this.stage = null;
+    cancelAnimationFrame(this.entering);
+    skippers.removeEventListener("click", this.land, true);
+    skippers.removeEventListener("keydown", this.land, true);
+    stage.width = 0;
+    this.parts.grid.dataset.away = "false";
+    if (this.pointer) this.point(this.pointer.x, this.pointer.y);
+  };
+
   light(keep: Set<Item> | null): void {
-    this.keep = keep;
     const { grid, lit } = this.parts;
+    if (keep) this.land();
+    if (!this.stage) delete grid.dataset.away;
+    this.keep = keep;
     const [current, spare] = lit;
     spare.dataset.state = "";
     current.dataset.state = "leaving";
@@ -136,6 +229,9 @@ export class Wall {
     pen.clip();
     pen.drawImage(grid, 0, 0);
     pen.restore();
+    pen.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+    for (const { index } of keep) frameMatch(pen, this.theirs, this.restOf(index));
+    pen.resetTransform();
     spare.dataset.state = "on";
     this.parts.lit = [spare, current];
   }
@@ -163,6 +259,7 @@ export class Wall {
 
   point(clientX: number, clientY: number): void {
     this.pointer = { x: clientX, y: clientY };
+    if (this.stage) return;
     const item = this.itemAt(clientX, clientY);
     if (!item) {
       this.lookAway();
@@ -183,6 +280,7 @@ export class Wall {
   }
 
   goTo(item: Item): void {
+    this.land();
     const { scroll } = this.parts;
     const { y } = this.restOf(item.index);
     this.pointer = null;
@@ -224,8 +322,10 @@ export class Wall {
         scrolled: this.parts.scroll.scrollTop,
         ink: this.ink,
         paper: this.paper,
+        theirs: this.theirs,
         marked: this.marked?.index ?? null,
         faded: (i) => this.keep !== null && !this.keep.has(this.items[i] as Item),
+        lit: (i) => this.keep?.has(this.items[i] as Item) ?? false,
         stamp: (pen, i, at) => this.stamp(pen, i, at),
       });
     }

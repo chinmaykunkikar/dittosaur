@@ -28,7 +28,7 @@ type Props = {
 const ORDER = { left: 0, waiting: 1, done: 2, open: 3, separate: 3 };
 
 function handTitle(left: number, nothingGone: boolean): string {
-  if (nothingGone) return "No copies are gone yet";
+  if (nothingGone) return "No duplicates deleted yet";
   if (left === 0) return "Ready for your agent";
   return `${upper(word(left))} ${either(left, "set needs", "sets need")} a look`;
 }
@@ -50,7 +50,7 @@ export function HandOver({ tidying, sets, faceOf, shown }: Props) {
       {pickedForYou > 0 && !problem ? (
         <p className={ABOUT}>
           In {plural(pickedForYou, "set")}, Pigmento picked the copy your code uses most, or the
-          shortest path when they tie. <TextLink onClick={takeBack}>Take that back</TextLink>
+          shortest path when they tie. <TextLink onClick={takeBack}>Undo</TextLink>
         </p>
       ) : null}
       <p role={problem ? "alert" : undefined} className={ABOUT}>
@@ -69,7 +69,7 @@ type AboutProps = { left: number; nothingGone: boolean; sets: CopySet[]; onGo: (
 
 function About({ left, nothingGone, sets, onGo }: AboutProps) {
   if (nothingGone) {
-    return "Pigmento read the code again and every copy is still there. Run your agent first, then check again.";
+    return "Pigmento read the code again and every duplicate is still there. Run your agent first, then check again.";
   }
   if (left > 0) return "Pigmento read the code again. This is what doesn’t match yet.";
   const open = sets.filter(isOpen);
@@ -78,20 +78,22 @@ function About({ left, nothingGone, sets, onGo }: AboutProps) {
     return (
       <>
         {upper(word(likely))} {either(likely, "set is", "sets are")} still open.{" "}
-        <TextLink onClick={onGo}>Carry on with {either(likely, "it", "them")}</TextLink>
+        <TextLink onClick={onGo}>Continue with {either(likely, "it", "them")}</TextLink>
       </>
     );
   }
+  const hadLikely = sets.some((set) => !set.maybeOnPurpose);
   if (open.length > 0) {
     return (
       <>
-        Those were the likely duplicates. {upper(word(open.length))} more{" "}
+        {hadLikely ? "Those were the likely duplicates. " : null}
+        {upper(word(open.length))} {hadLikely ? "more " : null}
         {either(open.length, "set", "sets")} may be separate on purpose.{" "}
-        <TextLink onClick={onGo}>Go through {either(open.length, "it", "them")} too</TextLink>
+        <TextLink onClick={onGo}>Review {either(open.length, "it", "them")} too</TextLink>
       </>
     );
   }
-  return "You have been through every set.";
+  return "You have reviewed every set.";
 }
 
 type RowProps = {
@@ -125,7 +127,7 @@ function Row({ set, item, onSettle, onChange }: RowProps) {
       >
         {status === "waiting" ? (
           <>
-            {plural(drops, "file goes", "files go")}
+            {plural(drops, "file")} to delete
             <TextLink
               aria-label={`Change what happens to ${nameOf(keep)}`}
               onClick={() => onChange(set)}
@@ -210,13 +212,11 @@ export function HandPanel({ tidying }: { tidying: Tidying }) {
   const done = listed.filter((set) => statusOf(set) === "done").length;
   const merges = waiting.length + done;
   let text = "Your coding agent gets the files, the lines and what to check first.";
-  if (left > 0) text = "The text below covers only what is left.";
+  if (left > 0) text = "The instructions below cover only what is left.";
   if (copied) {
     text =
       "Paste it into your coding agent, in the project’s folder. When the agent is done, check the code.";
   }
-  let copyLabel = left > 0 ? "Copy what’s left" : "Copy for your agent";
-  if (copied) copyLabel = "Copied";
   return (
     <>
       <PanelTitle>
@@ -232,14 +232,14 @@ export function HandPanel({ tidying }: { tidying: Tidying }) {
       <section
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the text scrolls, so the keyboard must reach it
         tabIndex={0}
-        aria-label="Text for your agent"
+        aria-label="Instructions for your agent"
         className="mx-5 mt-4.5 max-h-[40dvh] min-h-20 flex-1 overflow-auto bg-surface p-3 font-mono text-2xs leading-normal whitespace-pre-wrap wrap-anywhere select-text [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:mx-6 phone:max-h-none"
       >
         {brief}
       </section>
       <Acts>
         <Act main={!copied} keyName={copied ? undefined : "↵"} onClick={copy}>
-          {copyLabel}
+          {copied ? "Copied" : "Copy the instructions"}
         </Act>
         <Act
           main={copied}

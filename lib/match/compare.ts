@@ -76,19 +76,20 @@ function packShape(shape: Shape): Buffer {
   return out;
 }
 
-export function unpackShapes(packed: Buffer): Shape[] {
+export function unpackShapes(packed: Uint8Array): Shape[] {
   const count = Math.floor(packed.length / SHAPE_BYTES);
   return Array.from({ length: count }, (_, i) =>
     unpackShape(packed.subarray(i * SHAPE_BYTES, (i + 1) * SHAPE_BYTES)),
   );
 }
 
-function unpackShape(packed: Buffer): Shape {
+function unpackShape(packed: Uint8Array): Shape {
+  const view = new DataView(packed.buffer, packed.byteOffset, packed.byteLength);
   let at = HEAD_BYTES;
   const block = (length: number, index: number) => {
-    const scale = packed.readFloatLE((SCALARS.length + index) * 4);
+    const scale = view.getFloat32((SCALARS.length + index) * 4, true);
     const out = new Float32Array(length);
-    for (let i = 0; i < length; i++) out[i] = packed.readInt8(at + i) * scale;
+    for (let i = 0; i < length; i++) out[i] = view.getInt8(at + i) * scale;
     at += length;
     return out;
   };
@@ -98,8 +99,8 @@ function unpackShape(packed: Buffer): Shape {
     edge: block(256, 2),
     hog: block(200, 3),
     colour: block(27, 4),
-    aspect: packed.readFloatLE(0),
-    light: packed.readFloatLE(4),
-    chroma: packed.readFloatLE(8),
+    aspect: view.getFloat32(0, true),
+    light: view.getFloat32(4, true),
+    chroma: view.getFloat32(8, true),
   };
 }

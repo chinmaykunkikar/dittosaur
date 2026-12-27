@@ -71,7 +71,10 @@ export function ProjectMenu({ source, summary, sets = [], onTidy }: Props) {
           <DropdownMenu.Content
             align="start"
             sideOffset={1}
-            className="z-40 w-80 animate-appear border border-border bg-surface py-1.5 shadow-drawer"
+            onCloseAutoFocus={(e) => {
+              if (adding) e.preventDefault();
+            }}
+            className="z-40 w-80 origin-(--radix-dropdown-menu-content-transform-origin) animate-unfold border border-border bg-surface py-1.5 shadow-drawer data-[state=closed]:animate-leave"
           >
             <DropdownMenu.RadioGroup
               value={String(source.id)}
@@ -98,7 +101,7 @@ export function ProjectMenu({ source, summary, sets = [], onTidy }: Props) {
               }}
             />
             <Action
-              label="Tidy up copies"
+              label="Clean up duplicates"
               note={sets.length > 0 ? tidyNote(sets) : "None"}
               disabled={sets.length === 0}
               onSelect={() => onTidy("next")}

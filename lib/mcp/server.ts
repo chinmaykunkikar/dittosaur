@@ -10,6 +10,8 @@ import { appendToolLog, argDigest } from "./log";
 import { IndexFailedError, NotIndexedError, type ResolvedRepo, resolveRepoSource } from "./source";
 import { findSimilarAsset } from "./tools";
 
+const MOST_MARKUP = 500_000;
+
 type ProgressExtra = {
   _meta?: { progressToken?: string | number };
   sendNotification: (n: {
@@ -55,8 +57,8 @@ function progressForwarder(extra: ProgressExtra) {
   };
 }
 
-const SERVER_INSTRUCTIONS = `pigmento knows every icon, image file and colour in this repository. Before adding a new icon or image, call find_similar_asset with its path to check whether the repo already has one like it, and reuse that file if so, with the path in writeAs when there is one. If you do add the file, save it where ifNew says.
-Before typing a colour value into code, call find_colour with the value and what it is for, and write the name in writeAs when there is one.
+const SERVER_INSTRUCTIONS = `pigmento knows every icon and image file in this repository. Before adding or drawing an icon or image, call find_similar_asset with its path, its SVG code or its name to check whether the repo already has one like it. say is the answer in words: follow it, and write the path in writeAs when there is one. If you do add the file, save it where ifNew says. pigmento can't see icons that are drawn in code or come from a package; notChecked counts them.
+It can also name a colour: call find_colour with the value and what it is for before typing it into code, and write the name in writeAs when there is one.
 Both tools are read-only. The first call on an unindexed repo runs a synchronous full index and may take a while; if a call times out, retry and the index resumes.`;
 
 export function buildServer(): McpServer {
@@ -104,9 +106,18 @@ export function buildServer(): McpServer {
     "find_similar_asset",
     {
       title: "Find similar asset",
-      description: `Find out whether the repo already has an icon or image like this one. Icons are compared by shape, photos and illustrations as whole images. Returns a verdict (same, near, drawn, named, close, none) and the closest files, best first. usageCount is lines that use that exact file; maybeUsageCount is lines that name it but could mean another file. writeAs is the path as this repo's code writes it, or null when the code uses relative paths or has no example. When there is no sure match, ifNew says where the nearest files suggest saving a new one, or is null when they don't agree. ${FIRST_CALL}`,
+      description: `Find out whether the repo already has an icon or image like this one. Pass one of: path (an image file), svg (SVG or JSX code), or name (what it shows, such as "trash"; other words for the same thing are found too). Icons are compared by shape, photos and illustrations as whole images. say is the answer in words. verdict: same, near, drawn, named, close, related (another word for the same thing) or none. matches is best first. usageCount is lines that use that exact file; maybeUsageCount is lines that could mean it. writeAs is the path as this repo's code writes it, or null when the code uses relative paths or has no example. ifNew, only with none, says where the nearest files suggest saving a new one. checked counts the files that were compared; notChecked counts code files with SVG drawings and icon packages, which pigmento can't compare. New and changed images are read before it answers. ${FIRST_CALL}`,
       inputSchema: {
-        path: z.string().describe("path to an image file inside the repo or OS temp dir"),
+        path: z
+          .string()
+          .optional()
+          .describe("path to an image file inside the repo or OS temp dir"),
+        svg: z
+          .string()
+          .max(MOST_MARKUP)
+          .optional()
+          .describe("SVG or JSX code, from <svg to </svg>"),
+        name: z.string().max(200).optional().describe("what the icon is called or shows"),
         topN: z.number().int().min(1).max(50).optional().describe("max results (default 10)"),
       },
       annotations: READ_ONLY,

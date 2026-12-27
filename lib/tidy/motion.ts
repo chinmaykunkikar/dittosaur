@@ -1,7 +1,6 @@
-const EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
-const LEAVING = { duration: 320, easing: EASE, fill: "forwards" } as const;
+import { EASE_OUT_QUART, prefersCalm } from "@/lib/motion";
 
-export const prefersCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const LEAVING = { duration: 200, easing: EASE_OUT_QUART, fill: "forwards" } as const;
 
 const cardsIn = (box: HTMLElement) => [...box.children];
 
@@ -20,7 +19,7 @@ export function foldInto(box: HTMLElement, at: number): Animation[] {
         { transform: "scale(1.04)", offset: 0.6 },
         { transform: "none" },
       ];
-      return card.animate(frames, { ...LEAVING, duration: 340 });
+      return card.animate(frames, LEAVING);
     }
     const frames = [
       { transform: "none", opacity: 1 },
@@ -40,7 +39,7 @@ export function moveApart(box: HTMLElement): Animation[] {
       { transform: "none", opacity: 1 },
       { transform: away, opacity: 0 },
     ];
-    return card.animate(frames, { ...LEAVING, duration: 240 });
+    return card.animate(frames, { ...LEAVING, duration: 160 });
   });
 }
 
@@ -52,7 +51,7 @@ export function comeIn(box: HTMLElement): void {
         { opacity: 0, transform: "translateY(10px)" },
         { opacity: 1, transform: "none" },
       ],
-      { duration: 200, delay: Math.min(i, 8) * 25, easing: EASE, fill: "backwards" },
+      { duration: 160, delay: Math.min(i, 4) * 15, easing: EASE_OUT_QUART, fill: "backwards" },
     );
   });
 }

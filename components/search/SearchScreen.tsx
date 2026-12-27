@@ -1,9 +1,11 @@
 "use client";
 
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
 import { holdsColour } from "@/lib/colour/ask";
 import type { Source } from "@/lib/db/schema";
 import { useCopying } from "@/lib/hooks/useCopying";
+import { useLingering } from "@/lib/hooks/useLingering";
 import { usePalette } from "@/lib/queries/colours";
 import { useMeanings, useRefreshStock, useThumbs } from "@/lib/queries/stock";
 import { useCarriedMerges, useSets } from "@/lib/queries/tidy";
@@ -13,22 +15,26 @@ import type { Item, Stock, Stocks } from "@/lib/search/stock";
 import { useKeys } from "@/lib/search/useKeys";
 import { usePastedText } from "@/lib/search/usePastedText";
 import { usePictureInput } from "@/lib/search/usePictureInput";
-import { type Scene, useSearch } from "@/lib/search/useSearch";
+import { useSearch } from "@/lib/search/useSearch";
 import { matchHeadline, placeText, plural, shortProject, usesText } from "@/lib/search/wording";
 import type { Stop } from "@/lib/tidy/round";
 import type { Thumbs } from "@/lib/wall/thumbs";
 import type { Wall } from "@/lib/wall/wall";
 import { ColourScreen } from "../colours/ColourScreen";
+import { TextLink } from "../tidy/parts";
 import { TidyUp } from "../tidy/TidyUp";
 import { Bar } from "./Bar";
+import { Checked } from "./Checked";
 import type { Spot } from "./flight";
 import { IconWall } from "./IconWall";
 import { countTabs, KindTabs, type Tab } from "./KindTabs";
 import { Matches } from "./Matches";
 import { Panel } from "./Panel";
 import { ThumbUrls } from "./Thumb";
+import { useWave } from "./useWave";
 
 const LEAVING_MS = 120;
+const TYPING_PAUSE_MS = 600;
 
 function useThumbUrls(thumbs: Thumbs | undefined): (item: Item) => string {
   const { urlOf, forget } = useMemo(() => {
@@ -49,20 +55,6 @@ function useThumbUrls(thumbs: Thumbs | undefined): (item: Item) => string {
   }, [thumbs]);
   useEffect(() => forget, [forget]);
   return urlOf;
-}
-
-function useLingering(scene: Scene): { shown: Scene | null; leaving: boolean } {
-  const [last, setLast] = useState<Scene | null>(null);
-  const open = scene.laid.groups !== null;
-  useEffect(() => {
-    if (open) {
-      setLast(scene);
-      return;
-    }
-    const timer = setTimeout(() => setLast(null), LEAVING_MS);
-    return () => clearTimeout(timer);
-  }, [open, scene]);
-  return { shown: open ? scene : last, leaving: !open };
 }
 
 function originIn(wall: RefObject<Wall | null>, stock: Stock) {
@@ -95,14 +87,19 @@ export function SearchScreen({ source, stocks }: Props) {
   const urlOf = useThumbUrls(thumbs.data);
   const { copied, copy: copyText } = useCopying(setSpoken);
   const copy = useCallback((item: Item) => copyText(item.written), [copyText]);
-  const sets = useSets(source.id).data;
+  const isCounted = Boolean(source.lastIndexedAt);
+  const found = useSets(source.id).data;
+  const sets = isCounted ? found : undefined;
   useCarriedMerges(source.id, sets);
   const [tidying, setTidying] = useState<Stop | null>(null);
   const isTidying = tidying !== null && sets !== undefined && thumbs.data !== undefined;
-  const palette = usePalette(source.id).data;
   const [colourAsked, setColourAsked] = useState<string | null>(null);
-  const isOnColours = colourAsked !== null && !!palette && !isTidying;
-  const { shown, leaving } = useLingering(scene);
+  const wantsColours = colourAsked !== null && !isTidying;
+  const colours = usePalette(source.id, wantsColours);
+  const palette = colours.data;
+  const isOnColours = wantsColours && !!palette?.colours.length;
+  const { shown, leaving } = useLingering(scene.laid.groups ? scene : null, LEAVING_MS);
+  const arrival = useWave(wall, thumbs.data, stock.items, source.id);
   const origin = useMemo(() => originIn(wall, stock), [stock]);
   const say = useCallback((item: Item) => setSpoken(`${item.name}, ${usesText(item)}`), []);
   const focusField = () => field.current?.focus();
@@ -118,7 +115,7 @@ export function SearchScreen({ source, stocks }: Props) {
     requestAnimationFrame(focusField);
   });
   usePastedText((text) => {
-    const opens = !isTidying && !isOnColours && !!palette?.colours.length && holdsColour(text);
+    const opens = !isTidying && !isOnColours && holdsColour(text);
     if (opens) setColourAsked(text);
     return opens;
   });
@@ -144,20 +141,34 @@ export function SearchScreen({ source, stocks }: Props) {
     say,
   });
 
+  const { title, groups } = scene.laid;
+  useEffect(() => {
+    if (view.type !== "search" || !title) return;
+    const next = chosen
+      ? `${chosen.name} is chosen. Press Enter to copy its path.`
+      : "Nothing is chosen.";
+    const timer = setTimeout(() => setSpoken(`${title}. ${next}`), TYPING_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [view, title, chosen]);
+
+  const hasNearest = Boolean(groups?.length);
   useEffect(() => {
     if (view.type !== "check") return;
-    const headline = matchHeadline(view.check.match, project).title;
+    const headline = matchHeadline(view.check.match, project, hasNearest).title;
     const suggested = place && placeText(place, true);
     const about = suggested && `${suggested.title}: ${place.path}. ${suggested.note}`;
     const path = chosen ? `${chosen.written}.` : about;
     setSpoken(path ? `${headline}. ${path} Press Enter to copy the path.` : headline);
-  }, [view, chosen, place, project]);
+  }, [view, chosen, place, project, hasNearest]);
 
   return (
     <ThumbUrls value={urlOf}>
       <div
         inert={isTidying || isOnColours}
-        className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] phone:grid-cols-[minmax(0,1fr)_21.25rem] phone:grid-rows-[auto_minmax(0,1fr)] wide:grid-cols-[minmax(0,1fr)_22.5rem] wide:grid-rows-[4rem_minmax(0,1fr)] full:grid-cols-[minmax(0,1fr)_25rem]"
+        className={cn(
+          "grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] phone:grid-cols-[minmax(0,1fr)_21.25rem] phone:grid-rows-[auto_minmax(0,1fr)] wide:grid-cols-[minmax(0,1fr)_22.5rem] wide:grid-rows-[4rem_minmax(0,1fr)] full:grid-cols-[minmax(0,1fr)_25rem]",
+          (isTidying || isOnColours) && "isolate",
+        )}
       >
         <Bar
           field={field}
@@ -175,8 +186,8 @@ export function SearchScreen({ source, stocks }: Props) {
         </p>
         <main className="flex min-h-0 min-w-0 flex-col bg-surface">
           <KindTabs
-            counts={countTabs(stocks, palette?.colours.length ?? 0, scene.laid.found)}
-            shown={scene.kind}
+            counts={countTabs(stocks, palette?.colours.length, scene.laid.found)}
+            shown={wantsColours ? "colour" : scene.kind}
             onShow={showTab}
           />
           <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -194,6 +205,11 @@ export function SearchScreen({ source, stocks }: Props) {
                 focusField();
               }}
               onColumns={setColumns}
+            />
+            <canvas
+              ref={arrival}
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 size-full phone:h-[calc(100%-2.25rem)]"
             />
             <Notice
               count={stock.items.length}
@@ -215,21 +231,34 @@ export function SearchScreen({ source, stocks }: Props) {
                   focusField();
                 }}
                 onShowKind={search.showKind}
+                checked={<Checked stock={stock} kind={scene.kind} reach={source.reach} />}
                 onHome={() => {
                   void search.open({ type: "all" });
                   focusField();
                 }}
               />
             ) : null}
+            {wantsColours && !isOnColours ? (
+              <ColoursNotice
+                project={project}
+                isEmpty={palette !== undefined}
+                hasFailed={colours.isError}
+                onRetry={() => void colours.refetch()}
+              />
+            ) : null}
           </div>
         </main>
-        <aside className="relative overflow-hidden border-t border-border bg-sunken phone:border-t-0 phone:border-l">
+        <aside
+          aria-label="Details"
+          className="relative overflow-hidden border-t border-border bg-sunken phone:border-t-0 phone:border-l"
+        >
           <Panel
             scene={scene}
             stock={stock}
             sets={sets}
             label={source.label}
             project={project}
+            reach={source.reach}
             problem={search.problem}
             checking={search.checking}
             copied={copied}
@@ -249,7 +278,7 @@ export function SearchScreen({ source, stocks }: Props) {
           {spoken}
         </p>
       </div>
-      {isOnColours ? (
+      {isOnColours && palette ? (
         <ColourScreen
           source={source}
           palette={palette}
@@ -275,6 +304,29 @@ export function SearchScreen({ source, stocks }: Props) {
       ) : null}
       {over ? <DropHere /> : null}
     </ThumbUrls>
+  );
+}
+
+type ColoursNoticeProps = {
+  project: string;
+  isEmpty: boolean;
+  hasFailed: boolean;
+  onRetry: () => void;
+};
+
+function ColoursNotice({ project, isEmpty, hasFailed, onRetry }: ColoursNoticeProps) {
+  let text = `Reading the colours in ${project}’s code. The first time can take a few seconds.`;
+  if (isEmpty) text = `There are no colours in ${project}’s code yet.`;
+  if (hasFailed) text = "The colours couldn’t be read.";
+  return (
+    <div role="status" className="absolute inset-0 z-3 bg-surface px-5 pt-4.5 text-lg">
+      <p className="max-w-[44ch] text-pretty">{text}</p>
+      {hasFailed ? (
+        <TextLink onClick={onRetry} className="mt-3">
+          Try again
+        </TextLink>
+      ) : null}
+    </div>
   );
 }
 

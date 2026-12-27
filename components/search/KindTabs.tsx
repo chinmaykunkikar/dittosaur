@@ -4,7 +4,7 @@ import type { Kind } from "@/lib/match/kind";
 import type { Stocks } from "@/lib/search/stock";
 
 export type Tab = Kind | "colour";
-type Count = { tab: Tab; count: number };
+type Count = { tab: Tab; count: number | undefined };
 
 const TABS: Record<Tab, [string, string]> = {
   icon: ["Icons", "Icons and small logos"],
@@ -14,7 +14,7 @@ const TABS: Record<Tab, [string, string]> = {
 
 export function countTabs(
   { icon, picture }: Stocks,
-  colours: number,
+  colours: number | undefined,
   found?: Record<Kind, number>,
 ): Count[] {
   const icons = icon.items.length;
@@ -22,8 +22,7 @@ export function countTabs(
   const tabs: Count[] = [];
   if (icons > 0 || pictures === 0) tabs.push({ tab: "icon", count: found?.icon ?? icons });
   if (pictures > 0) tabs.push({ tab: "picture", count: found?.picture ?? pictures });
-  if (colours > 0) tabs.push({ tab: "colour", count: colours });
-  return tabs;
+  return [...tabs, { tab: "colour", count: colours }];
 }
 
 type Props = {
@@ -34,31 +33,36 @@ type Props = {
 };
 
 export function KindTabs({ counts, shown, onShow, children }: Props) {
-  if (counts.length < 2) return null;
+  const tabFor = ({ tab, count }: Count) => (
+    <button
+      key={tab}
+      type="button"
+      title={TABS[tab][1]}
+      aria-pressed={shown === tab}
+      onClick={() => onShow(tab)}
+      className={cn(
+        "-mb-px cursor-pointer border-b-2 border-transparent px-2.5 text-base font-semibold text-text-3 hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent",
+        tab === "colour" && "text-sm font-medium",
+        shown === tab && "border-accent font-bold text-text",
+      )}
+    >
+      {TABS[tab][0]}
+      {count === undefined ? null : (
+        <span className="ml-1.5 font-medium text-text-3 tabular-nums">
+          {count.toLocaleString("en")}
+        </span>
+      )}
+    </button>
+  );
   return (
     <fieldset
       aria-label="What to look at"
       className="flex h-11 min-w-0 flex-none gap-1 border-b border-border bg-surface px-2.5"
     >
-      {counts.map(({ tab, count }) => (
-        <button
-          key={tab}
-          type="button"
-          title={TABS[tab][1]}
-          aria-pressed={shown === tab}
-          onClick={() => onShow(tab)}
-          className={cn(
-            "-mb-px cursor-pointer border-b-2 border-transparent px-2.5 text-base font-semibold text-text-3 hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent",
-            shown === tab && "border-accent font-bold text-text",
-          )}
-        >
-          {TABS[tab][0]}
-          <span className="ml-1.5 font-medium text-text-3 tabular-nums">
-            {count.toLocaleString("en")}
-          </span>
-        </button>
-      ))}
+      {counts.filter(({ tab }) => tab !== "colour").map(tabFor)}
+      <span className="flex-1" />
       {children}
+      {counts.filter(({ tab }) => tab === "colour").map(tabFor)}
     </fieldset>
   );
 }

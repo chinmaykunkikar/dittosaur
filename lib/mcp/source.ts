@@ -8,6 +8,7 @@ import { requireProject } from "@/lib/find-projects";
 import { indexerEvents, type StageEvent } from "@/lib/indexer/events";
 import { runIndexer } from "@/lib/indexer/run";
 import { RunActiveError } from "@/lib/indexer/run-registry";
+import { haveImagesChanged } from "@/lib/indexer/stale";
 import { openProject, projectRoot } from "@/lib/projects";
 import { repoRootOf } from "./repo";
 
@@ -45,7 +46,7 @@ export type ResolvedRepo = {
 
 // Resolves cwd to the closest project already added between it and the git top-level,
 // or else to the git top-level, cold-starting a synchronous index (D4.3) when that has
-// never been indexed.
+// never been indexed, and reading it again when an image was added, changed or removed.
 export async function resolveRepoSource(
   opts: { cwd?: string; onProgress?: (ev: StageEvent) => void } = {},
 ): Promise<ResolvedRepo> {
@@ -55,13 +56,29 @@ export async function resolveRepoSource(
   const config = await loadConfig(root);
 
   const existing = findSourceByRoot(db, root);
-  if (existing?.lastIndexedAt) return { db, source: existing, config, coldStarted: false };
-  if (!existing) await requireProject(root);
+  if (existing?.lastIndexedAt) {
+    const isFresh = !(await haveImagesChanged(db, existing, config));
+    if (isFresh || !(await readAgain(db, root, config, opts.onProgress))) {
+      return { db, source: existing, config, coldStarted: false };
+    }
+  } else {
+    if (!existing) await requireProject(root);
+    await coldStart(db, root, config, opts.onProgress);
+  }
 
-  await coldStart(db, root, config, opts.onProgress);
   const source = findSourceByRoot(db, root);
   if (!source) throw new IndexFailedError("index completed but the source row is missing");
   return { db, source, config, coldStarted: true };
+}
+
+async function readAgain(...given: Parameters<typeof coldStart>): Promise<boolean> {
+  try {
+    await coldStart(...given);
+    return true;
+  } catch (e) {
+    if (e instanceof NotIndexedError) return false;
+    throw e;
+  }
 }
 
 export function closestProject(db: Db, cwd: string, repo: string): string {

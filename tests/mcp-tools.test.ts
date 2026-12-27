@@ -1,11 +1,22 @@
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ConfigSchema } from "@/lib/config/schema";
+import { getSource } from "@/lib/db/queries/sources";
+import type { Source } from "@/lib/db/schema";
 import { runIndexer } from "@/lib/indexer/run";
+import { haveImagesChanged } from "@/lib/indexer/stale";
 import { buildServer } from "@/lib/mcp/server";
 import { findSimilarAsset } from "@/lib/mcp/tools";
 import { createTestDb, seedSource, type TestDb } from "./helpers/test-db";
@@ -131,6 +142,68 @@ describe("find_similar_asset — a file the project doesn't have", () => {
       t.cleanup();
       for (const folder of [dir, given]) rmSync(folder, { recursive: true, force: true });
     }
+  });
+});
+
+describe("find_similar_asset without a file", () => {
+  const FIXTURES = resolve(import.meta.dirname, "fixtures/svg");
+  let t: TestDb;
+  let dir: string;
+  let source: Source;
+
+  beforeAll(async () => {
+    t = createTestDb();
+    dir = mkdtempSync(join(tmpdir(), "pika-mcp-say-"));
+    copyFileSync(join(FIXTURES, "house.svg"), join(dir, "home.svg"));
+    copyFileSync(join(FIXTURES, "bolt.svg"), join(dir, "trash.svg"));
+    writeFileSync(join(dir, "Nav.tsx"), 'import { Bell } from "lucide-react";\n');
+    const { id } = seedSource(t.db, dir);
+    const config = ConfigSchema.parse({ codeRoots: [] });
+    const seeded = getSource(t.db, id) as Source;
+    await runIndexer({ db: t.db, source: seeded, config, full: true, progressWrite: () => {} });
+    source = getSource(t.db, id) as Source;
+  });
+  afterAll(() => {
+    t.cleanup();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("compares SVG code", async () => {
+    const svg = `<div>${readFileSync(join(FIXTURES, "house.svg"), "utf8")}</div>`;
+    const r = await findSimilarAsset(t.db, source, { svg });
+    expect(r).toMatchObject({ verdict: "same", checked: { icons: 2, pictures: 0 } });
+    if (r.ok) expect(r.say).toContain("already has it: home.svg. Use that file.");
+  });
+
+  it("finds a file by its name, or by another word for the same thing", async () => {
+    const named = await findSimilarAsset(t.db, source, { name: "<HomeIcon />" });
+    expect(named).toMatchObject({ verdict: "named", matches: [{ relPath: "home.svg" }] });
+    const related = await findSimilarAsset(t.db, source, { name: "delete" });
+    expect(related).toMatchObject({ verdict: "related", matches: [{ relPath: "trash.svg" }] });
+  });
+
+  it("says what it could not look at when it finds nothing", async () => {
+    const r = await findSimilarAsset(t.db, source, { name: "croissant" });
+    expect(r).toMatchObject({ verdict: "none", matches: [], ifNew: null });
+    if (r.ok) {
+      expect(r.say).toContain("Pigmento checked 2 icon files and 0 pictures.");
+      expect(r.say).toContain("1 code file uses lucide-react. Pigmento can’t compare those.");
+    }
+  });
+
+  it("refuses nothing, two questions at once, and text without a drawing", async () => {
+    for (const input of [{}, { name: "bell", path: "a.svg" }, { svg: "<div />" }]) {
+      expect(await findSimilarAsset(t.db, source, input)).toMatchObject({ code: "invalid_input" });
+    }
+  });
+
+  it("sees an image that was added, changed or removed since the last reading", async () => {
+    const config = ConfigSchema.parse({ codeRoots: [] });
+    expect(await haveImagesChanged(t.db, source, config)).toBe(false);
+    copyFileSync(join(FIXTURES, "confetti.svg"), join(dir, "party.svg"));
+    expect(await haveImagesChanged(t.db, source, config)).toBe(true);
+    rmSync(join(dir, "party.svg"));
+    expect(await haveImagesChanged(t.db, source, config)).toBe(false);
   });
 });
 

@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
+import { apiDelete, apiGet, apiPost } from "@/lib/queries/client";
 import type { Source } from "../db/schema";
-import { apiDelete, apiGet, apiPost } from "./client";
 import { qk } from "./keys";
 
 const WAITING_MS = 3000;

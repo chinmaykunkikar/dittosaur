@@ -1,3 +1,4 @@
+import { inOut, out, part } from "@/lib/motion";
 import type { Pen, Thumbs } from "./thumbs";
 
 export type ClosingTile = { path: string; thumb: number; pale: boolean; goesTo: string | null };
@@ -10,10 +11,6 @@ const HOLD = 350;
 const FACE = 0.8;
 const PALE_FACE = 0.84;
 const GAP = 2;
-
-const inOut = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
-const out = (t: number) => 1 - (1 - t) ** 4;
-const part = (now: number, from: number, ms: number) => Math.min(1, Math.max(0, (now - from) / ms));
 
 type Grid = { columns: number; size: number };
 

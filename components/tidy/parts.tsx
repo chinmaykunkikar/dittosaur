@@ -11,7 +11,7 @@ export function Act({ main, keyName, className, children, ...props }: ActProps) 
       data-main={main}
       {...props}
       className={cn(
-        "cursor-pointer px-4 pt-2.5 pb-3 text-md font-bold whitespace-nowrap transition-colors duration-120 disabled:cursor-default disabled:opacity-50",
+        "cursor-pointer px-4 pt-2.5 pb-3 text-md font-bold whitespace-nowrap press disabled:cursor-default disabled:opacity-50",
         main ? "bg-accent text-on-accent hover:bg-accent-hover" : "bg-sunken-2 hover:bg-border",
         className,
       )}

@@ -1,3 +1,6 @@
+import { withNamespace } from "@/lib/match/namespace";
+import type { Box } from "@/lib/match/raster";
+
 export type GivenPicture = { file: File; shown: File; name: string | null };
 
 const PASTED_NAME = /^image\.\w+$/;
@@ -32,10 +35,7 @@ export function svgPicture(markup: string, name: string | null): GivenPicture {
     root.setAttribute("height", String(height * scale));
     text = new XMLSerializer().serializeToString(root);
   }
-  if (!/<svg[^>]*\sxmlns=/.test(text)) {
-    text = text.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
-  }
-  const file = new File([text], `${name ?? ""}.svg`, { type: "image/svg+xml" });
+  const file = new File([withNamespace(text)], `${name ?? ""}.svg`, { type: "image/svg+xml" });
   return { file, shown: file, name };
 }
 
@@ -56,4 +56,12 @@ export async function pictureFrom(data: DataTransfer): Promise<GivenPicture | nu
   if (file) return filePicture(file);
   const markup = svgIn(data.getData("text/plain"));
   return markup ? svgPicture(markup, null) : null;
+}
+
+export async function cutOut(picture: Blob, { x, y, width, height }: Box): Promise<Blob> {
+  const piece = await createImageBitmap(picture, x, y, width, height);
+  const canvas = new OffscreenCanvas(width, height);
+  canvas.getContext("2d")?.drawImage(piece, 0, 0);
+  piece.close();
+  return canvas.convertToBlob();
 }

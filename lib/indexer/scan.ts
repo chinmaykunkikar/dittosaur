@@ -7,8 +7,8 @@ export async function scan(
   root: string,
   opts: { extensions: string[]; ignore: string[] },
 ): Promise<ScannedFile[]> {
-  const pattern = `**/*.{${opts.extensions.join(",")}}`;
-  const entries = await fg(pattern, {
+  const patterns = opts.extensions.map((extension) => `**/*.${extension}`);
+  const entries = await fg(patterns, {
     cwd: root,
     ignore: opts.ignore,
     absolute: true,

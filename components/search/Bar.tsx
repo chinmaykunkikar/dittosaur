@@ -1,6 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
+import { ProjectMenu } from "@/components/search/ProjectMenu";
 import { cn } from "@/lib/cn";
 import type { Source } from "@/lib/db/schema";
 import type { Kind } from "@/lib/match/kind";
@@ -10,7 +11,6 @@ import { FILTER_LABELS, type FilterKey, filtered } from "@/lib/search/views";
 import { plural } from "@/lib/search/wording";
 import type { Stop } from "@/lib/tidy/round";
 import { type CopySet, isUnfinished } from "@/lib/tidy/status";
-import { ProjectMenu } from "./ProjectMenu";
 import { SearchField } from "./SearchField";
 
 type Props = {
@@ -30,7 +30,7 @@ const FILTERS: [FilterKey, string][] = [
   ["unused", "unreferenced"],
 ];
 const CHIP =
-  "cursor-pointer px-2.5 text-left text-xs leading-tight whitespace-nowrap inset-ring inset-ring-border transition-colors duration-120 hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent full:px-3.5";
+  "cursor-pointer px-2.5 text-left text-xs leading-tight whitespace-nowrap inset-ring inset-ring-border press hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent full:px-3.5";
 
 function placeholderFor(kind: Kind, on: FilterKey | undefined): string {
   if (on) return `Search the ${FILTER_LABELS[on]}`;
@@ -63,6 +63,7 @@ export function Bar(props: Props) {
       >
         {FILTERS.map(([key, label]) => {
           const count = filtered(stock, key).length;
+          const isUnknown = key === "unused" && stock.items.some((item) => !item.isCounted);
           return (
             <button
               key={key}
@@ -78,7 +79,7 @@ export function Bar(props: Props) {
               )}
             >
               <b className="block text-lg leading-tight font-bold tabular-nums">
-                {count.toLocaleString("en")}
+                {isUnknown ? "…" : count.toLocaleString("en")}
               </b>
               {label}
             </button>

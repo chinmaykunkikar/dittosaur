@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadConfig, loadOwnConfig } from "@/lib/config/load";
 import { listSources } from "@/lib/db/queries/sources";
 import * as schema from "@/lib/db/schema";
+import { paletteOf } from "@/lib/indexer/palette";
 import { acquireRun, completeRun } from "@/lib/indexer/run-registry";
 import { findSimilarAsset } from "@/lib/mcp/tools";
 import { forgetProject, openProject } from "@/lib/projects";
@@ -82,6 +83,8 @@ describe("project settings", () => {
     expect((await loadOwnConfig(dir)).extensions).toEqual(["png"]);
     const me = vi.spyOn(process, "getuid").mockReturnValue(424_242);
     await expect(loadOwnConfig(dir)).rejects.toThrow("belongs to another account");
+    const project = openProject(t.db, dir);
+    await expect(paletteOf(t.db, project)).rejects.toThrow("belongs to another account");
     me.mockRestore();
   });
 });

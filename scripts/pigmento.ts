@@ -8,6 +8,7 @@ import { getSource, listSources } from "@/lib/db/queries/sources";
 import type { Source } from "@/lib/db/schema";
 import { requireProject } from "@/lib/find-projects";
 import { runIndexer } from "@/lib/indexer/run";
+import { uncheckedText } from "@/lib/match/checked";
 import { isAllowedExt } from "@/lib/match/ext";
 import {
   type NewFile,
@@ -149,6 +150,8 @@ program
     for (const m of found.matches) out(row(m));
     const [first] = found.matches;
     if (first?.writeAs && found.verdict !== "none") out(`\nWrite it as ${first.writeAs}`);
+    const unchecked = found.verdict === "none" ? uncheckedText(source.reach) : null;
+    if (unchecked) out(`\n${unchecked}`);
     if (found.ifNew) out(`\n${newFileText(found.ifNew)}`);
   });
 
@@ -230,9 +233,9 @@ function newFileText(file: NewFile): string {
   return `If you add it, save it as ${file.saveAs}${written}`;
 }
 
-function row({ score, usageCount, maybeUsageCount, relPath }: RankedImage): string {
+function row({ usageCount, maybeUsageCount, relPath }: RankedImage): string {
   const maybe = maybeUsageCount > 0 ? `  (${maybeUsageCount} more might be this one)` : "";
-  return `  ${String(Math.round(score * 100)).padStart(3)}%  ${refs(usageCount)}  ${relPath}${maybe}`;
+  return `  ${refs(usageCount)}  ${relPath}${maybe}`;
 }
 
 program.parseAsync(process.argv).catch((e) => {

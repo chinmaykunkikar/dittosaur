@@ -8,9 +8,10 @@ const TONES: Record<Headline["tone"], string> = {
   plain: "",
 };
 
-type Props = { headline: Headline; children?: ReactNode };
+type Props = { headline: Headline; isPageTitle?: boolean; children?: ReactNode };
 
-export function Band({ headline, children }: Props) {
+export function Band({ headline, isPageTitle = false, children }: Props) {
+  const Title = isPageTitle ? "h1" : "h2";
   return (
     <div
       className={cn(
@@ -18,7 +19,7 @@ export function Band({ headline, children }: Props) {
         TONES[headline.tone],
       )}
     >
-      <h2 className="text-2xl font-bold text-balance phone:text-3xl">{headline.title}</h2>
+      <Title className="text-2xl font-bold text-balance phone:text-3xl">{headline.title}</Title>
       <p className="mt-1.5 text-base text-pretty phone:mt-2 phone:text-md">{headline.note}</p>
       {children}
     </div>

@@ -48,14 +48,14 @@ export function FileCard(props: Props) {
           <button
             type="button"
             onClick={() => onOpen(item)}
-            className="cursor-pointer bg-sunken-2 px-3.5 pt-2 pb-2.5 text-base font-bold transition-colors duration-120 hover:bg-border"
+            className="cursor-pointer bg-sunken-2 px-3.5 pt-2 pb-2.5 text-base font-bold press hover:bg-border"
           >
             Show similar
           </button>
         )}
       </div>
       <div className="flex flex-col items-start gap-3 px-5 pt-1 pb-5 phone:px-6 phone:pb-6">
-        <Uses item={item} />
+        <Uses item={item} {...copying} />
         {item.written !== item.path ? (
           <div className="w-full min-w-0">
             <h3 className="text-base font-bold">Where the file is</h3>
@@ -76,8 +76,17 @@ export function FileCard(props: Props) {
   );
 }
 
-function Uses({ item }: { item: Item }) {
-  const usages = useUsages(item.id);
+type UsesProps = Pick<Props, "copied" | "onCopyText"> & { item: Item };
+
+function Uses({ item, ...copying }: UsesProps) {
+  const usages = useUsages(item.id, item.isCounted);
+  if (!item.isCounted) {
+    return (
+      <p className="text-sm text-pretty text-text-3">
+        Still reading the code. Where it’s used shows up here in a moment.
+      </p>
+    );
+  }
   if (item.uses + item.maybe === 0) {
     return (
       <div>
@@ -94,37 +103,68 @@ function Uses({ item }: { item: Item }) {
         <Places
           title={`Used in ${plural(item.uses, "place")}`}
           rows={usages.data?.filter(({ sure }) => sure)}
+          {...copying}
         />
       ) : null}
       {item.maybe > 0 ? (
         <Places
           title={maybeText(item)}
-          note="The code names this file there, but the path doesn’t lead to one exact image."
+          note={openNote(item, usages.data)}
           rows={usages.data?.filter(({ sure }) => !sure)}
+          {...copying}
         />
       ) : null}
     </>
   );
 }
 
-type PlacesProps = { title: string; note?: string; rows: UsageRow[] | undefined };
+function openNote({ title }: Item, rows: UsageRow[] = []): string {
+  const isNamed = rows.some(({ sure, text }) => !sure && text.includes(title));
+  return isNamed
+    ? "The code names this file there, but the path doesn’t lead to one exact image."
+    : "The code puts a path into this folder together there, so it may load this file.";
+}
 
-function Places({ title, note, rows = [] }: PlacesProps) {
+type PlacesProps = Pick<Props, "copied" | "onCopyText"> & {
+  title: string;
+  note?: string;
+  rows: UsageRow[] | undefined;
+};
+
+function Places({ title, note, rows = [], copied, onCopyText }: PlacesProps) {
   const more = rows.length - SHOWN;
   return (
     <div className="w-full min-w-0">
       <h3 className="text-base font-bold">{title}</h3>
       {note ? <p className="mt-1 text-sm text-pretty text-text-3">{note}</p> : null}
-      <ul className="mt-1 font-mono text-2xs leading-relaxed">
-        {rows.slice(0, SHOWN).map(({ path, line }) => (
-          <li key={`${path}:${line}`} title={`${path}:${line}`} className="truncate">
-            {path.split("/").slice(-2).join("/")}:{line}
-          </li>
-        ))}
+      <ul className="-mx-2 mt-1">
+        {rows.slice(0, SHOWN).map(({ path, line, text }) => {
+          const place = `${path}:${line}`;
+          return (
+            <li key={place}>
+              <button
+                type="button"
+                title={`Copy ${place}`}
+                onClick={() => onCopyText(place)}
+                className="group block w-full cursor-pointer px-2 py-1.5 text-left hover:bg-sunken-2"
+              >
+                <span className="flex items-baseline gap-3 text-sm font-semibold">
+                  <span className="truncate">{shortPlace(place)}</span>
+                  <span className="ml-auto flex-none text-xs font-medium text-text-3 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {copied?.text === place ? copied.done : "Copy"}
+                  </span>
+                </span>
+                <code className="block truncate font-mono text-2xs text-text-3">{text}</code>
+              </button>
+            </li>
+          );
+        })}
         {more > 0 ? (
-          <li className="font-sans text-sm">and {more.toLocaleString("en")} more</li>
+          <li className="px-2 pt-1 text-sm">and {more.toLocaleString("en")} more</li>
         ) : null}
       </ul>
     </div>
   );
 }
+
+const shortPlace = (place: string) => place.split("/").slice(-2).join("/");

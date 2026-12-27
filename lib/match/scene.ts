@@ -216,7 +216,7 @@ export function packScene({ width, height, grey }: Scene): Buffer {
   return Buffer.from([width, height, ...grey.map((v) => Math.round(((v - low) / range) * 255))]);
 }
 
-export function unpackScene(packed: Buffer): Scene {
+export function unpackScene(packed: Uint8Array): Scene {
   const [width = 0, height = 0] = packed;
   return { width, height, grey: Float32Array.from(packed.subarray(2)) };
 }

@@ -56,6 +56,9 @@ export type ExplorerState = {
 
   carried: Carried | null;
   forgetCarried: () => void;
+
+  greeted: number[];
+  greet: (id: number) => void;
 };
 
 export const useExplorerStore = create<ExplorerState>()(
@@ -66,13 +69,20 @@ export const useExplorerStore = create<ExplorerState>()(
 
       carried: null,
       forgetCarried: () => set({ carried: null }),
+
+      greeted: [],
+      greet: (id) => set(({ greeted }) => ({ greeted: [...greeted, id] })),
     }),
     {
       name: "pigmento:ui",
       storage: uiStorage,
       version: 6,
       migrate: migrateUiState,
-      partialize: ({ selectedSourceId, carried }) => ({ selectedSourceId, carried }),
+      partialize: ({ selectedSourceId, carried, greeted }) => ({
+        selectedSourceId,
+        carried,
+        greeted,
+      }),
     },
   ),
 );
