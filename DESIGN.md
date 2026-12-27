@@ -132,9 +132,9 @@ Text meets WCAG AA (4.5:1). Every control has a visible focus edge and a name. R
 
 `site/` uses the same tokens, type and square corners, at poster size.
 
-- The two inks carry the page. Orange is what you bring: your icon, your word. Blue is what the project has. Where both meet, ink. So the search band is orange, the agent band is blue, and the last block is the mark itself, with the command where they overlap.
+- The two inks carry the page. Orange is what you bring: your icon, your word. Blue is what the project has. Where both meet, ink. So the search band is orange, the agent band is blue, and the page ends with the mark itself, large, with the command on the body the two dinosaurs share (under it on a phone).
 - Everything that looks like the product is the product, running on Ghost's files. No drawn mock-ups, no made-up numbers.
-- Three authored movements, and each one shows what Dittosaur does. In the hero, your icon stands still and the project's slides in once and lands on it: one thing moves at a time, so it reads without a caption. Under "The same 198 icons", every icon flies out of its file name to its place on the wall, once. At the end, the two blocks slide together as you scroll and build the logo. Everything else answers the pointer or the keyboard.
+- Three authored movements, and each one shows what Dittosaur does. In the hero, your icon stands still and the project's slides in once and lands on it: one thing moves at a time, so it reads without a caption. Under "The same 198 icons", every icon flies out of its file name to its place on the wall, once. At the end, the two dinosaurs come in from the left and the right as you scroll, and meet in the logo. Everything else answers the pointer or the keyboard.
 - The written answer never waits for a movement.
 - Its own sizes (`text-display`, `text-title`, `text-lead`) are in `site/app/globals.css`.
 
