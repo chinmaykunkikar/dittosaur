@@ -5,16 +5,40 @@ import type { Db } from "@/lib/db/client";
 import type { Source } from "@/lib/db/schema";
 import { isAllowedExt } from "@/lib/match/ext";
 import { MAX_MATCH_BYTES, PictureProblem, rankMatches } from "@/lib/match/find";
+import { svgIn } from "@/lib/search/picture";
 import { err, ok } from "./envelope";
 import { realpathOrSelf } from "./repo";
+import { findByName, withContext } from "./similar";
 
-export async function findSimilarAsset(
-  db: Db,
-  source: Source,
-  input: { path: string; topN?: number },
-) {
+const DRAWN_AS = ".svg";
+
+type Input = { path?: string; svg?: string; name?: string; topN?: number };
+
+export async function findSimilarAsset(db: Db, source: Source, input: Input) {
+  const { path, svg, name } = input;
   const topN = clamp(input.topN ?? 10, 1, 50);
-  const abs = safePath(input.path, source.root);
+  if ([path, svg, name].filter((given) => given?.trim()).length !== 1) {
+    return err(
+      "invalid_input",
+      "pass exactly one of path, svg or name",
+      "path for a file, svg for SVG or JSX code, name to search by what it is called",
+    );
+  }
+  if (path) return compareFile(db, source, path, topN);
+  if (name) return ok(withContext(db, source, findByName(db, source, name, topN)));
+  const markup = svgIn(svg ?? "");
+  if (!markup) {
+    return err(
+      "invalid_input",
+      "svg holds no <svg> element",
+      "pass everything from <svg to </svg>",
+    );
+  }
+  return compare(db, source, Buffer.from(markup), DRAWN_AS, topN);
+}
+
+async function compareFile(db: Db, source: Source, path: string, topN: number) {
+  const abs = safePath(path, source.root);
   if (!abs) {
     return err(
       "invalid_input",
@@ -36,9 +60,12 @@ export async function findSimilarAsset(
       "pass a smaller file",
     );
   }
-  const buf = await readFile(abs);
+  return compare(db, source, await readFile(abs), basename(abs), topN);
+}
+
+async function compare(db: Db, source: Source, buf: Buffer, name: string, topN: number) {
   try {
-    return ok(await rankMatches(db, source, buf, basename(abs), topN));
+    return ok(withContext(db, source, await rankMatches(db, source, buf, name, topN)));
   } catch (e) {
     if (e instanceof PictureProblem) return problem(e);
     throw e;

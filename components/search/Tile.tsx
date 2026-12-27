@@ -55,7 +55,7 @@ export const Tile = memo(function Tile({ item, mark, lead, chosen, onChoose, onO
       onClick={() => onChoose(item)}
       onDoubleClick={() => onOpen(item)}
       className={cn(
-        "flex min-h-25 cursor-pointer flex-col items-center gap-2 px-1.5 pt-3 pb-2 transition-colors duration-100 hover:bg-sunken",
+        "flex min-h-25 cursor-pointer flex-col items-center gap-2 px-1.5 pt-3 pb-2 press hover:bg-sunken",
         lead && "phone:px-2 phone:pt-4.5 phone:pb-3",
         chosen && "bg-sunken inset-ring-2 inset-ring-accent",
       )}

@@ -16,21 +16,33 @@ export type StageEvent =
   | { type: "run-end"; sourceId: number; ms: number }
   | { type: "run-error"; sourceId: number; ms: number; error: string };
 
-const GLOBAL_KEY = Symbol.for("pika.indexerEvents");
+type Bus = { emitter: EventEmitter; current: Map<number, StageEvent[]> };
 
-type GlobalStore = { [k: symbol]: EventEmitter | undefined };
+const GLOBAL_KEY = Symbol.for("pigmento.indexerEvents");
+
+type GlobalStore = { [k: symbol]: Bus | undefined };
+
+function bus(): Bus {
+  const g = globalThis as unknown as GlobalStore;
+  const open = g[GLOBAL_KEY];
+  if (open) return open;
+  const made = { emitter: new EventEmitter(), current: new Map() };
+  made.emitter.setMaxListeners(100);
+  g[GLOBAL_KEY] = made;
+  return made;
+}
 
 export function indexerEvents(): EventEmitter {
-  const g = globalThis as unknown as GlobalStore;
-  let instance = g[GLOBAL_KEY];
-  if (!instance) {
-    instance = new EventEmitter();
-    instance.setMaxListeners(100);
-    g[GLOBAL_KEY] = instance;
-  }
-  return instance;
+  return bus().emitter;
+}
+
+export function eventsSoFar(): StageEvent[] {
+  return [...bus().current.values()].flat();
 }
 
 export function emitStage(ev: StageEvent): void {
-  indexerEvents().emit("event", ev);
+  const { emitter, current } = bus();
+  if (ev.type === "run-end" || ev.type === "run-error") current.delete(ev.sourceId);
+  else current.set(ev.sourceId, [...(current.get(ev.sourceId) ?? []), ev]);
+  emitter.emit("event", ev);
 }

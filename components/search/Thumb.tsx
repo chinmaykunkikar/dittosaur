@@ -8,14 +8,20 @@ export const ThumbUrls = createContext<(item: Item) => string>(previewUrl);
 type Props = { src: string; pale: boolean; className?: string };
 
 export function Thumb({ src, pale, className }: Props) {
+  if (pale) {
+    return (
+      <span className={cn("grid flex-none place-items-center bg-text", className)}>
+        <Picture src={src} className="size-7/10" />
+      </span>
+    );
+  }
+  return <Picture src={src} className={cn("flex-none", className)} />;
+}
+
+function Picture({ src, className }: Omit<Props, "pale">) {
   return (
     // biome-ignore lint/performance/noImgElement: local previews and blob urls gain nothing from next/image
-    <img
-      src={src}
-      alt=""
-      draggable={false}
-      className={cn("block flex-none object-contain", pale && "bg-text p-[14%]", className)}
-    />
+    <img src={src} alt="" draggable={false} className={cn("block object-contain", className)} />
   );
 }
 

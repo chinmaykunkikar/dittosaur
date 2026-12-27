@@ -31,7 +31,7 @@ export function CopyButton({ path, copied, onCopyText }: CopyProps) {
       type="button"
       onClick={() => onCopyText(path)}
       className={cn(
-        "min-w-35 cursor-pointer bg-accent px-3.5 pt-2 pb-2.5 text-left text-base font-bold text-on-accent transition-colors duration-120 hover:bg-accent-hover",
+        "min-w-35 cursor-pointer bg-accent px-3.5 pt-2 pb-2.5 text-left text-base font-bold text-on-accent press hover:bg-accent-hover",
         done && "bg-accent-hover",
       )}
     >

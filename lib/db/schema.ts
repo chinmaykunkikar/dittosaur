@@ -9,6 +9,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import type { Palette } from "../colour/palette";
+import type { Reach } from "../indexer/reach";
 
 export const sources = sqliteTable(
   "sources",
@@ -18,6 +19,7 @@ export const sources = sqliteTable(
     label: text("label").notNull(),
     createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
     lastIndexedAt: text("last_indexed_at"),
+    reach: text("reach", { mode: "json" }).$type<Reach>(),
   },
   (t) => [uniqueIndex("sources_root_uq").on(t.root)],
 );

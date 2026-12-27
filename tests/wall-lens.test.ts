@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { Item } from "@/lib/search/stock";
 import { layOutWall } from "@/lib/wall/layout";
-import { aimLens, easeLens, type Lens, paintLens, placeAround, restingLens } from "@/lib/wall/lens";
+import {
+  aimLens,
+  easeLens,
+  type Lens,
+  type LensPaint,
+  paintLens,
+  placeAround,
+  restingLens,
+} from "@/lib/wall/lens";
 
 const FRAME_MS = 1000 / 60;
 const items = Array.from({ length: 400 }, (_, index) => ({
@@ -25,6 +33,25 @@ function run(lens: Lens, calm = false): Lens[] {
 
 function restOn(index: number): Lens {
   return run(aimLens(layout, restingLens(), index)).at(-1) as Lens;
+}
+
+function penWith(state: Record<string, unknown>) {
+  return new Proxy(state, { get: (now, name) => now[name as string] ?? (() => undefined) });
+}
+
+function paintOn(pen: Record<string, unknown>): LensPaint {
+  const canvas = { width: 800, height: 800, style: {}, getContext: () => pen };
+  return {
+    canvas: canvas as unknown as HTMLCanvasElement,
+    scrolled: 0,
+    ink: "black",
+    paper: "white",
+    theirs: "blue",
+    marked: null,
+    faded: () => false,
+    lit: () => false,
+    stamp: () => {},
+  };
 }
 
 describe("the frame on the wall", () => {
@@ -66,21 +93,22 @@ describe("the frame on the wall", () => {
   });
 
   it("draws dimmed icons solid before fading them, so two-layer icons keep both layers", () => {
-    const pen = new Proxy({ globalAlpha: 1 } as Record<string, unknown>, {
-      get: (state, name) => state[name as string] ?? (() => undefined),
-    });
-    const canvas = { width: 800, height: 800, style: {}, getContext: () => pen };
+    const pen = penWith({ globalAlpha: 1 });
     const seen: unknown[] = [];
     paintLens(layout, restOn(middle), {
-      canvas: canvas as unknown as HTMLCanvasElement,
-      scrolled: 0,
-      ink: "black",
-      paper: "white",
-      marked: null,
+      ...paintOn(pen),
       faded: () => true,
       stamp: () => seen.push(pen.globalAlpha),
     });
     expect(seen.length).toBeGreaterThan(50);
     expect(new Set(seen)).toEqual(new Set([1]));
+  });
+
+  it("frames every match in blue, except the one the pointer is on", () => {
+    const frames: unknown[] = [];
+    const pen = penWith({ strokeRect: () => frames.push(pen.strokeStyle) });
+    const matches = [middle, beside];
+    paintLens(layout, restOn(middle), { ...paintOn(pen), lit: (i) => matches.includes(i) });
+    expect(frames).toEqual(["blue", "black"]);
   });
 });

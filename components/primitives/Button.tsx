@@ -10,7 +10,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const styles: Record<Variant, string> = {
   primary:
-    "bg-accent text-on-accent hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed",
+    "bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed",
   secondary:
     "bg-surface text-text border border-border-2 hover:bg-hover disabled:opacity-50 disabled:cursor-not-allowed",
   ghost:
@@ -23,7 +23,7 @@ export function Button({ variant = "secondary", className, children, ...props }:
       type="button"
       {...props}
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
+        "inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
         styles[variant],
         className,
       )}

@@ -6,8 +6,8 @@ import { mayBeFor } from "@/lib/colour/swap";
 import { VALUE, type Value } from "@/lib/colour/value";
 import { answerText } from "@/lib/colour/wording";
 import type { Db } from "@/lib/db/client";
-import { findPalette } from "@/lib/db/queries/palettes";
 import type { Source } from "@/lib/db/schema";
+import { paletteOf } from "@/lib/indexer/palette";
 import { at } from "@/lib/tidy/brief";
 import { err, ok } from "./envelope";
 
@@ -104,7 +104,7 @@ function adviceFor(found: Answer, { hex, alpha }: Value, project: string, job?: 
 const isOneValue = (text: string) =>
   !MADE_FROM_OTHERS.test(text) && (text.match(VALUE)?.length ?? 0) <= 1;
 
-export function findColour(db: Db, source: Source, input: { colour: string; job?: Job }) {
+export async function findColour(db: Db, source: Source, input: { colour: string; job?: Job }) {
   const value = isOneValue(input.colour) ? valueIn(input.colour) : null;
   if (value?.alpha === 0) {
     return err("invalid_input", "that is fully see-through", "write transparent, it needs no name");
@@ -116,9 +116,9 @@ export function findColour(db: Db, source: Source, input: { colour: string; job?
       "pass one CSS colour, such as #e6e6e6, rgb(0 0 0 / 50%) or oklch(0.7 0.1 250)",
     );
   }
-  const palette = findPalette(db, source.id);
+  const palette = await paletteOf(db, source);
   if (!palette) {
-    return err("not_indexed", "the colours have not been read", "run `pigmento index`, then retry");
+    return err("internal", "the colours could not be read", "run `pigmento index`, then retry");
   }
   const answer = answerFor(openBook(palette), value.hex, value.alpha);
   if (answer) return ok(adviceFor(answer, value, source.label, input.job));

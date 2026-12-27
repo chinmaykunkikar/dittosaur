@@ -3,20 +3,23 @@
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import type { Copied } from "@/lib/hooks/useCopying";
+import type { Reach } from "@/lib/indexer/reach";
+import { EASE_OUT_EXPO, prefersCalm } from "@/lib/motion";
 import { previewUrl } from "@/lib/search/preview";
 import type { SAMPLES } from "@/lib/search/samples";
 import type { Item, Stock } from "@/lib/search/stock";
 import type { Scene } from "@/lib/search/useSearch";
-import { copiesOf } from "@/lib/search/views";
+import { copiesOf, type View } from "@/lib/search/views";
 import { matchHeadline, pickHeadline } from "@/lib/search/wording";
 import type { Stop } from "@/lib/tidy/round";
 import type { CopySet } from "@/lib/tidy/status";
 import { Band } from "./Band";
+import { Checked } from "./Checked";
 import { FileCard } from "./FileCard";
-import type { Spot } from "./flight";
+import { FLIGHT_MS, flyFromWall, type Spot } from "./flight";
 import { Ledger } from "./Ledger";
 import { NewFile } from "./NewFile";
-import { Overlay, STAGE } from "./Overlay";
+import { Overlay, STAGE, type TakeOff } from "./Overlay";
 import { type Half, SideBySide } from "./SideBySide";
 import { Start } from "./Start";
 import { ItemThumb, Thumb } from "./Thumb";
@@ -27,6 +30,7 @@ export type PanelProps = {
   sets: CopySet[] | undefined;
   label: string;
   project: string;
+  reach: Reach | null;
   problem: string | null;
   checking: boolean;
   copied: Copied | null;
@@ -39,9 +43,34 @@ export type PanelProps = {
   onSample: (sample: (typeof SAMPLES)[number]) => void;
 };
 
+const pastedIn = (view: View) => (view.type === "check" ? view.check.picture.url : null);
+
+function keyOf(view: View): string {
+  if (view.type === "pick") return `pick ${view.item.id}`;
+  return pastedIn(view) ?? view.type;
+}
+
+function useTakeOff({ scene, origin }: PanelProps): TakeOff {
+  const flown = useRef<string | null>(null);
+  const { view, chosen, laid } = scene;
+  const pasted = pastedIn(view);
+  return {
+    from: () => {
+      if (pasted === null || pasted === flown.current) return null;
+      if (chosen && chosen === laid.first) return origin(chosen.id);
+      flown.current = pasted;
+      return null;
+    },
+    onLanded: () => {
+      flown.current = pasted;
+    },
+  };
+}
+
 export function Panel(props: PanelProps) {
   const { scene, stock, sets, label, onOpen, onTidy, say } = props;
   const { view, chosen } = scene;
+  const takeOff = useTakeOff(props);
   if (view.type === "filter") {
     return (
       <Ledger
@@ -58,16 +87,31 @@ export function Panel(props: PanelProps) {
     );
   }
   if (view.type === "all" || (view.type === "search" && !chosen)) {
-    return <Start {...props} kind={scene.kind} onChoose={props.onChooseFile} />;
+    const isHome = view.type === "all";
+    return <Start {...props} kind={scene.kind} isHome={isHome} onChoose={props.onChooseFile} />;
   }
-  return <Answer {...props} />;
+  return <Answer key={keyOf(view)} {...props} takeOff={takeOff} />;
 }
 
-function Answer(props: PanelProps) {
-  const { scene, project, stock, origin } = props;
+function Headline({ scene, project, stock }: PanelProps) {
+  const { kind, view, laid } = scene;
+  if (view.type === "check") {
+    const hasNearest = Boolean(laid.groups?.length);
+    return <Band headline={matchHeadline(view.check.match, project, hasNearest)} />;
+  }
+  if (view.type !== "pick") return null;
+  const copies = copiesOf(view.item, stock).length;
+  const isNear = view.near !== null;
+  return <Band headline={pickHeadline(copies, laid.groups ?? [], isNear, kind, project)} />;
+}
+
+function Answer({ takeOff, ...props }: PanelProps & { takeOff: TakeOff }) {
+  const { scene, stock, origin, reach } = props;
   const { kind, view, laid, chosen, inks } = scene;
   const halves = kind === "picture" ? halvesOf(scene) : [];
-  const place = view.type === "check" ? view.check.match.place : null;
+  const match = view.type === "check" ? view.check.match : null;
+  const place = match?.place ?? null;
+  const isUnsure = match !== null && match.kind !== "same" && match.kind !== "near";
   const box = useRef<HTMLElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new view starts at the top
   useLayoutEffect(() => {
@@ -79,25 +123,14 @@ function Answer(props: PanelProps) {
       ref={box}
       className="flex h-full max-h-[52dvh] flex-col overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:max-h-none"
     >
-      {view.type === "check" ? <Band headline={matchHeadline(view.check.match, project)} /> : null}
-      {view.type === "pick" ? (
-        <Band
-          headline={pickHeadline(
-            copiesOf(view.item, stock).length,
-            laid.groups ?? [],
-            view.near !== null,
-            kind,
-            project,
-          )}
-        />
-      ) : null}
-      {inks ? <Overlay inks={inks} arrival={chosen === laid.first ? "far" : "near"} /> : null}
+      <Headline {...props} />
+      {inks ? <Overlay inks={inks} takeOff={takeOff} /> : null}
       {halves.length > 0 ? <SideBySide halves={halves} /> : null}
       {!inks && chosen && halves.length === 0 ? (
         <Portrait
           key={chosen.id}
           item={chosen}
-          from={view.type === "pick" ? origin(chosen.id) : null}
+          from={() => (view.type === "pick" ? origin(chosen.id) : null)}
         />
       ) : null}
       {inks?.theirs && chosen ? <Sides {...props} chosen={chosen} /> : null}
@@ -110,6 +143,11 @@ function Answer(props: PanelProps) {
         </p>
       ) : null}
       {place ? <NewFile {...props} place={place} alone={!chosen} /> : null}
+      {isUnsure ? (
+        <div className="border-t border-border px-5 py-4.5 text-sm text-text-3 phone:px-6">
+          <Checked stock={stock} kind={kind} reach={reach} />
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -131,34 +169,20 @@ function halvesOf({ view, chosen }: Scene): Half[] {
   return [halfOf("Picked", view.item), halfOf("Compared", chosen)];
 }
 
-function Portrait({ item, from }: { item: Item; from: Spot | null }) {
+function Portrait({ item, from }: { item: Item; from: () => Spot | null }) {
   const box = useRef<HTMLDivElement>(null);
   const start = useRef(from);
   useLayoutEffect(() => {
     const image = box.current?.firstElementChild;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!image || !box.current || !start.current || calm) return;
-    const to = image.getBoundingClientRect();
-    const ghost = image.cloneNode() as HTMLElement;
-    ghost.style.cssText = `position:fixed;z-index:6;pointer-events:none;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px`;
-    document.body.append(ghost);
-    const { x, y, size } = start.current;
-    const dx = x - to.left - to.width / 2;
-    const dy = y - to.top - to.height / 2;
-    const hidden = image.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 360 });
-    const flight = ghost.animate(
-      [
-        { transform: `translate(${dx}px,${dy}px) scale(${size / to.width})` },
-        { transform: "none" },
-      ],
-      { duration: 360, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" },
-    );
-    flight.onfinish = () => ghost.remove();
-    return () => {
-      hidden.cancel();
-      flight.cancel();
-      ghost.remove();
-    };
+    const from = start.current();
+    if (!image || !from || prefersCalm()) return;
+    return flyFromWall({
+      target: image,
+      ghost: image.cloneNode(true) as HTMLElement,
+      from,
+      duration: FLIGHT_MS,
+      easing: EASE_OUT_EXPO,
+    });
   }, []);
   return (
     <div ref={box} className={STAGE}>

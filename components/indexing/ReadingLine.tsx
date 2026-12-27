@@ -1,0 +1,37 @@
+import { cn } from "@/lib/cn";
+import { useLingering } from "@/lib/hooks/useLingering";
+import type { Reading } from "@/lib/queries/indexer-status";
+
+const LEAVING_MS = 120;
+
+type Props = { reading: Reading | null; isFirst: boolean };
+
+function lineText({ label, hasEnded }: Reading, isFirst: boolean): string {
+  if (hasEnded) return isFirst ? "Ready" : `${label} is up to date`;
+  return isFirst
+    ? "Reading the code to find where each image is used"
+    : `Checking ${label} for changes`;
+}
+
+export function ReadingLine({ reading, isFirst }: Props) {
+  const { shown, leaving } = useLingering(reading, LEAVING_MS);
+  if (!shown) return null;
+  const { error, label } = shown;
+  return (
+    <p
+      role={error ? "alert" : "status"}
+      className={cn(
+        "flex-none truncate border-t border-border bg-surface px-5 py-2 text-sm transition-[translate] duration-200 ease-out-quart starting:translate-y-full phone:absolute phone:right-85 phone:bottom-0 phone:left-0 phone:z-11 phone:h-9 wide:right-90 full:right-100",
+        leaving && "translate-y-full duration-120",
+      )}
+    >
+      {error ? (
+        <span className="text-danger-text">
+          Couldn’t read {label}: {error}
+        </span>
+      ) : (
+        lineText(shown, isFirst)
+      )}
+    </p>
+  );
+}

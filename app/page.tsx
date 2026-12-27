@@ -1,7 +1,7 @@
 "use client";
 
-import { PikaMark } from "@/components/brand/PikaMark";
 import { ErrorState } from "@/components/primitives/ErrorState";
+import { Loading } from "@/components/primitives/Loading";
 import { SearchScreen } from "@/components/search/SearchScreen";
 import { useSelectedSource } from "@/lib/hooks/useSelectedSource";
 import { useRefreshAfterIndex } from "@/lib/queries/sources";
@@ -10,7 +10,7 @@ import { useStock } from "@/lib/queries/stock";
 export default function Page() {
   const source = useSelectedSource();
   useRefreshAfterIndex(source);
-  const stock = useStock(source?.id ?? 0);
+  const stock = useStock(source?.id ?? 0, Boolean(source?.lastIndexedAt));
   if (!source) return null;
   if (stock.isError) {
     return (
@@ -23,13 +23,6 @@ export default function Page() {
       </div>
     );
   }
-  if (!stock.data) {
-    return (
-      <div role="status" className="m-auto flex items-center gap-3 text-lg">
-        <PikaMark size={20} blink />
-        Loading {source.label}…
-      </div>
-    );
-  }
+  if (!stock.data) return <Loading>Loading {source.label}…</Loading>;
   return <SearchScreen key={source.id} source={source} stocks={stock.data} />;
 }

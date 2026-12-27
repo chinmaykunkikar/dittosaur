@@ -9,6 +9,7 @@ import {
   withoutExtension,
   withoutSizes,
 } from "@/lib/match/words";
+import { closestWord } from "./spelling";
 
 export type Item = StockImage & {
   written: string;
@@ -20,6 +21,7 @@ export type Item = StockImage & {
   core: string[];
   words: string[];
   place: string | null;
+  isCounted: boolean;
 };
 
 export type Stock = {
@@ -45,7 +47,7 @@ function groupBy(items: Item[], key: (item: Item) => string): Map<string, Item[]
   return out;
 }
 
-function toItem(image: StockImage, index: number): Item {
+function toItem(image: StockImage, index: number, isCounted: boolean): Item {
   const folders = image.path.split("/");
   const name = folders.pop() ?? image.path;
   const title = withoutExtension(name);
@@ -62,6 +64,7 @@ function toItem(image: StockImage, index: number): Item {
     core: coreParts(parts),
     words,
     place: null,
+    isCounted,
   };
 }
 
@@ -72,8 +75,22 @@ function distinctFolder(item: Item, sameTitle: Item[]): string | null {
   return own.find((f) => others.every((o) => !o.folders.includes(f))) ?? own[0] ?? null;
 }
 
-export function buildStock(images: StockImage[]): Stock {
-  const items = images.map(toItem);
+const HOUSE_SHARE = 0.15;
+const HOUSE_LEAST = 12;
+
+function withoutHousePrefix(items: Item[]): Item[] {
+  const seen = new Map<string, number>();
+  for (const { words } of items) for (const w of words) seen.set(w, (seen.get(w) ?? 0) + 1);
+  const most = Math.max(HOUSE_LEAST, items.length * HOUSE_SHARE);
+  const isHouse = (word: string) => (seen.get(word) ?? 0) >= most;
+  return items.map((item) => {
+    const from = item.words.findIndex((word) => !isHouse(word));
+    return from > 0 ? { ...item, words: item.words.slice(from) } : item;
+  });
+}
+
+export function buildStock(images: StockImage[], isCounted = true): Stock {
+  const items = withoutHousePrefix(images.map((image, i) => toItem(image, i, isCounted)));
   const byTitle = groupBy(items, (i) => i.title.toLowerCase());
   for (const item of items) {
     item.place = distinctFolder(item, byTitle.get(item.title.toLowerCase()) ?? []);
@@ -88,41 +105,100 @@ export function buildStock(images: StockImage[]): Stock {
     copies,
     unsettled,
     repeated: unsettled.flat(),
-    unused: items.filter((i) => i.uses + i.maybe === 0),
+    unused: isCounted ? items.filter((i) => i.uses + i.maybe === 0) : [],
   };
 }
 
-export function buildStocks(images: StockImage[]): Stocks {
+export function buildStocks(images: StockImage[], isCounted = true): Stocks {
+  const of = (kind: Kind) =>
+    buildStock(
+      images.filter((i) => i.kind === kind),
+      isCounted,
+    );
   return {
-    icon: buildStock(images.filter((i) => i.kind === "icon")),
-    picture: buildStock(images.filter((i) => i.kind === "picture")),
+    icon: of("icon"),
+    picture: of("picture"),
   };
 }
+
+const isSameWord = (a: string, b: string) => a === b || a === `${b}s` || b === `${a}s`;
+
+const startsAtWord = (parts: string[], text: string) =>
+  parts.some((_, i) => parts.slice(i).join("").startsWith(text));
 
 function rank({ parts, core }: Item, wanted: string[]): number {
   const [first = ""] = wanted;
-  if (wanted.every((p) => parts.includes(p))) {
-    if (core.join("") === coreParts(wanted).join("")) return 0;
-    return core[0] === first ? 1 : 2;
+  const whole = coreParts(wanted).join("");
+  if (whole && core.join("") === whole) return 0;
+  if (wanted.every((p) => parts.some((part) => isSameWord(part, p)))) {
+    return isSameWord(core[0] ?? "", first) ? 1 : 2;
   }
-  if (wanted.every((p) => parts.some((w) => w.startsWith(p)))) {
-    return core[0]?.startsWith(first) ? 3 : 4;
-  }
-  return wanted.length === 1 && parts.join("").includes(first) ? 5 : 9;
+  if (wanted.every((p) => startsAtWord(parts, p))) return core[0]?.startsWith(first) ? 3 : 4;
+  return wanted.every((p) => parts.some((part) => part.includes(p))) ? 5 : 9;
 }
 
-export function searchNames(text: string, among: Item[]): Item[] {
-  const wanted = nameParts(fileNameIn(text));
-  const look = (words: string[]) => {
-    if (words.length === 0) return [];
-    return among
-      .map((item): [Item, number] => [item, rank(item, words)])
-      .filter(([, r]) => r < 9)
-      .sort(([a, ra], [b, rb]) => ra - rb || a.core.length - b.core.length || b.uses - a.uses)
-      .map(([item]) => item);
-  };
-  const found = look(wanted);
-  return found.length > 0 ? found : look(withoutSizes(wanted));
+export type Named = { whole: Item[]; starts: Item[]; inside: Item[] };
+
+function byName(words: string[], among: Item[]): Named {
+  const ranked = words.length === 0 ? [] : among.map((item) => ({ item, at: rank(item, words) }));
+  const asTyped = ({ parts }: Item) => words.filter((word) => parts.includes(word)).length;
+  const between = (from: number, to: number) =>
+    ranked
+      .filter(({ at }) => at >= from && at <= to)
+      .sort(
+        (a, b) =>
+          a.at - b.at ||
+          asTyped(b.item) - asTyped(a.item) ||
+          a.item.core.length - b.item.core.length ||
+          b.item.uses - a.item.uses ||
+          a.item.index - b.item.index,
+      )
+      .map(({ item }) => item);
+  return { whole: between(0, 2), starts: between(3, 4), inside: between(5, 5) };
+}
+
+const COMPONENT = /^<\s*([\p{L}_$][\p{L}\p{N}_$.]*)/u;
+
+function wordsIn(text: string): string[] {
+  const component = COMPONENT.exec(text.trim())?.[1];
+  return nameParts(component ?? fileNameIn(text));
+}
+
+export type Found = Named & { alike: Item[]; words: string[]; spelled: string | null };
+
+function lookFor(wanted: string[], among: Item[], meanings: Meaning[]): Found {
+  const readings = [wanted, withoutSizes(wanted), coreParts(wanted)];
+  const tried = readings.map((words) => ({ words, ...byName(words, among) }));
+  const best = tried.find(({ whole, starts }) => whole.length + starts.length > 0) ??
+    tried.find(({ inside }) => inside.length > 0) ?? {
+      words: wanted,
+      whole: [],
+      starts: [],
+      inside: [],
+    };
+  return { ...best, alike: sameMeaning(wanted.join(" "), among, meanings), spelled: null };
+}
+
+const isEmpty = ({ whole, starts, alike }: Found) =>
+  whole.length + starts.length + alike.length === 0;
+
+function* wordsKnown(among: Item[], meanings: Meaning[]): Generator<string> {
+  for (const { parts } of among) yield* parts;
+  for (const [words, tags] of meanings) {
+    yield* words;
+    yield* tags;
+  }
+}
+
+export function search(text: string, among: Item[], meanings: Meaning[]): Found {
+  const wanted = wordsIn(text);
+  const found = lookFor(wanted, among, meanings);
+  if (!isEmpty(found)) return found;
+  const known = new Set(wordsKnown(among, meanings));
+  const words = wanted.map((word) => (known.has(word) ? word : (closestWord(word, known) ?? word)));
+  if (words.join(" ") === wanted.join(" ")) return found;
+  const corrected = lookFor(words, among, meanings);
+  return isEmpty(corrected) ? found : { ...corrected, inside: [], spelled: words.join(" ") };
 }
 
 export function sameMeaning(text: string, among: Item[], meanings: Meaning[]): Item[] {

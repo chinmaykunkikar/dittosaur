@@ -13,7 +13,7 @@ const familjen = Familjen_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "pigmento · do we already have this icon?",
+    default: "pigmento · paste an icon, see if you already have it",
     template: "%s · pigmento",
   },
   description:

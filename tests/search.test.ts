@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StockImage } from "@/lib/db/queries/stock";
 import type { Near, PictureMatch } from "@/lib/match/find";
-import {
-  buildStock,
-  buildStocks,
-  type Meaning,
-  sameMeaning,
-  searchNames,
-} from "@/lib/search/stock";
+import { buildStock, buildStocks, type Item, type Meaning, search } from "@/lib/search/stock";
 import { type Context, copiesOf, layOut, MANY } from "@/lib/search/views";
 import { maybeText, usesText } from "@/lib/search/wording";
 
@@ -35,6 +29,10 @@ function contextOf(images: StockImage[], meanings: Meaning[] = []): Context {
 }
 
 const names = (items: { name: string }[]) => items.map((i) => i.name);
+const searchNames = (text: string, among: Item[]) => {
+  const { whole, starts } = search(text, among, []);
+  return [...whole, ...starts];
+};
 
 describe("searching by name", () => {
   const { items } = buildStock([
@@ -64,7 +62,95 @@ describe("searching by name", () => {
   it("finds a file by another word for the same thing", () => {
     const { items: bins } = buildStock([image("trash.svg"), image("cloud.svg")]);
     const meanings: Meaning[] = [[["trash"], ["garbage", "bin", "delete"]]];
-    expect(names(sameMeaning("bin", bins, meanings))).toEqual(["trash.svg"]);
+    expect(names(search("bin", bins, meanings).alike)).toEqual(["trash.svg"]);
+  });
+
+  it("reads the name out of a component", () => {
+    const { items: bells } = buildStock([image("bell.svg"), image("bell-off.svg")]);
+    for (const text of ["<Bell />", "<Bell size={16}>", "BellIcon", "bell icon"]) {
+      expect([text, names(searchNames(text, bells))[0]]).toEqual([text, "bell.svg"]);
+    }
+  });
+
+  it("joins words that were typed together, but never across the middle of two words", () => {
+    const { items: icons } = buildStock([image("arrow-left.svg"), image("status-error.svg")]);
+    expect(names(searchNames("arrowleft", icons))).toEqual(["arrow-left.svg"]);
+    expect(names(searchNames("arrowl", icons))).toEqual(["arrow-left.svg"]);
+    const user = search("user", icons, []);
+    expect([...user.whole, ...user.starts, ...user.inside]).toEqual([]);
+  });
+
+  it("corrects the spelling only when nothing else fits", () => {
+    const { items: icons } = buildStock([
+      image("trash.svg"),
+      image("notification-bell.svg"),
+      image("google-sheets.svg"),
+      image("bells.svg"),
+    ]);
+    expect(search("trahs", icons, [])).toMatchObject({ spelled: "trash" });
+    expect(names(search("notifcation", icons, []).whole)).toEqual(["notification-bell.svg"]);
+    expect(names(search("gsheets", icons, []).whole)).toEqual(["google-sheets.svg"]);
+    expect(search("bell", icons, [])).toMatchObject({ spelled: null });
+    expect(search("xyzzy", icons, [])).toMatchObject({ spelled: null, whole: [], alike: [] });
+  });
+});
+
+describe("what a search shows", () => {
+  const meanings: Meaning[] = [[["trash"], ["bin", "delete"]]];
+  const context = contextOf(
+    [image("trash.svg"), image("binary.svg"), image("refresh.svg")],
+    meanings,
+  );
+  const shown = (text: string) => {
+    const { title, groups, first, count } = layOut({ type: "search", text }, "icon", context);
+    const found = groups?.map((g) => [g.title, ...names(g.items)]);
+    return { title, found, first: first?.name ?? null, count };
+  };
+
+  it("puts the same thing by another name before names that only start alike", () => {
+    expect(shown("bin")).toEqual({
+      title: "No file is named “bin”",
+      found: [
+        ["Similar meaning", "trash.svg"],
+        ["Starts with “bin”", "binary.svg"],
+      ],
+      first: "trash.svg",
+      count: 2,
+    });
+  });
+
+  it("says so when it corrected the spelling", () => {
+    expect(shown("trahs")).toMatchObject({
+      title: "No file is named “trahs”. Did you mean “trash”?",
+      found: [["", "trash.svg"]],
+      first: "trash.svg",
+    });
+  });
+
+  it("offers a name with the letters inside a word, without choosing it", () => {
+    expect(shown("fresh")).toEqual({
+      title: "No file is named “fresh”",
+      found: [["“fresh” inside another word", "refresh.svg"]],
+      first: null,
+      count: 1,
+    });
+  });
+});
+
+describe("a prefix that most files share", () => {
+  const shared = Array.from({ length: 12 }, (_, i) =>
+    image(`icons/kg-thing-${"abcdefghijkl"[i]}x.svg`),
+  );
+  const meanings: Meaning[] = [[["trash"], ["bin"]]];
+
+  it("doesn’t hide a file from a search for another word for it", () => {
+    const { items } = buildStock([...shared, image("icons/kg-trash.svg")]);
+    expect(names(search("bin", items, meanings).alike)).toEqual(["kg-trash.svg"]);
+  });
+
+  it("still counts as a word when only a few files have it", () => {
+    const { items } = buildStock([image("icons/kg-trash.svg"), image("icons/trash.svg")]);
+    expect(names(search("bin", items, meanings).alike)).toEqual(["trash.svg"]);
   });
 });
 
@@ -122,6 +208,8 @@ describe("laying out a view", () => {
       width: 24,
       height: 24,
       place: null,
+      part: null,
+      isCutOff: false,
     };
     const picture = { url: "blob:x", name: null };
     const found = layOut({ type: "check", check: { picture, match } }, "icon", context);

@@ -23,7 +23,7 @@ export function Home({ colours }: { colours: Colours }) {
         tabIndex={-1}
         className="-ml-0.5 pt-5 text-3xl font-bold text-balance outline-none phone:pt-6 phone:text-hero-xs"
       >
-        Do we have this colour?
+        Paste a colour
       </h1>
       <p className="pt-3 text-base text-pretty">
         Paste a value like #e6e6e6. You’ll see if {shortProject(project)} has it, or one you

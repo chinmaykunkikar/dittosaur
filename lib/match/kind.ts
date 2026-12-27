@@ -52,7 +52,7 @@ export function kindOf({ raster, width, height, solid, svg, pasted }: Subject): 
     return !long && simpleVector(svg, mainColours(raster)) ? "icon" : "picture";
   }
 
-  const drawing = solid ? withoutBackground(raster) : raster;
+  const drawing = solid ? withoutBackground(raster, pasted) : raster;
   const drawn = drawing && inkBox(drawing);
   if (!drawn || isLong(pasted ? drawn : { width, height }, SQUARISH)) return "picture";
   if (longest > LARGE_BITMAP && !pasted) return "picture";

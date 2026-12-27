@@ -19,7 +19,18 @@ function starting(text: string): string {
   return text.startsWith("the ") ? `T${text.slice(1)}` : text;
 }
 
-export function matchHeadline(match: PictureMatch, project: string): Headline {
+export function matchHeadline(match: PictureMatch, project: string, hasNearest: boolean): Headline {
+  const { title, tone, note } = headlineFor(match, project, hasNearest);
+  if (match.isCutOff) {
+    const again =
+      "Yours touches the edge of the picture, so part of it may be missing. Copy it again with some space around it.";
+    return { title, tone, note: again };
+  }
+  const readPart = match.part ? " Pigmento left out what was next to your icon." : "";
+  return { title, tone, note: `${note}${readPart}` };
+}
+
+function headlineFor(match: PictureMatch, project: string, hasNearest: boolean): Headline {
   const Project = starting(project);
   const recoloured = "Same shape, different colour.";
   if (match.of === "picture" && match.kind === "near") {
@@ -50,10 +61,9 @@ export function matchHeadline(match: PictureMatch, project: string): Headline {
     return { tone: "maybe", title: `${Project} may have it`, note };
   }
   const nearest = match.of === "icon" ? "shapes" : "pictures";
-  const note =
-    match.near.length > 0
-      ? `Check these nearest ${nearest}, or search by name, before you add yours.`
-      : "Search by name before you add yours.";
+  const note = hasNearest
+    ? `Check these nearest ${nearest}, or search by name, before you add yours.`
+    : "Search by name before you add yours.";
   return { tone: "plain", title: `No clear match in ${project}`, note };
 }
 
@@ -108,11 +118,12 @@ export function problemText(problem: string, project: string): string {
   return "Pigmento couldn’t check that picture. Is it still running? Try again.";
 }
 
-type Uses = Pick<Item, "uses" | "maybe">;
+type Uses = Pick<Item, "uses" | "maybe"> & { isCounted?: boolean };
 
 export const COUNTED = 50;
 
-export function usesText({ uses, maybe }: Uses): string {
+export function usesText({ uses, maybe, isCounted = true }: Uses): string {
+  if (!isCounted) return "still reading the code";
   if (uses > 0) return plural(uses, "use");
   return maybe > 0 ? "might be used" : "no reference found";
 }

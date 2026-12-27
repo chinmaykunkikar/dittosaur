@@ -2,6 +2,7 @@ import { PAD, type WallLayout } from "./layout";
 
 const GROWN = 43;
 const FRAME = 1.16;
+const LINE = 2;
 const REACH = 5;
 const SHARPNESS = 2;
 const PULL = 0.05;
@@ -165,8 +166,10 @@ export type LensPaint = {
   scrolled: number;
   ink: string;
   paper: string;
+  theirs: string;
   marked: number | null;
   faded: (index: number) => boolean;
+  lit: (index: number) => boolean;
   stamp: (pen: CanvasRenderingContext2D, index: number, at: Placed) => void;
 };
 
@@ -202,6 +205,7 @@ export function paintLens(layout: WallLayout, lens: Lens, paint: LensPaint): voi
     const at = placeAround(layout, lens, i);
     const marked = i === paint.marked;
     if (marked) frame(pen, ink, at, [at.size * FRAME, at.size * FRAME]);
+    else if (paint.lit(i) && i !== lens.index) frameMatch(pen, paint.theirs, at);
     paint.stamp(pen, i, at);
     if (paint.faded(i) && !marked) veil(pen, paper, at, 0.87 * (1 - swellOf(i)));
   }
@@ -230,13 +234,19 @@ function frameSides(layout: WallLayout, lens: Lens): [number, number] {
   return [side * (1 + across - down / 2), side * (1 + down - across / 2)];
 }
 
+export function frameMatch(pen: CanvasRenderingContext2D, colour: string, at: Placed): void {
+  const side = at.size * FRAME;
+  frame(pen, colour, at, [side, side], Math.min(LINE, at.size / 16));
+}
+
 function frame(
   pen: CanvasRenderingContext2D,
   ink: string,
   { x, y }: { x: number; y: number },
   [width, height]: [number, number],
+  line = LINE,
 ): void {
   pen.strokeStyle = ink;
-  pen.lineWidth = 2;
+  pen.lineWidth = line;
   pen.strokeRect(x - width / 2, y - height / 2, width, height);
 }

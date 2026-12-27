@@ -1,5 +1,8 @@
-const EASE = "cubic-bezier(.16,1,.3,1)";
+import { EASE_OUT_EXPO } from "@/lib/motion";
+
 const FLYING = 60;
+export const FLIGHT_MS = 200;
+const ARC_STEPS = 16;
 
 export type Spot = { x: number; y: number; size: number };
 export type Spots = Map<number, DOMRect>;
@@ -21,32 +24,63 @@ export function flyTiles(box: HTMLElement, before: Spots, origin: (id: number) =
   const moves = tilesIn(box)
     .slice(0, FLYING)
     .flatMap((tile) => {
-      const [face, label] = tile.children;
+      const face = tile.firstElementChild;
       const to = face?.getBoundingClientRect();
-      if (!face || !label || !to || to.top > window.innerHeight) return [];
+      if (!face || !to || to.top > window.innerHeight) return [];
       const id = Number(tile.dataset.tile);
       const old = before.get(id);
-      if (old) return [{ face, label, dx: old.left - to.left, dy: old.top - to.top, scale: 1 }];
+      if (old) return [{ face, dx: old.left - to.left, dy: old.top - to.top, scale: 1 }];
       const from = origin(id);
       if (!from) return [];
       const dx = from.x - to.width / 2 - to.left;
       const dy = from.y - to.height / 2 - to.top;
-      return [{ face, label, dx, dy, scale: from.size / to.width }];
+      return [{ face, dx, dy, scale: from.size / to.width }];
     });
 
-  moves.forEach(({ face, label, dx, dy, scale }, n) => {
-    if (Math.hypot(dx, dy) < 1) return;
-    const fresh = scale !== 1;
-    const delay = before.size > 0 ? 0 : Math.min(n, 14) * 9;
-    face.animate(
-      [{ transform: `translate(${dx}px,${dy}px) scale(${scale})` }, { transform: "none" }],
-      { duration: fresh ? 340 : 200, delay, easing: EASE, fill: "backwards" },
-    );
-    if (!fresh) return;
-    label.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 160,
-      delay: delay + 110,
-      fill: "backwards",
-    });
+  for (const { face, dx, dy, scale } of moves) {
+    if (Math.hypot(dx, dy) < 1) continue;
+    face.animate(pathTo(dx, dy, scale), { duration: FLIGHT_MS, easing: EASE_OUT_EXPO });
+  }
+}
+
+function pathTo(dx: number, dy: number, scale: number, lift = 0): Keyframe[] {
+  const steps = lift === 0 ? 1 : ARC_STEPS;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const left = 1 - i / steps;
+    const y = dy * left - lift * Math.sin(Math.PI * left);
+    return { transform: `translate(${dx * left}px,${y}px) scale(${1 + (scale - 1) * left})` };
   });
+}
+
+type Flight = {
+  target: Element;
+  ghost: HTMLElement;
+  from: Spot;
+  duration: number;
+  easing: string;
+  lift?: number;
+  onLand?: (dx: number, dy: number) => void;
+};
+
+export function flyFromWall({ target, ghost, from, duration, easing, lift, onLand }: Flight) {
+  const to = target.getBoundingClientRect();
+  ghost.style.cssText += `;position:fixed;z-index:6;pointer-events:none;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px`;
+  document.body.append(ghost);
+  const dx = from.x - to.left - to.width / 2;
+  const dy = from.y - to.top - to.height / 2;
+  const hidden = target.animate([{ opacity: 0 }, { opacity: 0 }], { duration });
+  const flight = ghost.animate(pathTo(dx, dy, from.size / to.width, lift), {
+    duration,
+    easing,
+    fill: "forwards",
+  });
+  flight.onfinish = () => {
+    ghost.remove();
+    onLand?.(dx, dy);
+  };
+  return () => {
+    hidden.cancel();
+    flight.cancel();
+    ghost.remove();
+  };
 }

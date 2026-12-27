@@ -75,7 +75,7 @@ export function TidyUp({ source, stocks, thumbs, sets, stop, onLeave }: Props) {
   };
 
   const bars = {
-    round: { note: "Tidying up copies", leave: "Stop for now", onClick: tidying.stop },
+    round: { note: "Cleaning up duplicates", leave: "Stop for now", onClick: tidying.stop },
     hand: {
       note: `${plural(unfinished.length, "set")} to merge`,
       leave: "Back to the images",
@@ -95,6 +95,7 @@ export function TidyUp({ source, stocks, thumbs, sets, stop, onLeave }: Props) {
         thumbs={thumbs}
         say={setSpoken}
         onCarryOn={tidying.carryOn}
+        onTakeBack={tidying.leftForYou > 0 ? tidying.takeBack : null}
       />
     );
   } else {
@@ -123,6 +124,7 @@ export function TidyUp({ source, stocks, thumbs, sets, stop, onLeave }: Props) {
                 faceOf={faceOf}
                 onJump={tidying.goTo}
                 onPickBest={tidying.pickBest}
+                onLeaveRest={tidying.leaveRest}
               />
             </>
           ) : null}

@@ -22,7 +22,7 @@ export type StockImage = {
   apart: boolean;
 };
 
-export type UsageRow = { path: string; line: number; sure: boolean };
+export type UsageRow = { path: string; line: number; sure: boolean; text: string };
 
 const PLACE = sql`${usages.relPath} || ':' || ${usages.line}`;
 
@@ -122,7 +122,7 @@ export function listUsages(db: Db, assetId: number): UsageRow[] {
   const path = usages.relPath;
   const aside = sql`${path} LIKE '%test%' OR ${path} LIKE '%.json' OR ${path} LIKE '%snapshot%'`;
   return db
-    .selectDistinct({ path, line: usages.line, sure: usages.sure })
+    .selectDistinct({ path, line: usages.line, sure: usages.sure, text: usages.snippet })
     .from(usages)
     .where(and(eq(usages.assetId, assetId), eq(usages.commented, false)))
     .orderBy(desc(usages.sure), aside, asc(path), asc(usages.line))

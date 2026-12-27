@@ -4,23 +4,24 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import pLimit from "p-limit";
 import type { Config } from "../config/schema";
 import type { Db } from "../db/client";
-import { savePalette } from "../db/queries/palettes";
+import { dropPalette } from "../db/queries/palettes";
 import { type Asset, assets, type NewAsset, pictures, type Source, sources } from "../db/schema";
-import { type Drawing, draw } from "../match/draw";
+import { type Drawn, draw } from "../match/draw";
 import { FailureLog } from "./attempt";
+import { createBuiltPaths } from "./built-paths";
 import { categorize } from "./category";
-import { readColours } from "./colours";
 import { deleteMissing } from "./delete";
 import { emitStage } from "./events";
 import { hashBuffer } from "./hash";
 import { followMerges } from "./merges";
 import { arrangePictures, savePictures } from "./pictures";
 import { Progress } from "./progress";
+import { createReach } from "./reach";
 import { acquireRun, completeRun } from "./run-registry";
 import { scan } from "./scan";
 import type { ScannedFile } from "./types";
 import { bulkUpsert } from "./upsert";
-import { scanUsages } from "./usage";
+import { MOST_UNSURE, scanUsages } from "./usage";
 import { rebuildUsages } from "./usage-store";
 
 const PER_FILE_CONCURRENCY = 16;
@@ -150,25 +151,28 @@ async function runStages(opts: IndexerOptions): Promise<void> {
     return { result: rows, detail: `${rows.length} rows` };
   });
 
-  await stage(progress, sourceId, "usage-scan", async () => {
+  const reach = await stage(progress, sourceId, "usage-scan", async () => {
     const codeRoots = [source.root, ...outsideRoots(source.root, config.codeRoots)];
     const reading = { sourceId, codeRoots, ignore: config.ignore, assets: allAssets };
-    const n = rebuildUsages(db, sourceId, await scanUsages(reading));
+    const outOfReach = createReach();
+    const built = createBuiltPaths();
+    const found = await scanUsages({
+      ...reading,
+      onFile: (file) => {
+        outOfReach.read(file);
+        built.read(file);
+      },
+    });
+    const named = new Set(found.filter((hit) => !hit.commented).map((hit) => hit.assetId));
+    const unnamed = allAssets.filter(({ id }) => !named.has(id));
+    const n = rebuildUsages(db, sourceId, [...found, ...built.hitsFor(unnamed, MOST_UNSURE)]);
     await followMerges({ db, root: source.root, ...reading });
-    return { result: n, detail: `${n} hits` };
+    return { result: outOfReach.total(), detail: `${n} hits` };
   });
 
-  await stage(progress, sourceId, "colours", async () => {
-    const failures = new FailureLog();
-    const palette = await readColours({ root: source.root, ignore: config.ignore, failures });
-    if (palette) savePalette(db, sourceId, palette);
-    const n = palette?.colours.length ?? 0;
-    const detail = failures.size === 0 ? `${n} colours` : `${n} colours, ${failures.summary()}`;
-    return { result: n, detail, failures: failures.sample() };
-  });
-
+  dropPalette(db, sourceId);
   db.update(sources)
-    .set({ lastIndexedAt: new Date().toISOString() })
+    .set({ lastIndexedAt: new Date().toISOString(), reach })
     .where(eq(sources.id, sourceId))
     .run();
 
@@ -183,7 +187,7 @@ function outsideRoots(root: string, codeRoots: string[]): string[] {
     .filter((path) => path !== root && !path.startsWith(root + sep));
 }
 
-export type IndexedImage = { asset: NewAsset; drawing: Drawing | null };
+export type IndexedImage = { asset: NewAsset; drawing: Drawn | null };
 
 async function readImage(
   sourceId: number,

@@ -14,3 +14,7 @@ export function savePalette(db: Db, sourceId: number, palette: Palette): void {
     .onConflictDoUpdate({ target: palettes.sourceId, set: { palette } })
     .run();
 }
+
+export function dropPalette(db: Db, sourceId: number): void {
+  db.delete(palettes).where(eq(palettes.sourceId, sourceId)).run();
+}

@@ -68,7 +68,7 @@ export function Ledger({ filter, kind, stock, sets, label, onOpen, onTidy, say }
       onScroll={onScroll}
       className="h-full max-h-[52dvh] overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:max-h-none"
     >
-      <Band headline={headlineFor(filter, kind, rows.length, stock)}>
+      <Band isPageTitle headline={headlineFor(filter, kind, rows.length, stock)}>
         {filter === "copies" ? (
           <TidyButton sets={sets} onTidy={onTidy} />
         ) : (
@@ -102,7 +102,7 @@ function TidyButton({ sets = [], onTidy }: TidyProps) {
   const likely = open.filter(isLikely).length;
   const mixed = open.some(({ kind }) => kind === "icon") && open.some((s) => s.kind === "picture");
   let label = "Choose which ones stay";
-  if (sets.length > open.length) label = "Carry on";
+  if (sets.length > open.length) label = "Continue";
   if (open.length === 0) label = `Hand over ${plural(waiting, "set")}`;
   if (sets.length > 0 && open.length + waiting === 0) return null;
   return (
@@ -133,10 +133,10 @@ function AskButton({ label, rows, say }: AskProps) {
   return (
     <Act
       main
-      onClick={() => copy(unusedBrief(label, paths), "the list for your agent")}
+      onClick={() => copy(unusedBrief(label, paths), "the instructions for your agent")}
       className="mt-4"
     >
-      {copied?.done ?? "Copy the list for your agent"}
+      {copied?.done ?? "Copy instructions for your agent"}
     </Act>
   );
 }

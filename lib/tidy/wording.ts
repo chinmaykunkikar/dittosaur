@@ -25,10 +25,10 @@ export const either = (n: number, one: string, many: string) => (n === 1 ? one :
 const counted = (n: number) => (n >= COUNTED ? `${COUNTED}+` : word(n));
 
 export function goText(files: number, lines: number, open = 0): [string, string] {
-  const go = `${upper(word(files))} ${either(files, "file goes", "files go")},`;
-  if (lines > 0) return [go, `${word(lines)} ${either(lines, "line changes", "lines change")}`];
+  const go = `${upper(word(files))} ${either(files, "file", "files")} to delete,`;
+  if (lines > 0) return [go, `${word(lines)} ${either(lines, "line", "lines")} to change`];
   if (open > 0) return [go, `${counted(open)} ${either(open, "line", "lines")} to check`];
-  return [go, "nothing else changes"];
+  return [go, "nothing else to change"];
 }
 
 export function openText(open: number, more: boolean): string {

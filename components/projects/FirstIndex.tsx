@@ -17,13 +17,13 @@ export function FirstIndex({ source }: { source: Source }) {
         </h1>
         <p className="mt-4 text-lg text-pretty">
           It looks at every picture once, so it can compare them with yours. Nothing leaves your
-          machine, and no files are changed.
+          computer, and no files are changed.
         </p>
         <button
           type="button"
           disabled={reindex.isPending}
           onClick={() => reindex.mutate()}
-          className="mt-5 cursor-pointer bg-accent px-5 pt-3 pb-3.5 text-lg font-bold text-on-accent hover:bg-accent-hover disabled:cursor-default"
+          className="press mt-5 cursor-pointer bg-accent px-5 pt-3 pb-3.5 text-lg font-bold text-on-accent hover:bg-accent-hover disabled:cursor-default"
         >
           {reindex.isPending ? "Starting…" : "Read the images"}
         </button>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { apiPost } from "@/lib/queries/client";
 import type { Source } from "../db/schema";
-import { apiPost } from "./client";
 
 export function useReindex(sourceId: number) {
   return useMutation({

@@ -1,6 +1,6 @@
 import { colourGap, gap } from "./compare";
 import type { Kind } from "./kind";
-import type { KnownIcon } from "./known";
+import type { KnownIcon } from "./known-icons";
 import { rankScenes, type Scene } from "./scene";
 import type { Shape } from "./shape";
 import { sameWords } from "./words";

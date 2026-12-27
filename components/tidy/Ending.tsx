@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { prefersCalm } from "@/lib/motion";
 import type { Stocks } from "@/lib/search/stock";
 import { plural } from "@/lib/search/wording";
 import { isMerged, isOpen } from "@/lib/tidy/round";
@@ -31,9 +32,11 @@ type Props = {
   thumbs: Thumbs;
   say: (text: string) => void;
   onCarryOn: () => void;
+  onTakeBack: (() => void) | null;
 };
 
-export function Ending({ project, stocks, sets, thumbs, say, onCarryOn }: Props) {
+export function Ending(props: Props) {
+  const { project, stocks, sets, thumbs, say, onCarryOn, onTakeBack } = props;
   const [tiles] = useState(() => tilesFrom(stocks, sets));
   const [pictures] = useState(thumbs);
   const [count, setCount] = useState(0);
@@ -51,8 +54,7 @@ export function Ending({ project, stocks, sets, thumbs, say, onCarryOn }: Props)
   useEffect(() => {
     if (!canvas.current) return;
     const wall = createClosingWall(canvas.current, pictures, tiles);
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (calm || fewer === 0) {
+    if (prefersCalm() || fewer === 0) {
       wall.still();
       setCount(fewer);
     } else {
@@ -98,9 +100,10 @@ export function Ending({ project, stocks, sets, thumbs, say, onCarryOn }: Props)
           ) : null}
           {open > 0 ? (
             <Act main={fewer === 0} onClick={onCarryOn}>
-              Go through the other {open.toLocaleString("en")}
+              Review the other {open.toLocaleString("en")}
             </Act>
           ) : null}
+          {onTakeBack ? <Act onClick={onTakeBack}>Undo</Act> : null}
         </Acts>
       </aside>
     </>
@@ -114,16 +117,16 @@ function headline(fewer: number, count: number, open: number) {
     return {
       number: count,
       label: either(fewer, "fewer image", "fewer images"),
-      text: "Pigmento read the code again. The copies are gone.",
+      text: "Pigmento read the code again. The duplicates are gone.",
     };
   }
   return {
     number: open,
-    label: open > 0 ? either(open, "set still open", "sets still open") : "sets of copies left",
+    label: open > 0 ? either(open, "set still open", "sets still open") : "duplicates left",
     text:
       open > 0
         ? "Nothing was merged. The sets you left separate stay as they are."
-        : "You have settled every set of copies in this project.",
+        : "You have reviewed every duplicate in this project.",
   };
 }
 

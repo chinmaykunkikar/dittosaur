@@ -5,9 +5,12 @@ import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConfigSchema } from "@/lib/config/schema";
 import { findPalette } from "@/lib/db/queries/palettes";
+import { getSource } from "@/lib/db/queries/sources";
+import type { Source } from "@/lib/db/schema";
 import * as schema from "@/lib/db/schema";
 import { FailureLog } from "@/lib/indexer/attempt";
 import { indexerEvents, type StageEvent } from "@/lib/indexer/events";
+import { paletteOf } from "@/lib/indexer/palette";
 import { runIndexer, startIndexerRun } from "@/lib/indexer/run";
 import {
   acquireRun,
@@ -149,21 +152,43 @@ describe("runIndexer lifecycle", () => {
     expect(t.db.select().from(schema.pictures).all()).toHaveLength(2);
   });
 
-  it("reads the colours again on every run, and drops them with the project", async () => {
+  it("reads the colours when they are asked for, again after a run, and drops them with the project", async () => {
     const t = makeDb();
     const dir = makeSourceDir(["house.svg"]);
-    const source = seedSource(t.db, dir);
+    const { id } = seedSource(t.db, dir);
     const read = async (css: string) => {
       writeFileSync(join(dir, "app.css"), css);
+      const source = getSource(t.db, id) as Source;
       await runIndexer({ db: t.db, source, config, full: false, progressWrite: () => {} });
-      return findPalette(t.db, source.id)?.colours.map(({ hex }) => hex);
+      expect(findPalette(t.db, id)).toBeNull();
+      const palette = await paletteOf(t.db, getSource(t.db, id) as Source);
+      expect(findPalette(t.db, id)).toEqual(palette);
+      return palette?.colours.map(({ hex }) => hex);
     };
-    expect(findPalette(t.db, source.id)).toBeNull();
     expect(await read(".a { color: #b00020 }")).toEqual(["#b00020"]);
     expect(await read(".a { color: #1f5ae6 }")).toEqual(["#1f5ae6"]);
     expect(await read("")).toEqual([]);
-    t.db.delete(schema.sources).where(eq(schema.sources.id, source.id)).run();
+    t.db.delete(schema.sources).where(eq(schema.sources.id, id)).run();
     expect(t.db.select().from(schema.palettes).all()).toEqual([]);
+  });
+
+  it("says what it can't compare: drawings in code and icon packages", async () => {
+    const t = makeDb();
+    const dir = makeSourceDir(["house.svg"]);
+    writeFileSync(join(dir, "Bell.tsx"), "export const Bell = () => <svg viewBox='0 0 1 1' />;");
+    writeFileSync(join(dir, "Nav.tsx"), 'import { Home } from "lucide-react";');
+    writeFileSync(join(dir, "Card.tsx"), 'import x from "@heroicons/react/24/outline";\n<svg>');
+    writeFileSync(join(dir, "notes.md"), "<svg> from 'lucide-react'");
+    const { id } = seedSource(t.db, dir);
+    const source = getSource(t.db, id) as Source;
+    await runIndexer({ db: t.db, source, config, full: false, progressWrite: () => {} });
+    expect(getSource(t.db, id)?.reach).toEqual({
+      drawings: 2,
+      packages: [
+        { name: "@heroicons/react", files: 1 },
+        { name: "lucide-react", files: 1 },
+      ],
+    });
   });
 
   it("refuses to start while another run holds the sentinel", () => {

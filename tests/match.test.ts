@@ -86,6 +86,69 @@ describe("checking a picture against the project", () => {
     source = getSource(t.db, source.id) as Source;
   });
 
+  const icon = (side: number) => sharp(house, { density: 600 }).resize(side, side).png().toBuffer();
+  const page = (width: number, height: number, background: string) =>
+    sharp({ create: { width, height, channels: 3, background } });
+  const label = (text: string, colour = "#222") =>
+    Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="190" height="40"><text y="27" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="${colour}">${text}</text></svg>`,
+    );
+  const check = (png: Buffer) => matchPicture(t.db, source, png, ".png");
+
+  it("reads the icon in a button and leaves its label out", async () => {
+    const button = await page(260, 64, "#ffffff")
+      .composite([
+        { input: await icon(40), left: 12, top: 12 },
+        { input: label("Save changes"), left: 64, top: 12 },
+      ])
+      .png()
+      .toBuffer();
+    const match = await check(button);
+    expect([nameOf(match.lead), match.kind]).toEqual(["house.svg", "same"]);
+    expect(match.part?.x).toBeLessThan(20);
+    expect((match.part?.x ?? 0) + (match.part?.width ?? 0)).toBeLessThan(64);
+  });
+
+  it("reads the icon above its name in a tab bar", async () => {
+    const tab = await page(240, 120, "#f4f4f5")
+      .composite([
+        { input: await icon(56), left: 44, top: 14 },
+        { input: label("Settings"), left: 34, top: 76 },
+      ])
+      .png()
+      .toBuffer();
+    const match = await check(tab);
+    expect([nameOf(match.lead), match.kind]).toEqual(["house.svg", "same"]);
+    expect((match.part?.y ?? 0) + (match.part?.height ?? 0)).toBeLessThan(84);
+  });
+
+  it("recognises an icon that was copied with no space around it", async () => {
+    const trimmed = await sharp(await icon(96))
+      .trim()
+      .png()
+      .toBuffer();
+    const { width = 0, height = 0 } = await sharp(trimmed).metadata();
+    const tight = await page(width, height, "#ffffff")
+      .composite([{ input: trimmed }])
+      .png()
+      .toBuffer();
+    const match = await check(tight);
+    expect(nameOf(match.lead)).toBe("house.svg");
+    expect(match).toMatchObject({ part: null, isCutOff: false });
+  });
+
+  it("says when the picture cuts the icon off", async () => {
+    const whole = await sharp(await icon(96))
+      .flatten({ background: "#ffffff" })
+      .png()
+      .toBuffer();
+    const half = await sharp(whole)
+      .extract({ left: 0, top: 0, width: 40, height: 96 })
+      .png()
+      .toBuffer();
+    expect((await check(half)).isCutOff).toBe(true);
+  });
+
   it("says when a picture is blank or can't be read", async () => {
     const blank = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"></svg>';
     await expect(matchPicture(t.db, source, Buffer.from(blank), ".svg")).rejects.toThrow("blank");
@@ -215,7 +278,9 @@ describe("the stock the page loads", () => {
       ["house.svg", 1],
     ]);
     expect(listThumbs(t.db, source.id)).toHaveLength(3);
-    expect(listUsages(t.db, stock[2]?.id ?? 0)).toEqual([{ path: "app.ts", line: 1, sure: true }]);
+    expect(listUsages(t.db, stock[2]?.id ?? 0)).toEqual([
+      { path: "app.ts", line: 1, sure: true, text: 'import "./house.svg";' },
+    ]);
   });
 
   it("counts a reference once when a code folder is inside the project", async () => {

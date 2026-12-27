@@ -6,8 +6,8 @@ const START = "<!-- pigmento:start -->";
 const END = "<!-- pigmento:end -->";
 
 const BLOCK = `${START}
-## Icons, images and colours (pigmento)
-Before adding an icon or image, call find_similar_asset on the pigmento MCP server to check whether this repo already has one like it. Reuse that file if so, with the path in writeAs when there is one. If you do add the file, save it where ifNew says.
+## Icons and images (pigmento)
+Before adding or drawing an icon or image, call find_similar_asset on the pigmento MCP server with its path, its SVG code or its name to check whether this repo already has one like it. Follow what say tells you: reuse that file if there is one, with the path in writeAs. If you do add the file, save it where ifNew says.
 
 Before typing a colour value into code, call find_colour on the same server with the value and what it is for. Write the name in writeAs when there is one, the way the line in like does. Before you finish work that touched colours, run \`pigmento check\` (\`npx -y pigmento check\` where it isn't installed) and look at what it lists.
 ${END}`;

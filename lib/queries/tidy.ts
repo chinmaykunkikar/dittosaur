@@ -8,9 +8,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
+import { apiGet, apiPost } from "@/lib/queries/client";
 import { useExplorerStore } from "@/lib/store";
 import { type Choice, type CopySet, statusOf, withChoice } from "@/lib/tidy/status";
-import { apiGet, apiPost } from "./client";
 import { qk } from "./keys";
 
 type Chosen = { set: CopySet; choice: Choice };

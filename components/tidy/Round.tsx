@@ -71,7 +71,7 @@ export function Round(props: Props) {
             title={copy.path}
             onClick={() => onPick(copy.path)}
             className={cn(
-              "group flex cursor-pointer flex-col bg-sunken px-4 text-left will-change-transform aria-checked:bg-surface aria-checked:inset-ring-3 aria-checked:inset-ring-accent aria-checked:outline-none",
+              "group press flex cursor-pointer flex-col bg-sunken px-4 text-left will-change-transform aria-checked:bg-surface aria-checked:inset-ring-3 aria-checked:inset-ring-accent aria-checked:outline-none",
               many ? "pt-4 pb-3.5" : "pt-5 pb-4 phone:pt-7 low:phone:pt-4.5",
             )}
           >
@@ -107,7 +107,7 @@ export function Round(props: Props) {
         </span>
         {canUndo ? (
           <button type="button" onClick={onUndo} className="cursor-pointer hover:text-text">
-            Undo the last one
+            Undo
             <Key>⌫</Key>
           </button>
         ) : null}

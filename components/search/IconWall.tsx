@@ -1,7 +1,9 @@
 "use client";
 
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
 import type { Kind } from "@/lib/match/kind";
+import { prefersCalm } from "@/lib/motion";
 import type { Item } from "@/lib/search/stock";
 import { usesText } from "@/lib/search/wording";
 import { tileColumns } from "@/lib/wall/layout";
@@ -54,8 +56,7 @@ export function IconWall({
       lens: lens.current as HTMLDivElement,
       glass: glass.current as HTMLCanvasElement,
     };
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const engine = new Wall({ parts, items, calm, onHover: setHovered });
+    const engine = new Wall({ parts, items, calm: prefersCalm(), onHover: setHovered });
     wall.current = engine;
     onColumns(tileColumns(parts.scroll.clientWidth));
     const watch = new ResizeObserver(() => {
@@ -109,7 +110,7 @@ export function IconWall({
               const item = wall.current?.itemAt(e.clientX, e.clientY);
               if (item) onPick(item);
             }}
-            className="block transition-opacity duration-200 ease-linear outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[dim=true]:opacity-13"
+            className="block transition-opacity duration-200 ease-linear outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[dim=true]:opacity-13 data-[away=true]:opacity-0 data-away:transition-none"
           />
           <canvas ref={lit} aria-hidden className={LIT} />
           <canvas ref={spare} aria-hidden className={LIT} />
@@ -136,7 +137,12 @@ type HoverLineProps = { kind: Kind; item: Item | null; ready: boolean };
 
 function HoverLine({ kind, item, ready }: HoverLineProps) {
   return (
-    <p className="absolute inset-x-0 bottom-0 hidden h-9 items-center gap-3 whitespace-nowrap border-t border-border bg-surface px-5 text-sm text-text-3 phone:flex">
+    <p
+      className={cn(
+        "absolute inset-x-0 bottom-0 hidden h-9 items-center gap-3 whitespace-nowrap border-t border-border bg-surface px-5 text-sm text-text-3 phone:flex",
+        item && "z-12",
+      )}
+    >
       {item ? (
         <>
           <strong className="font-bold text-text">{item.name}</strong>

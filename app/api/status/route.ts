@@ -1,4 +1,4 @@
-import { indexerEvents, type StageEvent } from "@/lib/indexer/events";
+import { eventsSoFar, indexerEvents, type StageEvent } from "@/lib/indexer/events";
 
 export function GET(req: Request) {
   const emitter = indexerEvents();
@@ -17,6 +17,7 @@ export function GET(req: Request) {
           /* closed */
         }
       };
+      eventsSoFar().forEach(handler);
       emitter.on("event", handler);
       heartbeat = setInterval(() => {
         try {

@@ -1,14 +1,13 @@
 import type { Near, PictureMatch } from "@/lib/match/find";
 import type { Kind } from "@/lib/match/kind";
-import { fileNameIn, nameParts } from "@/lib/match/words";
 import {
+  type Found,
   type Item,
   type Meaning,
   otherStyles,
   type Stock,
   type Stocks,
-  sameMeaning,
-  searchNames,
+  search,
   shareWord,
   similarNames,
 } from "./stock";
@@ -87,40 +86,55 @@ export function layOut(view: View, kind: Kind, shared: Context): Laid {
   return layOutCheck(view.check, context);
 }
 
+function searchGroups(text: string, found: Found, columns: number): Draft[] {
+  const { whole, starts, inside, alike, spelled } = found;
+  const sameThing = { title: "Similar meaning", items: alike, most: columns * 2, ranked: true };
+  if (whole.length === 0 && alike.length > 0) {
+    return [sameThing, { title: `Starts with “${spelled ?? text}”`, items: starts }];
+  }
+  const named = [...whole, ...starts];
+  if (named.length > 0) return [{ title: "", items: named }, sameThing];
+  return [{ title: `“${text}” inside another word`, items: inside }];
+}
+
+function searchTitle(text: string, { whole, starts, alike, spelled }: Found): string {
+  if (spelled) return `No file is named “${text}”. Did you mean “${spelled}”?`;
+  const isNamed = whole.length > 0 || (starts.length > 0 && alike.length === 0);
+  return isNamed ? `Named “${text}”` : `No file is named “${text}”`;
+}
+
+const countShown = (groups: Group[]) => groups.reduce((sum, { items }) => sum + items.length, 0);
+
 function layOutSearch(
   { text, within }: Extract<View, { type: "search" }>,
   { stock, stocks, kind, meanings, columns }: Local,
 ): Laid {
-  const among = within ? filtered(stock, within) : stock.items;
-  const found = searchNames(text, among);
-  const first = found[0] ?? null;
+  const lookIn = (among: Item[]) => {
+    const found = search(text, among, meanings);
+    return { found, groups: distinct(searchGroups(text.trim(), found, columns), MANY) };
+  };
+  const { found, groups } = lookIn(within ? filtered(stock, within) : stock.items);
   const other = kind === "icon" ? "picture" : "icon";
-  const elsewhere = searchNames(text, stocks[other].items).length;
-  const counts = { [kind]: found.length, [other]: elsewhere } as Record<Kind, number>;
-  if (found.length > MANY) {
-    return { keep: new Set(found), groups: null, first, count: found.length, found: counts };
+  const elsewhere = countShown(lookIn(stocks[other].items).groups);
+  const countsFor = (count: number) =>
+    ({ [kind]: count, [other]: elsewhere }) as Record<Kind, number>;
+  const named = [...found.whole, ...found.starts];
+  const mark = found.words[0];
+  if (named.length > MANY) {
+    const count = named.length;
+    const first = named[0] ?? null;
+    return { keep: new Set(named), groups: null, first, count, found: countsFor(count), mark };
   }
-  const groups = distinct(
-    [
-      { title: "", items: found },
-      {
-        title: "Similar meaning",
-        items: sameMeaning(text, among, meanings),
-        most: columns * 2,
-        ranked: true,
-      },
-    ],
-    MANY,
-  );
-  const place = within ? `, ${FILTER_LABELS[within]} only` : "";
+  const count = countShown(groups);
+  const isGuess = named.length + found.alike.length === 0;
   return {
     keep: new Set(),
     groups,
-    first: groups[0]?.items[0] ?? null,
-    count: found.length,
-    found: counts,
-    title: `${found.length > 0 ? "Named" : "Nothing named"} “${text}”${place}`,
-    mark: nameParts(fileNameIn(text))[0],
+    first: isGuess ? null : (groups[0]?.items[0] ?? null),
+    count,
+    found: countsFor(count),
+    title: `${searchTitle(text.trim(), found)}${within ? `, ${FILTER_LABELS[within]} only` : ""}`,
+    mark,
   };
 }
 

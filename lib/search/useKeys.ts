@@ -5,12 +5,15 @@ import type { Wall } from "@/lib/wall/wall";
 import type { Item, Stock } from "./stock";
 import type { Search } from "./useSearch";
 
-const WAYS: Record<string, [number, number]> = {
+export const WAYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
 };
+
+const OPEN_LAYERS =
+  "[role=dialog]:not([data-state=closed]),[role=menu]:not([data-state=closed]),[data-tidy],[data-colours]";
 
 type Spot = { item: Item; x: number; y: number };
 
@@ -32,14 +35,18 @@ function tileSpots(stock: Stock): Spot[] {
   });
 }
 
-function wallSpots(stock: Stock, wall: Wall, keep: Set<Item> | null): Spot[] {
+export function wallSpots(stock: Stock, wall: Wall, keep: Set<Item> | null): Spot[] {
   const { x, y } = wall.layout;
   return stock.items
     .filter((item) => !keep || keep.has(item))
     .map((item) => ({ item, x: x[item.index] ?? 0, y: y[item.index] ?? 0 }));
 }
 
-function stepFrom(from: Item | null, spots: Spot[], [ax, ay]: [number, number]): Item | null {
+export function stepFrom(
+  from: Item | null,
+  spots: Spot[],
+  [ax, ay]: [number, number],
+): Item | null {
   const here = spots.find((s) => s.item === from);
   if (!here) return null;
   let best: Item | null = null;
@@ -103,7 +110,7 @@ export function useKeys(options: Options): void {
       if (e.defaultPrevented) return;
       const { field } = latest.current;
       const on = document.activeElement as HTMLElement;
-      if (document.querySelector("[role=dialog],[role=menu],[data-tidy],[data-colours]")) return;
+      if (document.querySelector(OPEN_LAYERS)) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         field.current?.focus();
