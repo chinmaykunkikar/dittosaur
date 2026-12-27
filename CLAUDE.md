@@ -261,6 +261,7 @@ The page runs in the background, one per `DITTOSAUR_HOME`. `page.json` there hol
 - It runs the real page, search and matcher. `site/next.config.ts` swaps three modules for stand-ins in `site/demo`: the API client, the preview address and the project menu. When you add an API route that the page needs, add its answer to `site/demo/client.ts`.
 - The data is real: `pnpm site:demo <checkout>` indexes Ghost (MIT, SVG files only) and writes `site/public/demo`, the six sample answers and the agent's answer. Counts on the page come from that data, so don't type numbers into the copy.
 - The landing page names Ghost once, in the footer's credit. Everywhere else it says "the project" or "this project", because visitors don't know Ghost and the page isn't about it. The full demo at `/try/` shows the name, as the app does for any project.
+- It is on Cloudflare Pages, uploaded by hand: `SITE_URL=https://dittosaur.pages.dev pnpm site:build`, then `npx wrangler pages deploy site/out --project-name dittosaur --branch master`. Another branch name makes a preview, not the live site.
 - Say only what the code does. Never use private repos, or n8n (its licence isn't open source), in screenshots or examples.
 
 ## Commands
