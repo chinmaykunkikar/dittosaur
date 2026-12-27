@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { formatBytes } from "@/lib/time";
+import { sizeText } from "@/lib/search/wording";
 
 export type Half = {
   title: string;
@@ -10,11 +10,6 @@ export type Half = {
   height: number | null;
   size?: number;
 };
-
-function facts({ width, height, size }: Half): string {
-  const sides = width && height ? `${width} × ${height}` : "";
-  return [sides, size ? formatBytes(size) : ""].filter(Boolean).join(", ");
-}
 
 export function SideBySide({ halves }: { halves: Half[] }) {
   return (
@@ -39,7 +34,7 @@ export function SideBySide({ halves }: { halves: Half[] }) {
             {half.title}
             <span className="mt-0.5 block truncate text-xs font-medium">{half.name}</span>
             <span className="block text-xs font-medium text-text-3 tabular-nums">
-              {facts(half)}
+              {sizeText(half)}
             </span>
           </figcaption>
         </figure>

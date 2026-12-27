@@ -1,6 +1,7 @@
 import type { PictureMatch } from "@/lib/match/find";
 import type { Kind } from "@/lib/match/kind";
 import type { Place } from "@/lib/match/place";
+import { formatBytes } from "@/lib/time";
 import type { Item } from "./stock";
 import type { Group } from "./views";
 
@@ -116,6 +117,18 @@ export function problemText(problem: string, project: string): string {
     return "That file couldn’t be read as a picture. Try an SVG, PNG, JPG, WebP or GIF.";
   }
   return "Dittosaur couldn’t check that picture. Is it still running? Try again.";
+}
+
+type Size = { width: number | null; height: number | null; size?: number };
+
+export function sizeText({ width, height, size }: Size): string {
+  const sides = width && height ? `${width} × ${height}` : "";
+  return [sides, size ? formatBytes(size) : ""].filter(Boolean).join(", ");
+}
+
+export function specsText(item: Size & Pick<Item, "name">): string {
+  const format = item.name.slice(item.name.lastIndexOf(".") + 1).toUpperCase();
+  return [format, sizeText(item)].filter(Boolean).join(", ");
 }
 
 type Uses = Pick<Item, "uses" | "maybe"> & { isCounted?: boolean };

@@ -15,6 +15,7 @@ import type { Thumbs } from "./thumbs";
 
 const MOST_PIXELS = 16_000_000;
 const MANY_FLYING = 500;
+const BLANK_UNDER_TILES = 22;
 
 export type WallParts = {
   scroll: HTMLElement;
@@ -64,6 +65,7 @@ export class Wall {
   private keep: Set<Item> | null = null;
   private marked: Item | null = null;
   private lens: Lens = restingLens();
+  private covered = 0;
   private pointer: { x: number; y: number } | null = null;
   private seenFrom: number;
   private frame = 0;
@@ -298,9 +300,17 @@ export class Wall {
     this.stir();
   }
 
+  cover(height: number): void {
+    this.covered = height;
+    if (this.hovered) this.look(this.hovered);
+  }
+
   private look(item: Item): void {
     if (this.lens.index !== item.index) this.onHover(item);
-    this.lens = aimLens(this.layout, this.lens, item.index);
+    const { scrollTop, clientHeight } = this.parts.scroll;
+    const top = scrollTop + Math.max(0, this.covered - BLANK_UNDER_TILES);
+    const seen = { top, bottom: scrollTop + clientHeight };
+    this.lens = aimLens(this.layout, this.lens, item.index, seen);
     this.stir();
   }
 
@@ -317,9 +327,11 @@ export class Wall {
     this.lens = lens;
     this.parts.lens.dataset.on = String(lens.grow > 0);
     if (lens.grow > 0) {
+      const scrolled = this.parts.scroll.scrollTop;
       paintLens(this.layout, lens, {
         canvas: this.parts.glass,
-        scrolled: this.parts.scroll.scrollTop,
+        scrolled,
+        hidden: this.covered > 0 ? scrolled + this.covered : 0,
         ink: this.ink,
         paper: this.paper,
         theirs: this.theirs,

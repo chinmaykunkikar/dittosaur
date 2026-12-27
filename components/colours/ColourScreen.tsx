@@ -3,6 +3,7 @@
 import { type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ProjectMenu } from "@/components/search/ProjectMenu";
 import { Wordmark } from "@/components/Wordmark";
+import { cn } from "@/lib/cn";
 import { holdsColour, valueIn } from "@/lib/colour/ask";
 import { openBook } from "@/lib/colour/book";
 import type { Palette } from "@/lib/colour/palette";
@@ -39,6 +40,8 @@ const buttonsIn = (panel: HTMLElement | null) => [
   ...(panel?.querySelectorAll<HTMLElement>("button") ?? []),
 ];
 
+const WAY = "flex cursor-pointer items-center px-5 hover:bg-sunken phone:px-6";
+
 export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTidy }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -60,7 +63,12 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
   const standing = book.colours.filter(({ hex }) => !merges.has(hex));
   const value = view.type === "answer" ? valueIn(text) : null;
 
-  useColourKeys({ root, field, onBack: back });
+  const goHome = () => {
+    type("");
+    field.current?.focus();
+  };
+
+  useColourKeys({ root, field, onHome: goHome });
   usePastedText((pasted, inField) => {
     if (inField && !holdsColour(pasted)) return false;
     type(pasted);
@@ -136,14 +144,17 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
       </main>
       <aside className="flex h-[46dvh] min-h-0 flex-col border-t border-border bg-sunken phone:h-auto phone:border-t-0 phone:border-l">
         {trail.length > 1 ? (
-          <button
-            type="button"
-            onClick={back}
-            className="flex h-11 flex-none cursor-pointer items-center justify-between border-b border-border bg-surface px-5 text-sm font-semibold hover:bg-sunken phone:px-6"
-          >
-            {trail.length > 2 ? "Back" : "All colours"}
-            <Key>esc</Key>
-          </button>
+          <div className="flex h-11 flex-none border-b border-border bg-surface text-sm font-semibold">
+            {trail.length > 2 ? (
+              <button type="button" onClick={back} className={WAY}>
+                Back
+              </button>
+            ) : null}
+            <button type="button" onClick={goHome} className={cn(WAY, "flex-1 justify-between")}>
+              All colours
+              <Key>esc</Key>
+            </button>
+          </div>
         ) : null}
         <section
           key={screen}

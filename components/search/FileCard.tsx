@@ -4,9 +4,8 @@ import type { UsageRow } from "@/lib/db/queries/stock";
 import { useUsages } from "@/lib/queries/stock";
 import type { Item } from "@/lib/search/stock";
 import { copiesOf } from "@/lib/search/views";
-import { maybeText, plural } from "@/lib/search/wording";
+import { maybeText, plural, specsText } from "@/lib/search/wording";
 import { type Status, statusOf } from "@/lib/tidy/status";
-import { formatBytes } from "@/lib/time";
 import { TextLink } from "../tidy/parts";
 import { CopyButton, CopyLink, LongPath } from "./CopyPath";
 import type { PanelProps } from "./Panel";
@@ -36,11 +35,7 @@ export function FileCard(props: Props) {
       <div className="px-5 pt-3.5 phone:px-6 phone:pt-4.5">
         <h3 className="text-xl font-bold wrap-anywhere">{item.name}</h3>
         <LongPath path={item.written} className="mt-1.5 text-2xs text-text-3" />
-        {item.kind === "picture" && item.width && item.height ? (
-          <p className="mt-1.5 text-sm text-text-3 tabular-nums">
-            {item.width} × {item.height}, {formatBytes(item.size)}
-          </p>
-        ) : null}
+        <p className="mt-1.5 text-sm text-text-3 tabular-nums">{specsText(item)}</p>
       </div>
       <div className="sticky bottom-0 z-1 flex gap-1.5 bg-sunken px-5 py-3 phone:px-6 phone:pt-3.5">
         <CopyButton path={item.written} {...copying} />

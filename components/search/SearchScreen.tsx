@@ -131,6 +131,13 @@ export function SearchScreen({ source, stocks }: Props) {
     requestAnimationFrame(focusField);
   };
   const { view, chosen } = scene;
+  const goHome = () => {
+    void search.open({ type: "all" });
+    focusField();
+  };
+  const deselect = () => {
+    if (view.type === "pick" && getSelection()?.type !== "Range") goHome();
+  };
   const place = view.type === "check" && !chosen ? view.check.match.place : null;
   useKeys({
     field,
@@ -205,6 +212,7 @@ export function SearchScreen({ source, stocks }: Props) {
                 void search.pick(item);
                 focusField();
               }}
+              onEmpty={deselect}
               onColumns={setColumns}
             />
             <canvas
@@ -233,10 +241,9 @@ export function SearchScreen({ source, stocks }: Props) {
                 }}
                 onShowKind={search.showKind}
                 checked={<Checked stock={stock} kind={scene.kind} reach={source.reach} />}
-                onHome={() => {
-                  void search.open({ type: "all" });
-                  focusField();
-                }}
+                onHome={goHome}
+                onEmpty={deselect}
+                onCover={(height) => wall.current?.cover(height)}
               />
             ) : null}
             {wantsColours && !isOnColours ? (

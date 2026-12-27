@@ -22,6 +22,8 @@ type Props = {
   onChoose: (item: Item) => void;
   onOpen: (item: Item) => void;
   onHome: () => void;
+  onEmpty: () => void;
+  onCover: (height: number) => void;
   onBack: () => void;
   onShowKind: (kind: Kind) => void;
   checked: ReactNode;
@@ -42,30 +44,38 @@ export class Matches extends Component<Props> {
 
   componentDidUpdate(before: Props, _state: unknown, spots: Spots | null) {
     if (spots) this.arrive(spots, before.scene.view === this.props.scene.view);
+    if (this.props.leaving) this.props.onCover(0);
   }
 
   private arrive(before: Spots, still = false) {
     const box = this.box.current;
     const room = box?.parentElement?.clientHeight;
     if (!box || !room) return;
-    const { columns, rowHeight, origin } = this.props;
+    const { columns, rowHeight, origin, onCover } = this.props;
     box.style.setProperty("--columns", String(columns));
     box.style.height = "";
     if (!still) box.scrollTop = 0;
     const rows = Math.ceil((box.scrollHeight - 14) / rowHeight);
-    box.style.height = `${Math.min(room, 14 + rows * rowHeight)}px`;
+    const height = Math.min(room, 14 + rows * rowHeight);
+    box.style.height = `${height}px`;
+    onCover(height);
     if (!still && !prefersCalm()) flyTiles(box, before, origin);
   }
 
   render() {
-    const { scene, leaving, checked, onChoose, onOpen, onShowKind } = this.props;
+    const { scene, leaving, checked, onChoose, onOpen, onShowKind, onEmpty } = this.props;
     const { laid, chosen } = scene;
     const groups = laid.groups ?? [];
     return (
+      // biome-ignore lint/a11y/useKeyWithClickEvents: Escape does the same from anywhere on the page
       <section
         ref={this.box}
         id="matches"
         aria-label="Matches"
+        onClick={(e) => {
+          const isControl = (e.target as Element).closest("button") !== null;
+          if (!isControl && e.detail < 2) onEmpty();
+        }}
         className={cn(
           "absolute inset-x-0 top-0 max-h-full overflow-auto bg-surface px-5 pb-2 [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:max-h-[calc(100%-2.25rem)]",
           leaving && "pointer-events-none opacity-0 transition-opacity duration-120",
@@ -120,7 +130,6 @@ function Section({ group, children }: { group: Group; children: ReactNode }) {
 
 function About({ scene, onChoose, onBack, onHome }: Props) {
   const { view, laid, trail } = scene;
-  const deep = trail.length > 1;
   const title = (
     <h1 className="min-w-0 truncate text-lg font-bold group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
       {laid.title}
@@ -147,14 +156,16 @@ function About({ scene, onChoose, onBack, onHome }: Props) {
       ) : null}
       {view.type === "pick" ? null : title}
       <div className="ml-auto flex flex-none">
-        {deep ? <Way label="Back" onClick={onBack} closes /> : null}
-        <Way label="All images" onClick={onHome} closes={!deep} />
+        {trail.length > 1 ? <Way label="Back" onClick={onBack} /> : null}
+        <Way label="All images" onClick={onHome} closes />
       </div>
     </div>
   );
 }
 
-function Way({ label, onClick, closes }: { label: string; onClick: () => void; closes: boolean }) {
+type WayProps = { label: string; onClick: () => void; closes?: boolean };
+
+function Way({ label, onClick, closes }: WayProps) {
   return (
     <button
       type="button"

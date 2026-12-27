@@ -10,6 +10,8 @@ const SETTLE = 55;
 const STRETCH = 0.2;
 const MOST_STRETCH = 0.16;
 
+export type Seen = { top: number; bottom: number };
+
 export type Lens = {
   on: boolean;
   index: number;
@@ -21,6 +23,7 @@ export type Lens = {
   toY: number;
   grow: number;
   swell: Map<number, number>;
+  seen: Seen;
 };
 
 export type Placed = { x: number; y: number; size: number };
@@ -46,6 +49,7 @@ export function restingLens(): Lens {
     toY: 0,
     grow: 0,
     swell: new Map(),
+    seen: { top: 0, bottom: Number.POSITIVE_INFINITY },
   };
 }
 
@@ -107,12 +111,26 @@ export function easeLens(
   return { lens: next, still: isStill(next) };
 }
 
-export function aimLens(layout: WallLayout, lens: Lens, index: number): Lens {
-  const edge = (layout.size * (1 + extraOf(layout)) * FRAME) / 2 + 2;
+function edgeOf(layout: WallLayout): number {
+  return (layout.size * (1 + extraOf(layout)) * FRAME) / 2 + 2;
+}
+
+function inSight(layout: WallLayout, y: number, { top, bottom }: Seen): number {
+  const edge = edgeOf(layout);
+  return clamp(y, top + edge, bottom - edge);
+}
+
+export function aimLens(
+  layout: WallLayout,
+  lens: Lens,
+  index: number,
+  seen: Seen = { top: 0, bottom: layout.height },
+): Lens {
+  const edge = edgeOf(layout);
   const toX = clamp(layout.x[index] ?? 0, edge, layout.width - edge);
-  const toY = clamp(layout.y[index] ?? 0, edge, layout.height - edge);
+  const toY = inSight(layout, layout.y[index] ?? 0, seen);
   const from = lens.grow > 0 ? lens : { ...lens, x: toX, y: toY, speedX: 0, speedY: 0 };
-  return { ...from, on: true, index, toX, toY };
+  return { ...from, on: true, index, toX, toY, seen };
 }
 
 function extraOf(layout: WallLayout): number {
@@ -125,7 +143,9 @@ export function lensReach({ stepX, stepY }: WallLayout): number {
 
 export function placeAround(layout: WallLayout, lens: Lens, index: number): Placed {
   const x = layout.x[index] ?? 0;
-  const y = layout.y[index] ?? 0;
+  const grown = lens.swell.get(index) ?? 0;
+  const rest = layout.y[index] ?? 0;
+  const y = rest + (inSight(layout, rest, lens.seen) - rest) * grown;
   const step = Math.min(layout.stepX, layout.stepY);
   const [dx, dy] = [x - lens.x, y - lens.y];
   const away = Math.max(Math.abs(dx), Math.abs(dy)) / step;
@@ -134,7 +154,7 @@ export function placeAround(layout: WallLayout, lens: Lens, index: number): Plac
   const room = (layout.size * (1 + extra) * FRAME) / 2 + layout.size / 2 - step;
   const aside = clamp(room, 0, step * 0.48);
   const push = away < 1 ? smooth(away * 2 - 1) : clamp(1 - (away - 1) / 4, 0, 1) ** 2;
-  const swell = (lens.swell.get(index) ?? 0) * (1 - away / REACH);
+  const swell = grown * (1 - away / REACH);
   const size = layout.size * (1 + extra * swell);
   const out = away > 0 ? (aside * push * lens.grow) / Math.hypot(dx, dy) : 0;
   const edge = (size * (1 + (FRAME - 1) * swell)) / 2 + 2;
@@ -164,6 +184,7 @@ function nearby(layout: WallLayout, lens: Lens): number[] {
 export type LensPaint = {
   canvas: HTMLCanvasElement;
   scrolled: number;
+  hidden: number;
   ink: string;
   paper: string;
   theirs: string;
@@ -193,17 +214,20 @@ export function paintLens(layout: WallLayout, lens: Lens, paint: LensPaint): voi
   pen.imageSmoothingQuality = "high";
   pen.clearRect(left, top, half * 2, half * 2);
 
-  const near = nearby(layout, lens);
+  const swellOf = (i: number) => lens.swell.get(i) ?? 0;
+  const near = nearby(layout, lens).filter(
+    (i) => swellOf(i) > 0 || (layout.y[i] ?? 0) >= paint.hidden,
+  );
   pen.fillStyle = paper;
   for (const i of near) {
     const x = (layout.x[i] ?? 0) - layout.stepX / 2 - 2;
     const y = (layout.y[i] ?? 0) - layout.stepY / 2 - 2;
     pen.fillRect(x, y, layout.stepX + 4, layout.stepY + 4);
   }
-  const swellOf = (i: number) => lens.swell.get(i) ?? 0;
   for (const i of near.sort((a, b) => swellOf(a) - swellOf(b))) {
     const at = placeAround(layout, lens, i);
     const marked = i === paint.marked;
+    if (swellOf(i) > 0) veil(pen, paper, { ...at, size: at.size * FRAME }, swellOf(i));
     if (marked) frame(pen, ink, at, [at.size * FRAME, at.size * FRAME]);
     else if (paint.lit(i) && i !== lens.index) frameMatch(pen, paint.theirs, at);
     paint.stamp(pen, i, at);
