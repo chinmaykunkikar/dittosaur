@@ -1,6 +1,6 @@
 {
   "name": "dittosaur",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "license": "MIT",
   "description": "Find out whether your project already has an icon before you add another. Runs on your computer.",
