@@ -252,7 +252,7 @@ The page runs in the background, one per `DITTOSAUR_HOME`. `page.json` there hol
 - `sharp`, `better-sqlite3` and `jiti` are never copied into `dist/app`; npm installs them for the user's machine. `jiti` finds its own files at run time, so bundling it breaks every project with a config file.
 - No dependency may need an install script: npm 12 blocks them, and `npx dittosaur` would not start.
 - `proxy.ts` refuses API requests from other websites and other hosts. Keep it: the API can read any project folder.
-- Nothing runs on GitHub for a PR or on `master`. Before publishing, run `node scripts/smoke.mjs <package.tgz>` and `node scripts/smoke.mjs --bundles bundles` by hand. Publish only when Chinmay says so.
+- GitHub runs no tests, neither for a PR nor on `master`; it only publishes the website. Before publishing the package, run `node scripts/smoke.mjs <package.tgz>` and `node scripts/smoke.mjs --bundles bundles` by hand. Publish only when Chinmay says so.
 
 ## The website
 
@@ -261,7 +261,7 @@ The page runs in the background, one per `DITTOSAUR_HOME`. `page.json` there hol
 - It runs the real page, search and matcher. `site/next.config.ts` swaps three modules for stand-ins in `site/demo`: the API client, the preview address and the project menu. When you add an API route that the page needs, add its answer to `site/demo/client.ts`.
 - The data is real: `pnpm site:demo <checkout>` indexes Ghost (MIT, SVG files only) and writes `site/public/demo`, the six sample answers and the agent's answer. Counts on the page come from that data, so don't type numbers into the copy.
 - The landing page names Ghost once, in the footer's credit. Everywhere else it says "the project" or "this project", because visitors don't know Ghost and the page isn't about it. The full demo at `/try/` shows the name, as the app does for any project.
-- It is on Cloudflare Pages, uploaded by hand: `SITE_URL=https://dittosaur.pages.dev pnpm site:build`, then `npx wrangler pages deploy site/out --project-name dittosaur --branch master`. Another branch name makes a preview, not the live site.
+- It is on Cloudflare Pages. Every push to `master` builds and uploads it (`.github/workflows/site.yml`), so a merge is live a few minutes later. Don't merge text about a feature before the release that has it. The workflow needs the repository secrets `CLOUDFLARE_API_TOKEN` (may edit Pages, nothing else) and `CLOUDFLARE_ACCOUNT_ID`. By hand: `SITE_URL=https://dittosaur.pages.dev pnpm site:build`, then `npx wrangler pages deploy site/out --project-name dittosaur --branch master`. Another branch name makes a preview, not the live site.
 - Say only what the code does. Never use private repos, or n8n (its licence isn't open source), in screenshots or examples.
 
 ## Commands

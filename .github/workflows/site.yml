@@ -1,0 +1,33 @@
+name: Website
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm site:build
+        env:
+          SITE_URL: https://dittosaur.pages.dev
+      - name: Upload to Cloudflare Pages
+        working-directory: ${{ runner.temp }}
+        run: npx --yes wrangler@4.177.0 pages deploy "$GITHUB_WORKSPACE/site/out" --project-name dittosaur --branch master --commit-hash "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
