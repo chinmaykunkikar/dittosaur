@@ -37,7 +37,7 @@ Frozen on 2026-12-27: fixes only. The Colours tab opens with "Paste a colour" an
 ## Colour
 
 - White paper, soft warm greys and near-black ink. The colour on screen comes from the project's own icons.
-- `yours` (orange) and `theirs` (blue) appear only in the icon overlay, in the dots that label it, in the mark (two squares, one in each ink, dark where they overlap) and in the two t's of the name, `Wordmark`. `theirs` also frames matches on the wall, because both mean "what the project has".
+- `yours` (orange) and `theirs` (blue) appear only in the icon overlay, in the dots that label it, in the mark (two dinosaurs, one in each ink, dark where they share a body) and in the two t's of the name, `Wordmark`. `theirs` also frames matches on the wall, because both mean "what the project has".
 - `accent` is ink. Use it for the chosen tile, the main button, a filter that is on, and focus.
 - The certain verdicts ("already has it", "very like it") sit on ink. The unsure ones ("may have it") sit on `sunken-2`. "No clear match" has no band.
 - `ok`, `warn` and `danger` are for indexing, merges and errors. Pair them with words, never colour alone.

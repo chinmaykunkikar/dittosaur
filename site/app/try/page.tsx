@@ -25,7 +25,7 @@ export default function TryPage() {
             className="flex flex-none items-center gap-2.5 py-3 font-semibold underline-offset-4 hover:underline"
           >
             <span className="bg-white p-1">
-              <Mark className="size-4" />
+              <Mark className="h-4 w-auto" />
             </span>
             What is Dittosaur?
           </Link>
