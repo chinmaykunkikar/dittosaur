@@ -1,6 +1,6 @@
-# Contributing to pigmento
+# Contributing to dittosaur
 
-Pigmento is a local-first developer tool. Contributions are welcome. This guide covers the workflow; the deeper engineering rules live in [`CLAUDE.md`](./CLAUDE.md) and the design system in [`DESIGN.md`](./DESIGN.md).
+Dittosaur is a local-first developer tool. Contributions are welcome. This guide covers the workflow; the deeper engineering rules live in [`CLAUDE.md`](./CLAUDE.md) and the design system in [`DESIGN.md`](./DESIGN.md).
 
 ## Prerequisites
 
@@ -12,11 +12,11 @@ Pigmento is a local-first developer tool. Contributions are welcome. This guide 
 ## Local setup
 
 ```sh
-git clone https://github.com/chinmaykunkikar/pigmento.git
-cd pigmento
+git clone https://github.com/chinmaykunkikar/dittosaur.git
+cd dittosaur
 pnpm install
-pnpm pigmento source add /path/to/some/repo
-pnpm pigmento index
+pnpm dittosaur source add /path/to/some/repo
+pnpm dittosaur index
 pnpm dev                              # http://localhost:9900
 ```
 
@@ -38,7 +38,7 @@ lib/
   tidy/             Sets of copies, line changes, text for the agent
   queries/          TanStack Query key factory + hooks
   store.ts          Zustand UI-only state
-scripts/pigmento.ts CLI entry (commander)
+scripts/dittosaur.ts CLI entry (commander)
 site/               The website, a static Next export (pnpm site:dev)
 ```
 
@@ -101,7 +101,7 @@ The body should explain the *why* if it isn't already obvious from the diff. Avo
 2. Sequence it in `lib/indexer/run.ts`, writing inside a `db.transaction()`.
 3. New columns: edit `lib/db/schema.ts`, then `pnpm db:generate`.
 4. Add any new query in `lib/db/queries/*.ts`.
-5. Run `pnpm pigmento index --full` against a real source to verify end-to-end.
+5. Run `pnpm dittosaur index --full` against a real source to verify end-to-end.
 
 ## Adding a new API route
 
@@ -115,13 +115,13 @@ The body should explain the *why* if it isn't already obvious from the diff. Avo
 - `pnpm typecheck && pnpm lint && pnpm test`
 - `pnpm dev` and walk through the screens you changed
 - For DB changes: `pnpm db:studio` and verify counts and indexes
-- For indexer changes: `pnpm pigmento index --full` against a real codebase
+- For indexer changes: `pnpm dittosaur index --full` against a real codebase
 
 Tests use a real SQLite database in a temp folder, not a mocked one. See `tests/helpers`.
 
 ## Reporting issues
 
-Open a GitHub issue with: what you expected, what happened, and the smallest repro you can give us. Logs from `pnpm pigmento status` or the indexer help. If it's a UI issue, a screenshot is worth more than a paragraph.
+Open a GitHub issue with: what you expected, what happened, and the smallest repro you can give us. Logs from `pnpm dittosaur status` or the indexer help. If it's a UI issue, a screenshot is worth more than a paragraph.
 
 ## Code of conduct
 

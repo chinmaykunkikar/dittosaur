@@ -119,7 +119,7 @@ export async function findColour(db: Db, source: Source, input: { colour: string
   }
   const palette = await paletteOf(db, source, loadConfig);
   if (!palette) {
-    return err("internal", "the colours could not be read", "run `pigmento index`, then retry");
+    return err("internal", "the colours could not be read", "run `dittosaur index`, then retry");
   }
   const answer = answerFor(openBook(palette), value.hex, value.alpha);
   if (answer) return ok(adviceFor(answer, value, source.label, input.job));

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { migrateUiState } from "@/lib/store";
 
 const ref = { assetId: 1, relPath: "icons/a.svg", name: "a.svg", size: 10, usageCount: 0 };
@@ -24,5 +24,21 @@ describe("saved UI state from older versions", () => {
 
   it("starts empty when nothing was saved", () => {
     expect(migrateUiState(undefined)).toEqual({ selectedSourceId: null, carried: null });
+  });
+
+  it("keeps the project chosen in Pigmento", async () => {
+    const saved = JSON.stringify({ state: { selectedSourceId: 7 }, version: 6 });
+    const kept = new Map([["pigmento:ui", saved]]);
+    const localStorage = {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => kept.set(key, value),
+      removeItem: (key: string) => kept.delete(key),
+    };
+    vi.stubGlobal("window", { localStorage });
+    vi.resetModules();
+    const { useExplorerStore } = await import("@/lib/store");
+    expect(useExplorerStore.getState().selectedSourceId).toBe(7);
+    expect([...kept.keys()]).toEqual(["dittosaur:ui"]);
+    vi.unstubAllGlobals();
   });
 });

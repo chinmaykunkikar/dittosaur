@@ -8,5 +8,5 @@ export function proxy(req: Request) {
   const site = req.headers.get("sec-fetch-site") ?? "none";
   const own = site === "same-origin" || site === "none";
   if (own && LOCAL_HOST.test(req.headers.get("host") ?? "")) return;
-  return fail("pigmento only answers its own page on this computer", 403);
+  return fail("dittosaur only answers its own page on this computer", 403);
 }

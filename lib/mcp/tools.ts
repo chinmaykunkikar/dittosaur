@@ -74,7 +74,7 @@ async function compare(db: Db, source: Source, buf: Buffer, name: string, topN: 
 
 function problem({ problem: code }: PictureProblem) {
   if (code === "empty-project") {
-    return err("not_indexed", "the index has no images", "run `pigmento index`, then retry");
+    return err("not_indexed", "the index has no images", "run `dittosaur index`, then retry");
   }
   const what = code === "blank" ? "the image is blank" : "the file could not be read as an image";
   return err("invalid_input", what, "check the file, or pass another one");

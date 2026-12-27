@@ -24,8 +24,8 @@ export function Words({ answers, first, sourceId }: Props) {
             Search with your own words.
           </h2>
           <p className="max-w-[48ch] text-lead text-pretty">
-            Type “bin” and you find kg-trash. Pigmento knows which words mean the same thing, and it
-            corrects typos.
+            Type “bin” and you find kg-trash. Dittosaur knows which words mean the same thing, and
+            it corrects typos.
           </p>
         </div>
         <search className="mt-12 block wide:mt-16">
@@ -106,7 +106,7 @@ function NoneNamed() {
       <a href="#ask" className="font-bold underline decoration-2 underline-offset-6">
         paste it at the top of the page
       </a>{" "}
-      and Pigmento compares the shape. That works without a name.
+      and Dittosaur compares the shape. That works without a name.
     </p>
   );
 }

@@ -31,8 +31,8 @@ export function Start() {
             <h3 className="text-xl font-bold">For your agent</h3>
             <Command command={AGENT_COMMAND} className={`${ON_INK} mt-5`} />
             <p className="mt-3 max-w-[52ch] text-md text-pretty text-white/85">
-              Adds Pigmento to Claude Code. Any other agent that speaks MCP can start the same
-              server with <code className="font-mono text-sm">npx -y pigmento mcp</code>.
+              Adds Dittosaur to Claude Code. Any other agent that speaks MCP can start the same
+              server with <code className="font-mono text-sm">npx -y dittosaur mcp</code>.
             </p>
             <Command command={NOTE_COMMAND} className={`${ON_INK} mt-6`} />
             <p className="mt-3 max-w-[52ch] text-md text-pretty text-white/85">

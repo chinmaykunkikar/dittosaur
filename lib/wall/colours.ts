@@ -1,5 +1,7 @@
 import type { PaletteColour } from "@/lib/colour/palette";
+import { token } from "./token";
 import { type Box, layOutColours } from "./treemap";
+import { writeWordmark } from "./wordmark";
 
 const MOVE_MS = 900;
 const FADE_MS = 260;
@@ -13,8 +15,6 @@ const SEAM = 0.5;
 const inOut = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 const out = (t: number) => 1 - (1 - t) ** 3;
 const part = (now: number, from: number, ms: number) => Math.min(1, Math.max(0, (now - from) / ms));
-const token = (name: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 const between = (a: Box, b: Box, t: number): Box => ({
   x: a.x + (b.x - a.x) * t,
@@ -239,7 +239,7 @@ export async function drawColours(colours: PaletteColour[], project: string): Pr
     pen.fillText(text, 1712, y, 628);
   };
   const whites = colours.filter((c) => c.family === "white").length;
-  write("pigmento", 118, "700 64px", ink, -2);
+  writeWordmark(pen, family, 1712);
   write(colours.length.toLocaleString("en"), 940, "700 300px", ink, -16);
   write(`${colours.length === 1 ? "colour" : "colours"} in ${project}`, 1044, "700 80px", ink, -3);
   if (whites > 1) write(`${whites} of them are white.`, 1150, "500 48px", soft);

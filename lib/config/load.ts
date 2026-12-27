@@ -4,7 +4,7 @@ import { createJiti } from "jiti";
 import { ProjectError } from "@/lib/projects";
 import { type Config, ConfigSchema } from "./schema";
 
-const NAMES = ["pigmento.config.ts", "pika.config.ts"];
+const NAMES = ["dittosaur.config.ts", "pigmento.config.ts", "pika.config.ts"];
 
 const configIn = (folder: string) =>
   NAMES.map((name) => resolve(folder, name)).find((path) => existsSync(path));
@@ -24,7 +24,7 @@ const isTrusted = (path: string) => [0, process.getuid?.()].includes(lstatSync(p
 export async function loadOwnConfig(projectRoot: string): Promise<Config> {
   const path = configIn(projectRoot);
   if (path && !(isTrusted(projectRoot) && isTrusted(path))) {
-    throw new ProjectError(`${path} belongs to another account, so Pigmento won’t run it.`);
+    throw new ProjectError(`${path} belongs to another account, so Dittosaur won’t run it.`);
   }
   return loadConfig(projectRoot);
 }

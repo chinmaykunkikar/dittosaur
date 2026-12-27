@@ -6,7 +6,7 @@ type Entry = { ask: string; answer: ReactNode };
 const entries = ({ drawings, fromPackage }: Props): Entry[] => [
   {
     ask: "What can’t it see?",
-    answer: `Icons that are drawn inside a component, and icons that come from a package such as lucide-react. It only compares files, but it counts what it left out: in the project on this page, ${drawings} code files draw their own SVG and ${fromPackage} use lucide-react, and Pigmento says so next to its answer.`,
+    answer: `Icons that are drawn inside a component, and icons that come from a package such as lucide-react. It only compares files, but it counts what it left out: in the project on this page, ${drawings} code files draw their own SVG and ${fromPackage} use lucide-react, and Dittosaur says so next to its answer.`,
   },
   {
     ask: "How far can I trust a match?",
@@ -16,7 +16,7 @@ const entries = ({ drawings, fromPackage }: Props): Entry[] => [
   {
     ask: "Can I delete the files with no reference?",
     answer:
-      "Check them first. Pigmento found no line that leads to them, but code can build a path from pieces, and files such as favicons are loaded by their location. You get a list, with instructions for your agent to check each file.",
+      "Check them first. Dittosaur found no line that leads to them, but code can build a path from pieces, and files such as favicons are loaded by their location. You get a list, with instructions for your agent to check each file.",
   },
   {
     ask: "Does it only work with SVG?",

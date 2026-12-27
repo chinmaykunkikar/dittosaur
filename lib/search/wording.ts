@@ -26,7 +26,7 @@ export function matchHeadline(match: PictureMatch, project: string, hasNearest: 
       "Yours touches the edge of the picture, so part of it may be missing. Copy it again with some space around it.";
     return { title, tone, note: again };
   }
-  const readPart = match.part ? " Pigmento left out what was next to your icon." : "";
+  const readPart = match.part ? " Dittosaur left out what was next to your icon." : "";
   return { title, tone, note: `${note}${readPart}` };
 }
 
@@ -115,7 +115,7 @@ export function problemText(problem: string, project: string): string {
   if (problem === "unreadable") {
     return "That file couldn’t be read as a picture. Try an SVG, PNG, JPG, WebP or GIF.";
   }
-  return "Pigmento couldn’t check that picture. Is it still running? Try again.";
+  return "Dittosaur couldn’t check that picture. Is it still running? Try again.";
 }
 
 type Uses = Pick<Item, "uses" | "maybe"> & { isCounted?: boolean };

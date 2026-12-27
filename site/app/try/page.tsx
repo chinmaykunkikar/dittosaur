@@ -9,7 +9,7 @@ import { Demo } from "@/site/demo/Demo";
 export const metadata: Metadata = {
   title: "Demo",
   description:
-    "Pigmento’s own page, running in your browser on the SVG files of Ghost, an open source blogging app. What you paste stays in the browser.",
+    "Dittosaur’s own page, running in your browser on the SVG files of Ghost, an open source blogging app. What you paste stays in the browser.",
 };
 
 export default function TryPage() {
@@ -25,12 +25,12 @@ export default function TryPage() {
             className="flex flex-none items-center gap-2.5 py-3 font-semibold underline-offset-4 hover:underline"
           >
             <span className="bg-white p-1">
-              <Mark className="size-4" />
+              <Mark className="h-4 w-auto" />
             </span>
-            What is Pigmento?
+            What is Dittosaur?
           </Link>
           <p className="hidden min-w-0 flex-1 truncate wide:block">
-            Pigmento on{" "}
+            Dittosaur on{" "}
             <a href={GHOST} className="underline underline-offset-3">
               Ghost
             </a>

@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Wordmark } from "@/components/Wordmark";
 import { cn } from "@/lib/cn";
 import { holdsColour } from "@/lib/colour/ask";
 import type { Source } from "@/lib/db/schema";
@@ -182,7 +183,7 @@ export function SearchScreen({ source, stocks }: Props) {
           onFilter={search.toggleFilter}
         />
         <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
-          pigmento
+          <Wordmark />
         </p>
         <main className="flex min-h-0 min-w-0 flex-col bg-surface">
           <KindTabs
@@ -335,9 +336,9 @@ type NoticeProps = { count: number; project: string; ready: boolean; failed: boo
 function Notice({ count, project, ready, failed }: NoticeProps) {
   let text: string | null = null;
   if (count === 0) {
-    text = `No images in ${project} yet. Pigmento looks for SVG, PNG, JPG, WebP and GIF files.`;
+    text = `No images in ${project} yet. Dittosaur looks for SVG, PNG, JPG, WebP and GIF files.`;
   } else if (failed) {
-    text = "The images couldn’t be loaded. Check that Pigmento is still running, then reload.";
+    text = "The images couldn’t be loaded. Check that Dittosaur is still running, then reload.";
   } else if (!ready) {
     text = `Loading ${plural(count, "image")}…`;
   }

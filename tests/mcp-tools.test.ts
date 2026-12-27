@@ -186,8 +186,8 @@ describe("find_similar_asset without a file", () => {
     const r = await findSimilarAsset(t.db, source, { name: "croissant" });
     expect(r).toMatchObject({ verdict: "none", matches: [], ifNew: null });
     if (r.ok) {
-      expect(r.say).toContain("Pigmento checked 2 icon files and 0 pictures.");
-      expect(r.say).toContain("1 code file uses lucide-react. Pigmento can’t compare those.");
+      expect(r.say).toContain("Dittosaur checked 2 icon files and 0 pictures.");
+      expect(r.say).toContain("1 code file uses lucide-react. Dittosaur can’t compare those.");
     }
   });
 

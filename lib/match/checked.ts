@@ -16,5 +16,5 @@ export function uncheckedText(reach: Reach | null): string | null {
   if (found.length === 0) return null;
   const last = found.length > 1 ? ` and ${found.at(-1)}` : "";
   const list = `${(last ? found.slice(0, -1) : found).join(", ")}${last}`;
-  return `${list}. Pigmento can’t compare those.`;
+  return `${list}. Dittosaur can’t compare those.`;
 }

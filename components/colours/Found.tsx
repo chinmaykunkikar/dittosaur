@@ -127,7 +127,7 @@ export function MissingCard({ colours, name }: { colours: Colours; name: string 
         <code>{name}</code>
       </Title>
       <About>
-        {`${asks} for it, and Pigmento found nothing that defines it. Unless something sets it at run time, the browser skips the colour and falls back to whatever is around it.`}
+        {`${asks} for it, and Dittosaur found nothing that defines it. Unless something sets it at run time, the browser skips the colour and falls back to whatever is around it.`}
       </About>
       {closest ? (
         <>

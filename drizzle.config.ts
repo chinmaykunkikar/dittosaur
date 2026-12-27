@@ -1,13 +1,13 @@
 import { join } from "node:path";
 import { defineConfig } from "drizzle-kit";
-import { pigmentoHome } from "./lib/home";
+import { dittosaurHome } from "./lib/home";
 
 export default defineConfig({
   schema: "./lib/db/schema.ts",
   out: "./lib/db/migrations",
   dialect: "sqlite",
   dbCredentials: {
-    url: join(pigmentoHome(), "pigmento.db"),
+    url: join(dittosaurHome(), "dittosaur.db"),
   },
   verbose: true,
   strict: true,

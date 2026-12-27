@@ -4,10 +4,10 @@ import { createRequire } from "node:module";
 // because a bundled dist/cli.js can't read ../package.json at the depth the source
 // tree assumes. In dev (tsx, unbundled) the global is absent, so read it off the
 // repo root: this file lives at <root>/lib/version.ts.
-declare const __PIGMENTO_VERSION__: string | undefined;
+declare const __DITTOSAUR_VERSION__: string | undefined;
 
 function readVersion(): string {
-  if (typeof __PIGMENTO_VERSION__ === "string") return __PIGMENTO_VERSION__;
+  if (typeof __DITTOSAUR_VERSION__ === "string") return __DITTOSAUR_VERSION__;
   const pkg = createRequire(import.meta.url)("../package.json") as { version: string };
   return pkg.version;
 }

@@ -6,7 +6,7 @@ import { scan } from "@/lib/indexer/scan";
 
 let root = "";
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), "pigmento-scan-"));
+  root = await mkdtemp(join(tmpdir(), "dittosaur-scan-"));
   await Promise.all(["a.svg", "b.png", "c.txt"].map((name) => writeFile(join(root, name), "x")));
 });
 afterAll(() => rm(root, { recursive: true, force: true }));

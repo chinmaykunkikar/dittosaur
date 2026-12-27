@@ -82,7 +82,7 @@ function missingBrief(project: string, book: Book, skipped: Set<string>): string
   return [
     `# Fix colour names that nothing defines in ${project}`,
     "",
-    "The code uses these names, but Pigmento found no place that defines them. The browser then ignores the line without an error. Find out what each one should be, and fix it.",
+    "The code uses these names, but Dittosaur found no place that defines them. The browser then ignores the line without an error. Find out what each one should be, and fix it.",
     "",
     ...section("## Rules\n", [
       "- Read AGENTS.md, CLAUDE.md or CONTRIBUTING.md first if the project has them, and work on a new branch.",
@@ -129,7 +129,7 @@ function idleBrief(project: string, { idle }: Book, skipped: Set<string>): strin
   return [
     `# Check colour names with no reference in ${project}`,
     "",
-    "Pigmento found no line that uses the names below. That doesn't prove nothing does. Don't delete anything until I say so.",
+    "Dittosaur found no line that uses the names below. That doesn't prove nothing does. Don't delete anything until I say so.",
     "",
     ...section("## What to check\n", [
       "- Search the whole repository for each name, and for names put together from pieces.",

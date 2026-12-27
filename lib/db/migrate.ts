@@ -9,7 +9,7 @@ function findMigrations(): string {
     resolve(process.cwd(), "lib/db/migrations"),
   ].find((path) => path && existsSync(path));
   if (!folder)
-    throw new Error("pigmento can't find its database migrations; run it from its own folder");
+    throw new Error("dittosaur can't find its database migrations; run it from its own folder");
   return folder;
 }
 

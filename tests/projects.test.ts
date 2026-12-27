@@ -17,7 +17,7 @@ let dir: string;
 
 beforeEach(() => {
   t = createTestDb();
-  dir = mkdtempSync(join(tmpdir(), "pigmento-projects-"));
+  dir = mkdtempSync(join(tmpdir(), "dittosaur-projects-"));
 });
 
 afterEach(() => {
@@ -72,14 +72,21 @@ describe("project settings", () => {
   it("works without a settings file, and reads the project's own when there is one", async () => {
     expect((await loadConfig(dir)).extensions).toContain("svg");
     writeFileSync(
-      join(dir, "pigmento.config.ts"),
+      join(dir, "dittosaur.config.ts"),
       'import type { Config } from "./anywhere";\nexport default { extensions: ["png"] } satisfies Partial<Config>;\n',
     );
     expect((await loadConfig(dir)).extensions).toEqual(["png"]);
   });
 
+  it("still reads the settings file from before the new name", async () => {
+    writeFileSync(join(dir, "pigmento.config.ts"), 'export default { extensions: ["gif"] };\n');
+    expect((await loadConfig(dir)).extensions).toEqual(["gif"]);
+    writeFileSync(join(dir, "dittosaur.config.ts"), 'export default { extensions: ["png"] };\n');
+    expect((await loadConfig(dir)).extensions).toEqual(["png"]);
+  });
+
   it.skipIf(!process.getuid)("doesn't let the page run a file from another account", async () => {
-    writeFileSync(join(dir, "pigmento.config.ts"), 'export default { extensions: ["png"] };\n');
+    writeFileSync(join(dir, "dittosaur.config.ts"), 'export default { extensions: ["png"] };\n');
     expect((await loadOwnConfig(dir)).extensions).toEqual(["png"]);
     const me = vi.spyOn(process, "getuid").mockReturnValue(424_242);
     await expect(loadOwnConfig(dir)).rejects.toThrow("belongs to another account");
@@ -103,7 +110,7 @@ describe("who can use the page's API", () => {
 
 describe.skipIf(process.platform === "win32")("files agents save in /tmp", () => {
   it("are accepted even when the system temp folder is somewhere else", async () => {
-    const spot = mkdtempSync("/tmp/pigmento-agent-");
+    const spot = mkdtempSync("/tmp/dittosaur-agent-");
     try {
       const source = openProject(t.db, dir);
       const result = await findSimilarAsset(t.db, source, { path: join(spot, "new.svg") });

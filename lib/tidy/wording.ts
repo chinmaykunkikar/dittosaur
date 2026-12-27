@@ -34,7 +34,7 @@ export function goText(files: number, lines: number, open = 0): [string, string]
 export function openText(open: number, more: boolean): string {
   const names = either(open, "line names", "lines name");
   const them = either(open, "it", "them");
-  return `${upper(counted(open))} ${more ? "more " : ""}${names} the file, but Pigmento can’t tell which copy. Your agent will check ${them}.`;
+  return `${upper(counted(open))} ${more ? "more " : ""}${names} the file, but Dittosaur can’t tell which copy. Your agent will check ${them}.`;
 }
 
 export function bestText(sets: CopySet[]): string {

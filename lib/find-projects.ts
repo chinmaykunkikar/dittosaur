@@ -31,6 +31,7 @@ const MARKS = new Set([
   "build.gradle.kts",
   "composer.json",
   "deno.json",
+  "dittosaur.config.ts",
   "go.mod",
   "mix.exs",
   "package.json",

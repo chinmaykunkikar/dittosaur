@@ -43,7 +43,7 @@ const PROBLEMS: Record<Problem, string> = {
 const program = new Command();
 
 program
-  .name("pigmento")
+  .name("dittosaur")
   .description("Find out whether your project already has an icon")
   .version(version);
 
@@ -64,7 +64,7 @@ program
   .action(async (opts: { full: boolean }) => {
     const db = getDb();
     const projects = listSources(db);
-    if (projects.length === 0) throw new Error("no projects yet. run `pigmento` inside one");
+    if (projects.length === 0) throw new Error("no projects yet. run `dittosaur` inside one");
     let failed = 0;
     for (const source of projects) {
       try {
@@ -111,7 +111,7 @@ sourceCmd
     const known = listSources(db).find(
       (s) => String(s.id) === which || s.root === realpathOrSelf(resolve(which)),
     );
-    if (!known) throw new Error(`no project matches ${which}. see \`pigmento source list\``);
+    if (!known) throw new Error(`no project matches ${which}. see \`dittosaur source list\``);
     out(`removed ${forgetProject(db, known.id).label}. its files were not touched`);
   });
 
@@ -171,7 +171,8 @@ program
     if (!coldStarted) await doIndex(db, source.root, config);
     const sets = listSets(db, source).filter(isUnfinished);
     if (sets.length > 0) out(mergeBrief(source.label, sets));
-    else err(`no merges are waiting in ${source.label}. choose them on the page: run \`pigmento\``);
+    else
+      err(`no merges are waiting in ${source.label}. choose them on the page: run \`dittosaur\``);
   });
 
 program
@@ -183,7 +184,7 @@ program
 
 program
   .command("init")
-  .description("Write the pigmento agent-guidance block into CLAUDE.md / AGENTS.md")
+  .description("Write the dittosaur agent-guidance block into CLAUDE.md / AGENTS.md")
   .action(() => {
     for (const p of runInit().written) out(`wrote block -> ${p}`);
   });
@@ -191,7 +192,7 @@ program
 function printProjects(): void {
   const db = getDb();
   const projects = listSources(db);
-  if (projects.length === 0) out("no projects yet. run `pigmento` inside one");
+  if (projects.length === 0) out("no projects yet. run `dittosaur` inside one");
   for (const { id, label, root } of projects) {
     const images = String(countAssets(db, id)).padStart(6);
     out(`[${id}] ${label.padEnd(24)} ${images} images  ${root}`);

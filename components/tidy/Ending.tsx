@@ -117,7 +117,7 @@ function headline(fewer: number, count: number, open: number) {
     return {
       number: count,
       label: either(fewer, "fewer image", "fewer images"),
-      text: "Pigmento read the code again. The duplicates are gone.",
+      text: "Dittosaur read the code again. The duplicates are gone.",
     };
   }
   return {
@@ -164,7 +164,7 @@ function Result({ fewer, now, count, sets }: ResultProps) {
       </dl>
       {unclear > 0 ? (
         <p className="px-5 pt-4 text-sm text-pretty text-text-3 phone:px-6">
-          Pigmento couldn’t tell which copy{" "}
+          Dittosaur couldn’t tell which copy{" "}
           {plural(unclear, "other line means", "other lines mean")}. Your agent was asked to check{" "}
           {either(unclear, "it", "them")}.
         </p>

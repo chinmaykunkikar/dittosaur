@@ -149,7 +149,7 @@ type NothingFound = { text: string; typedPath: string | null; couldNotLook: bool
 
 function nothingText({ text, typedPath, couldNotLook }: NothingFound): string {
   if (typedPath) return `There is no folder at ${typedPath}.`;
-  if (couldNotLook) return "Pigmento couldn’t look for your projects.";
+  if (couldNotLook) return "Dittosaur couldn’t look for your projects.";
   if (text.trim()) return `No project here is called “${text.trim()}”.`;
   return "No projects found in your home folder.";
 }
