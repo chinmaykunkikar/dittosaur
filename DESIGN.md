@@ -104,7 +104,7 @@ A round over the whole page, one set at a time. The user decides, their agent ch
 - Say "duplicates" for the files and "delete" for what happens to them. "Undo" is the only word for taking a choice back, and what is copied for the agent is always "instructions".
 - One question per screen: "Which one stays?" The best guess is already chosen, so `Enter` is enough. The panel shows every line that will change, before the decision.
 - "Pick the best" settles all likely sets at once and goes to the hand-over, where one click takes it back. It never touches sets that may be separate on purpose.
-- Sets that are probably separate on purpose come last, ask "Separate on purpose?", and have nothing chosen.
+- Sets that are probably separate on purpose come last and ask "Separate on purpose?". The best guess is chosen there too, and `S` leaves them apart.
 - Keeping one folds the others into it. Leaving them apart moves them apart. A key pressed during a move finishes the move and counts.
 - The hand-over has two steps, copy and check, and only the next one is ink. After a check, what doesn't match comes first.
 - The ending closes the gaps on the wall and counts what is gone. The count comes from reading the code again, never from what was planned.
