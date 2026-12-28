@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Providers from "@/app/providers";
 import { Mark } from "@/components/Mark";
+import { sharing } from "@/site/app/sharing";
 import { Command } from "@/site/components/Command";
 import { COMMAND, GHOST } from "@/site/components/links";
 import { Demo } from "@/site/demo/Demo";
@@ -9,8 +10,11 @@ import { ShowAround } from "@/site/demo/ShowAround";
 
 export const metadata: Metadata = {
   title: "Demo",
-  description:
-    "Dittosaur’s own page, running in your browser on the SVG files of Ghost, an open source blogging app. What you paste stays in the browser.",
+  ...sharing(
+    "Try Dittosaur in your browser",
+    "Paste an icon and see whether Ghost, an open source blogging app, already has it. Nothing to install, and what you paste stays in your browser.",
+    "/try/",
+  ),
 };
 
 export default function TryPage() {

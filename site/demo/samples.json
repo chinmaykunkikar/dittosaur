@@ -65,24 +65,63 @@
     ]
   },
   {
-    "name": "Gift",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-gift\" aria-hidden=\"true\"><path d=\"M12 7v14\"></path><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"></path><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"></path><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"></rect></svg>",
-    "plate": { "x": 0.5, "y": 0.47900390625, "side": 0.8759765625 },
+    "name": "Heart",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-heart\" aria-hidden=\"true\"><path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"></path></svg>",
+    "plate": { "x": 0.5, "y": 0.5205078125, "side": 0.91796875 },
     "match": {
       "of": "icon",
       "kind": "near",
-      "lead": 47,
-      "idea": "gift",
+      "lead": 17,
+      "idea": "heart",
+      "recoloured": false,
+      "near": [[17, 0.0823], [7, 0.462], [168, 0.462], [60, 0.4887], [184, 0.6025], [36, 0.6311]],
+      "named": [],
+      "related": [17],
+      "pale": false,
+      "width": 24,
+      "height": 24,
+      "place": null,
+      "part": null,
+      "isCutOff": false
+    },
+    "found": {
+      "id": 17,
+      "path": "clients/comments-ui/src/images/icons/like.svg",
+      "hash": "6f6e5b352b6f4c5a",
+      "size": 860,
+      "width": 16,
+      "height": 16,
+      "uses": 0,
+      "maybe": 0,
+      "pale": false,
+      "kind": "icon",
+      "across": 1.9165938334220054,
+      "down": -0.2977419232943478,
+      "written": null,
+      "apart": false
+    },
+    "foundPlate": { "x": 0.5, "y": 0.51171875, "side": 0.89453125 },
+    "usages": []
+  },
+  {
+    "name": "Code",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-code\" aria-hidden=\"true\"><path d=\"m16 18 6-6-6-6\"></path><path d=\"m8 6-6 6 6 6\"></path></svg>",
+    "plate": { "x": 0.5, "y": 0.5, "side": 0.91796875 },
+    "match": {
+      "of": "icon",
+      "kind": "same",
+      "lead": 104,
+      "idea": "code",
       "recoloured": false,
       "near": [
-        [47, 0.1042],
-        [37, 0.3999],
-        [188, 0.4843],
-        [116, 0.4843],
-        [136, 0.5535],
-        [28, 0.573]
+        [104, 0.0004],
+        [143, 0.0398],
+        [80, 0.4714],
+        [61, 0.5805],
+        [109, 0.612],
+        [15, 0.6136]
       ],
-      "named": [47],
+      "named": [],
       "related": [],
       "pale": false,
       "width": 24,
@@ -92,40 +131,93 @@
       "isCutOff": false
     },
     "found": {
-      "id": 47,
-      "path": "clients/portal/src/images/icons/gift.svg",
-      "hash": "5d185950a51958a7",
-      "size": 406,
+      "id": 104,
+      "path": "koenig/koenig-lexical/src/assets/icons/kg-card-type-html.svg",
+      "hash": "b017760ee45309c9",
+      "size": 205,
       "width": 24,
       "height": 24,
       "uses": 3,
       "maybe": 0,
       "pale": false,
       "kind": "icon",
-      "across": 2.109430437699601,
-      "down": -0.12900418616166112,
+      "across": 1.4864459740417888,
+      "down": -0.39408906575362396,
       "written": null,
       "apart": false
     },
-    "foundPlate": { "x": 0.5, "y": 0.5, "side": 0.8125 },
+    "foundPlate": { "x": 0.5, "y": 0.5, "side": 0.91796875 },
     "usages": [
       {
-        "path": "clients/portal/src/components/common/signup-gift-promotion.tsx",
-        "line": 2,
+        "path": "koenig/koenig-lexical/src/components/DesignSandbox.tsx",
+        "line": 19,
         "sure": true,
-        "text": "import GiftIcon from '../../images/icons/gift.svg?react';"
+        "text": "import HtmlCardIcon from '../assets/icons/kg-card-type-html.svg?react';"
       },
       {
-        "path": "clients/portal/src/components/pages/AccountHomePage/components/give-gift-card.tsx",
-        "line": 2,
+        "path": "koenig/koenig-lexical/src/components/ui/CardMenu.stories.tsx",
+        "line": 20,
         "sure": true,
-        "text": "import GiftIcon from '../../../../images/icons/gift.svg?react';"
+        "text": "import HtmlCardIcon from '../../assets/icons/kg-card-type-html.svg?react';"
       },
       {
-        "path": "clients/portal/src/components/pages/AccountHomePage/components/paid-account-actions.jsx",
-        "line": 15,
+        "path": "koenig/koenig-lexical/src/nodes/HtmlNode.tsx",
+        "line": 1,
         "sure": true,
-        "text": "import GiftIcon from '../../../../images/icons/gift.svg?react';"
+        "text": "import HtmlCardIcon from '../assets/icons/kg-card-type-html.svg?react';"
+      }
+    ]
+  },
+  {
+    "name": "Grid",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-grid\" aria-hidden=\"true\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"></rect></svg>",
+    "plate": { "x": 0.5, "y": 0.5, "side": 0.833984375 },
+    "match": {
+      "of": "icon",
+      "kind": "near",
+      "lead": 95,
+      "idea": "layout grid",
+      "recoloured": false,
+      "near": [
+        [95, 0.0598],
+        [147, 0.3688],
+        [185, 0.5351],
+        [87, 0.5352],
+        [157, 0.5499],
+        [148, 0.5758]
+      ],
+      "named": [147],
+      "related": [],
+      "pale": false,
+      "width": 24,
+      "height": 24,
+      "place": null,
+      "part": null,
+      "isCutOff": false
+    },
+    "found": {
+      "id": 95,
+      "path": "koenig/koenig-lexical/src/assets/icons/kg-card-type-collection.svg",
+      "hash": "72338ef52e3c0972",
+      "size": 241,
+      "width": 24,
+      "height": 24,
+      "uses": 0,
+      "maybe": 1,
+      "pale": false,
+      "kind": "icon",
+      "across": 2.5049619672009173,
+      "down": 0.21964143772725,
+      "written": null,
+      "apart": false
+    },
+    "foundPlate": { "x": 0.5, "y": 0.5, "side": 0.91796875 },
+    "usages": [
+      {
+        "path": "clients/shade/src/components/ui/icon.ts",
+        "line": 27,
+        "sure": false,
+        "text": "'../../assets/icons/*.svg',"
       }
     ]
   },
@@ -191,91 +283,6 @@
         "line": 6,
         "sure": true,
         "text": "import EnvelopeIcon from '../../../images/icons/envelope.svg?react';"
-      }
-    ]
-  },
-  {
-    "name": "Heart",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-heart\" aria-hidden=\"true\"><path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"></path></svg>",
-    "plate": { "x": 0.5, "y": 0.5205078125, "side": 0.91796875 },
-    "match": {
-      "of": "icon",
-      "kind": "near",
-      "lead": 17,
-      "idea": "heart",
-      "recoloured": true,
-      "near": [[17, 0.0823], [7, 0.462], [168, 0.462], [60, 0.4887], [184, 0.6025], [36, 0.6311]],
-      "named": [],
-      "related": [17],
-      "pale": false,
-      "width": 24,
-      "height": 24,
-      "place": null,
-      "part": null,
-      "isCutOff": false
-    },
-    "found": {
-      "id": 17,
-      "path": "clients/comments-ui/src/images/icons/like.svg",
-      "hash": "6f6e5b352b6f4c5a",
-      "size": 860,
-      "width": 16,
-      "height": 16,
-      "uses": 0,
-      "maybe": 0,
-      "pale": false,
-      "kind": "icon",
-      "across": 1.9165938334220054,
-      "down": -0.2977419232943478,
-      "written": null,
-      "apart": false
-    },
-    "foundPlate": { "x": 0.5, "y": 0.51171875, "side": 0.89453125 },
-    "usages": []
-  },
-  {
-    "name": "Calendar",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-calendar\" aria-hidden=\"true\"><path d=\"M8 2v3\"></path><path d=\"M16 2v3\"></path><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"></rect><path d=\"M3 9h18\"></path></svg>",
-    "plate": { "x": 0.5, "y": 0.47900390625, "side": 0.8759765625 },
-    "match": {
-      "of": "icon",
-      "kind": "near",
-      "lead": 37,
-      "idea": "calendar",
-      "recoloured": false,
-      "near": [[37, 0.1074], [62, 0.4591], [148, 0.511], [93, 0.5246], [27, 0.5332], [170, 0.5535]],
-      "named": [37],
-      "related": [],
-      "pale": false,
-      "width": 24,
-      "height": 24,
-      "place": null,
-      "part": null,
-      "isCutOff": false
-    },
-    "found": {
-      "id": 37,
-      "path": "clients/portal/src/images/icons/calendar.svg",
-      "hash": "793385aa879f42f6",
-      "size": 294,
-      "width": 24,
-      "height": 24,
-      "uses": 1,
-      "maybe": 0,
-      "pale": false,
-      "kind": "icon",
-      "across": 2.5486835463566964,
-      "down": -0.15474970394979928,
-      "written": null,
-      "apart": false
-    },
-    "foundPlate": { "x": 0.5, "y": 0.5, "side": 0.91796875 },
-    "usages": [
-      {
-        "path": "clients/portal/src/components/common/date-picker.jsx",
-        "line": 2,
-        "sure": true,
-        "text": "import CalendarIcon from '../../images/icons/calendar.svg?react';"
       }
     ]
   },

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Familjen_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { sharing } from "./sharing";
 
 const familjen = Familjen_Grotesk({
   subsets: ["latin", "latin-ext"],
@@ -9,16 +10,15 @@ const familjen = Familjen_Grotesk({
   variable: "--font-familjen",
 });
 
-const title = "Dittosaur: see if you already have that icon";
+const title = "Dittosaur: stop adding icons you already have";
 const description =
-  "Paste an icon and see whether your project already has it, what the file is called and where it’s used. Open source, and it runs on your computer.";
+  "Dittosaur finds an icon in your project by its shape, whatever the file is called. Try it in your browser. Open source, and it runs on your computer.";
 
 export const metadata: Metadata = {
   metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined,
   title: { default: title, template: "%s · Dittosaur" },
-  description,
-  openGraph: { title, description, siteName: "Dittosaur", type: "website" },
   twitter: { card: "summary_large_image" },
+  ...sharing(title, description, "/"),
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };

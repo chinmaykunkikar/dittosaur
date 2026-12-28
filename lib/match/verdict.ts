@@ -1,4 +1,4 @@
-import { colourGap, gap } from "./compare";
+import { colourGap, gap, isPlain } from "./compare";
 import type { Kind } from "./kind";
 import type { KnownIcon } from "./known-icons";
 import { rankScenes, type Scene } from "./scene";
@@ -11,6 +11,7 @@ const SHAPE_ALONE = 0.16;
 const SHAPE_AND_NAME = 0.25;
 const KNOWN = 0.3;
 const RECOLOURED: Record<Kind, number> = { icon: 0.35, picture: 0.07 };
+const LOOKS_BLACK = 0.35;
 const NEAR_LIMIT = 300;
 const SAME_PICTURE = 0.97;
 const VERY_LIKE = 0.93;
@@ -122,9 +123,15 @@ export function judge(query: Query, stock: StockShape[], known: KnownDrawing[]):
   return answer("none");
 }
 
+function looksBlack(shape: Shape): boolean {
+  return isPlain(shape) && shape.light < LOOKS_BLACK;
+}
+
 function isRecoloured(kind: Kind, a: Shape[], b: Shape[]): boolean {
   const [mine] = a;
-  return mine !== undefined && b.every((theirs) => colourGap(mine, theirs) > RECOLOURED[kind]);
+  if (!mine) return false;
+  if (kind === "icon" && looksBlack(mine) && b.some(looksBlack)) return false;
+  return b.every((theirs) => colourGap(mine, theirs) > RECOLOURED[kind]);
 }
 
 export function nearestPictures(scene: Scene, stock: StockShape[]): [StockShape, number][] {

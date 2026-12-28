@@ -18,6 +18,7 @@ import agent from "@/site/demo/agent.json";
 import type { DemoProject, DemoUsages } from "@/site/demo/data";
 import type { Sample } from "@/site/demo/sample";
 import samples from "@/site/demo/samples.json";
+import wall from "@/site/demo/wall.json";
 import { wordAnswer } from "@/site/demo/words";
 import known from "@/site/public/demo/known.json";
 import data from "@/site/public/demo/project.json";
@@ -60,7 +61,7 @@ export default function Home() {
     <Providers>
       <Header />
       <main>
-        <Hero samples={samples as unknown as Sample[]} icons={icons.length} />
+        <Hero samples={samples as unknown as Sample[]} icons={icons.length} wall={wall} />
         <Crosses icons={icons} sourceId={source.id} />
         <Words answers={answers} first="bin" sourceId={source.id} />
         <Copies sets={sets} usages={usagesOfCopies} unreferenced={unreferenced} />
