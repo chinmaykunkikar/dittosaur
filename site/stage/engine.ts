@@ -2,6 +2,7 @@ import { token } from "@/lib/wall/token";
 import { Actor, Spring } from "./actor";
 import type { Cast } from "./cast";
 import { channelsOf, lookOf } from "./look";
+import { Pace } from "./pace";
 import {
   type Easel,
   nearestTo,
@@ -14,6 +15,7 @@ import {
 import { type Area, middleOf, type Point, shortSide, stillSpots } from "./places";
 import { GUEST, Prints } from "./prints";
 import {
+  guestStart,
   guestTarget,
   type Ink,
   placeScene,
@@ -56,7 +58,9 @@ export class Engine {
   private readonly swaying = new Spring();
   private readonly mosaics = new Map<string, Mosaic>();
   private readonly mono = token("--font-mono");
+  private readonly pace = new Pace();
   private scene: SceneName = "hero";
+  private next: SceneName = "hero";
   private panel: number[];
   private area: Area = { width: 0, height: 0 };
   private sharpness = 1;
@@ -68,7 +72,6 @@ export class Engine {
   private hasLanded = false;
   private frame = 0;
   private last = 0;
-  private lastScroll = window.scrollY;
   private isGone = false;
   private show: Show = useShow.getInitialState();
 
@@ -95,6 +98,7 @@ export class Engine {
     this.measure();
     this.startFromStill();
     this.scene = scene;
+    this.next = scene;
     this.enter(0.25);
     void this.warm();
   }
@@ -105,6 +109,12 @@ export class Engine {
   }
 
   go(scene: SceneName): void {
+    this.next = scene;
+    this.wake();
+  }
+
+  goNow(scene: SceneName): void {
+    this.next = scene;
     if (scene === this.scene) return;
     this.scene = scene;
     this.enter(0);
@@ -184,32 +194,23 @@ export class Engine {
       else actor.cue(target, middle);
     });
     if (this.scene === "hero") this.callGuest(late + 0.4);
-    else this.dismissGuest();
+    else this.guest.leave();
     this.wake();
   }
 
   private callGuest(late: number): void {
     const target = guestTarget(this.setting());
-    if (!target) return;
+    if (!target) {
+      this.guest.leave();
+      return;
+    }
     this.hasLanded = false;
-    const { width, height } = this.area;
-    const { from } = this.show;
-    const outside = this.isCompact
-      ? { x: from?.x ?? width / 2, y: height + target.side * 0.3 }
-      : { x: -target.side * 0.3, y: from?.y ?? height / 2 };
-    this.guest.jump(
-      this.calm.matches ? target : { ...target, ...outside, side: target.side * 0.3 },
-    );
+    this.guest.jump(this.calm.matches ? target : guestStart(this.setting(), target));
     this.guest.alpha.put(0);
     if (!this.calm.matches) {
       this.guest.target = null;
       this.guest.cueIn(target, late);
     }
-  }
-
-  private dismissGuest(): void {
-    const { target } = this.guest;
-    if (target) this.guest.aim({ ...target, x: -target.side, alpha: 0, caption: undefined });
   }
 
   private setting(scene = this.scene): Setting {
@@ -287,10 +288,14 @@ export class Engine {
     const seconds = Math.min(SLOWEST_FRAME, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     this.inScene += seconds;
+    const isScrolling = this.pace.step(seconds, this.sectionHeight());
+    const isBehind = this.pace.isTooFastToRead && this.next !== this.scene;
+    if (!isBehind) this.goNow(this.next);
     const isAlive = sceneOf(this.scene).isAlive === true && this.passTime(seconds);
     if (isAlive) this.aim();
     const moving = [
       isAlive,
+      isScrolling || isBehind,
       this.turnPanel(seconds),
       this.swayBy(seconds),
       this.fillIn(seconds),
@@ -301,6 +306,10 @@ export class Engine {
     this.paint();
     this.frame = moving.includes(true) ? requestAnimationFrame(this.step) : 0;
   };
+
+  private sectionHeight(): number {
+    return window.innerHeight - (this.isCompact ? this.area.height : 0);
+  }
 
   private passTime(seconds: number): boolean {
     this.lively = Math.max(0, this.lively - seconds);
@@ -319,11 +328,9 @@ export class Engine {
   }
 
   private swayBy(seconds: number): boolean {
-    const scrolled = window.scrollY - this.lastScroll;
-    this.lastScroll = window.scrollY;
-    const speed = this.calm.matches || seconds === 0 ? 0 : (-scrolled / seconds) * SWAY;
+    const speed = this.calm.matches ? 0 : -this.pace.speed * SWAY;
     const to = Math.max(-MOST_SWAY, Math.min(MOST_SWAY, speed));
-    return this.swaying.step(to, 10, seconds) || scrolled !== 0;
+    return this.swaying.step(to, 10, seconds);
   }
 
   private fillIn(seconds: number): boolean {

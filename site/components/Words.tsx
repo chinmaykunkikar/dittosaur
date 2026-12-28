@@ -14,7 +14,7 @@ type Props = { answers: Answers; first: string; sourceId: number };
 export function Words({ answers, first, sourceId }: Props) {
   const [text, setText] = useState(first);
   const asked = useDeferredValue(text.trim());
-  const ready = answers[asked.toLowerCase()];
+  const { said, answer } = useResult(asked, answers[asked.toLowerCase()], sourceId);
   return (
     <Section scene="words" labelledBy="words">
       <Title id="words">Search with your own words.</Title>
@@ -49,38 +49,42 @@ export function Words({ answers, first, sourceId }: Props) {
         </div>
       </search>
       <div className="mt-5 min-h-50 wide:mt-6 wide:min-h-56">
-        {asked && ready ? <Found answer={ready} /> : null}
-        {asked && !ready ? <Live text={asked} sourceId={sourceId} /> : null}
-        {asked ? null : <p className="text-md">Type a word to search this project’s icons.</p>}
+        <p role="status" className={answer ? "text-xl font-bold" : "text-md"}>
+          {said}
+        </p>
+        {answer ? <Found answer={answer} /> : null}
       </div>
     </Section>
   );
 }
 
-function Live({ text, sourceId }: { text: string; sourceId: number }) {
-  const stock = useStock(sourceId);
-  const meanings = useMeanings();
-  const answer = useMemo(
-    () => (stock.data && meanings.data ? wordAnswer(text, stock.data, meanings.data) : null),
-    [text, stock.data, meanings.data],
+type Result = { said: string; answer: WordAnswer | null };
+
+function useResult(asked: string, ready: WordAnswer | undefined, sourceId: number): Result {
+  const isLive = asked !== "" && !ready;
+  const stock = useStock(isLive ? sourceId : 0);
+  const meanings = useMeanings(isLive);
+  const live = useMemo(
+    () =>
+      isLive && stock.data && meanings.data ? wordAnswer(asked, stock.data, meanings.data) : null,
+    [isLive, asked, stock.data, meanings.data],
   );
+  const answer = ready ?? live;
+  if (!asked) return { said: "Type a word to search this project’s icons.", answer: null };
+  if (answer) return { said: answer.title, answer };
   if (stock.isError || meanings.isError) {
-    return <p className="text-md">The word list didn’t load. Try one of the words above.</p>;
+    return { said: "The word list didn’t load. Try one of the words above.", answer: null };
   }
-  if (!answer) return <p className="text-md">Loading the word list…</p>;
-  return <Found answer={answer} />;
+  return { said: "Loading the word list…", answer: null };
 }
 
 function Found({ answer }: { answer: WordAnswer }) {
-  const { title, groups, more } = answer;
+  const { groups, more } = answer;
   useEffect(() => {
-    useShow.setState({ words: answer.groups.flatMap(({ items }) => items.map(({ id }) => id)) });
-  }, [answer]);
+    useShow.setState({ words: groups.flatMap(({ items }) => items.map(({ id }) => id)) });
+  }, [groups]);
   return (
     <>
-      <p role="status" className="text-xl font-bold">
-        {title}
-      </p>
       {groups.map((group) => (
         <section key={group.title} className="mt-3">
           {group.title ? <h3 className="text-md font-semibold">{group.title}</h3> : null}

@@ -69,6 +69,11 @@ export class Actor {
     this.tiled.put(target.tile ? 1 : 0);
   }
 
+  leave(): void {
+    this.waiting = null;
+    if (this.target) this.take({ ...this.target, alpha: 0, caption: undefined });
+  }
+
   nudge({ x, y }: Point): void {
     this.x.speed += x;
     this.y.speed += y;

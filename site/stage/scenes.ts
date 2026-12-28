@@ -93,6 +93,13 @@ export function guestTarget(setting: Setting): Target | null {
   };
 }
 
+export function guestStart({ area, isCompact, show: { from } }: Setting, target: Target): Target {
+  const side = target.side * 0.3;
+  return isCompact
+    ? { ...target, x: from?.x ?? area.width / 2, y: area.height + side, side }
+    : { ...target, x: -side, y: from?.y ?? area.height / 2, side };
+}
+
 function crowded(spot: Spot, middle: Point, radius: number): Spot {
   const away = Math.hypot(spot.x - middle.x, spot.y - middle.y);
   const room = away / Math.hypot(away, radius);
@@ -125,7 +132,7 @@ function hero(setting: Setting): Target[] {
 const under = ({ x, y, side }: Spot) => ({ x, y: y + side * 0.6 });
 
 const isBehindCaption = (spot: Spot, { x, y, side }: Spot) =>
-  Math.abs(spot.x - x) < side * 0.62 &&
+  Math.abs(spot.x - x) < side * 0.75 &&
   spot.y + spot.side / 2 > y + side * 0.55 &&
   spot.y - spot.side / 2 < y + side * 0.6 + 40;
 
@@ -203,7 +210,7 @@ const overlapped = ({ spot, isSecond, open }: Overlap): Target => {
     y: spot.y + way * spot.side * open * 0.3,
     side: spot.side * 0.88,
     alpha: 1,
-    colour: isSecond ? "yours" : "theirs",
+    colour: isSecond ? "ink" : "theirs",
     isFront: true,
     isBlended: true,
   };
@@ -239,8 +246,10 @@ function pairs(setting: Setting): Target[] {
 }
 
 function fateOf(id: number, stays: number | null) {
-  if (stays === null || stays === id) return { colour: "theirs" as const, size: 1, note: "Stays" };
-  return { colour: "yours" as const, size: 0.72, note: "To delete" };
+  if (stays === null || stays === id) {
+    return { colour: "theirs" as const, size: 1, note: "Stays", alpha: 1 };
+  }
+  return { colour: "ink" as const, size: 0.72, note: "To delete", alpha: 0.3 };
 }
 
 function pair(setting: Setting): Target[] {
@@ -254,22 +263,29 @@ function pair(setting: Setting): Target[] {
   );
   const others = extras(setting);
   const wall = wallSpots(cast.ids.length, area);
+  const ends = [-1, 1].map((way) => ({
+    x: area.width / 2 + way * figure * 0.74,
+    y: line,
+    side: figure,
+  }));
+  const behind = (spot: Target): Target =>
+    isCompact && ends.some((end) => isBehindCaption(spot, end)) ? { ...spot, alpha: 0 } : spot;
   return cast.ids.map((id, n) => {
     const place = placeOfPair(cast, id);
-    if (place < 0) return others.get(n) as Target;
+    if (place < 0) return behind(others.get(n) as Target);
     const isSecond = cast.pairs[place]?.[0] !== id;
     if (place !== show.pair) {
       const spot = small[place > show.pair ? place - 1 : place] as Spot;
-      if (isCompact) return { ...(wall[n] as Spot), alpha: FAINT, colour: "own" };
+      if (isCompact) return behind({ ...(wall[n] as Spot), alpha: FAINT, colour: "own" });
       return overlapped({ spot, isSecond, open: openness(pointer, spot) });
     }
-    const { colour, size, note } = fateOf(id, show.stays);
+    const { colour, size, note, alpha } = fateOf(id, show.stays);
     const x = area.width / 2 + (isSecond ? 1 : -1) * figure * 0.74;
     return {
       x,
       y: line,
       side: figure * size,
-      alpha: 1,
+      alpha,
       colour,
       isFront: true,
       caption: { x, y: line + figure * 0.6, room: figure * 1.4, name: cast.names[n], note },

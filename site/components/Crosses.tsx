@@ -16,6 +16,11 @@ export function Crosses({ crosses }: { crosses: StockImage[] }) {
         packages, under {word(distinct(crosses, fileNameOf))} names. Search the file names for
         “close” and you miss {word(missed)}.
       </Lead>
+      <ul className="sr-only">
+        {crosses.map((icon) => (
+          <li key={icon.id}>{icon.path}</li>
+        ))}
+      </ul>
     </Section>
   );
 }

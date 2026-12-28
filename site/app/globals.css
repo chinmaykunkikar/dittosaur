@@ -60,7 +60,7 @@
   html:has([data-scene]) {
     scroll-padding-top: var(--stage);
 
-    @media (prefers-reduced-motion: no-preference) {
+    @media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
       scroll-snap-type: y proximity;
     }
 

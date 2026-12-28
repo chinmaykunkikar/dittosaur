@@ -78,10 +78,14 @@ function useTextPaste(refuse: (problem: string) => void) {
   }, []);
 }
 
-function useStageAnswer({ yours, theirs, found }: Answer, turn: number) {
+function useStageAnswer({ yours, theirs, found }: Answer, turn: number, isAnswered: boolean) {
   useEffect(() => {
-    useShow.setState({ yours, theirs, found: found?.id ?? null, turn });
-  }, [yours, theirs, found, turn]);
+    useShow.setState(
+      isAnswered
+        ? { yours, theirs, found: found?.id ?? null, turn }
+        : { yours: null, theirs: null, found: null, turn },
+    );
+  }, [yours, theirs, found, turn, isAnswered]);
 }
 
 type HeroProps = { samples: Sample[]; icons: number };
@@ -100,7 +104,8 @@ function Question({ first, samples, icons }: HeroProps & { first: Sample }) {
     void ask(picture);
   });
   useTextPaste(refuse);
-  useStageAnswer(answer, turn);
+  const isAnswered = !checking && !problem;
+  useStageAnswer(answer, turn, isAnswered);
   const pick = (sample: Sample) => {
     show(sample);
     if (matchMedia("(pointer: fine)").matches) void demoDrawings();
@@ -115,8 +120,7 @@ function Question({ first, samples, icons }: HeroProps & { first: Sample }) {
         <Intro />
         <Picks
           samples={samples}
-          icons={icons}
-          asked={answer.name}
+          asked={isAnswered ? answer.name : null}
           onShow={pick}
           onChoose={choose}
         />
@@ -154,20 +158,19 @@ function Intro() {
 
 type PicksProps = {
   samples: Sample[];
-  icons: number;
-  asked: string;
+  asked: string | null;
   onShow: (sample: Sample) => void;
   onChoose: () => void;
 };
 
-function Picks({ samples, icons, asked, onShow, onChoose }: PicksProps) {
+function Picks({ samples, asked, onShow, onChoose }: PicksProps) {
   return (
     <fieldset className="mt-3.5 wide:mt-6">
       <legend className="text-md font-semibold text-pretty wide:text-lg">
         Pick one<span className="max-phone:hidden">, or paste your own,</span> to find it in a real
-        app’s {icons} icons.
+        app.
       </legend>
-      <div className="mt-2 grid grid-cols-6 gap-1.5 phone:flex phone:flex-wrap phone:gap-2 wide:mt-2.5">
+      <div className="mt-2 grid grid-cols-6 gap-1.5 phone:flex phone:flex-wrap wide:mt-2.5">
         {samples.map((sample) => (
           <button
             key={sample.name}

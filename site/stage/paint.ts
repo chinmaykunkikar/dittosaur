@@ -7,7 +7,7 @@ import { drawEyes, drawLogo, type Look } from "./shapes";
 const REACH = 96;
 const NEAREST = 26;
 const FASTEST = 3600;
-const SETTLED = 40;
+const SETTLED = 110;
 
 export type Easel = {
   pen: CanvasRenderingContext2D;

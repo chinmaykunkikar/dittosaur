@@ -35,9 +35,7 @@ async function printedPaste(url: string, pale: boolean): Promise<Printed> {
   canvas.width = INK_SIDE;
   canvas.height = INK_SIDE;
   printInk(canvas, await inkOf(url, pale, true), INK);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
-  if (!blob) throw new Error("the picture could not be drawn");
-  return { href: URL.createObjectURL(blob), plate: WHOLE };
+  return { href: canvas.toDataURL(), plate: WHOLE };
 }
 
 async function printedFile(url: string): Promise<Printed> {
@@ -53,7 +51,7 @@ export async function askGhost({ file, shown, name }: GivenPicture): Promise<Ans
   const found = images.find(({ id }) => id === match.lead) ?? null;
   const seen = URL.createObjectURL(match.part ? await cutOut(shown, match.part) : shown);
   const [yours, theirs] = await Promise.all([
-    printedPaste(seen, match.pale),
+    printedPaste(seen, match.pale).finally(() => URL.revokeObjectURL(seen)),
     found ? printedFile(fileUrl(found)) : null,
   ]);
   return { name: name ?? "Your picture", yours, theirs, match, found };
