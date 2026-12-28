@@ -21,7 +21,7 @@ export function Outcome({ set, choice }: Props) {
   const keeps = typeof choice === "object";
   return (
     <div className="border-t-2 border-text">
-      <div className="p-5 phone:p-6" aria-live="polite">
+      <div className="p-4 phone:px-5" aria-live="polite">
         {choice === "open" ? (
           <p className="text-md">Choose a file to see which lines would change.</p>
         ) : null}
@@ -63,7 +63,7 @@ function Changes({ set }: { set: CopySet }) {
 
 function Line({ file, line, old, next }: Change) {
   return (
-    <li className="mt-4 font-mono text-2xs">
+    <li className="mt-3 font-mono text-2xs">
       <p className="text-text-3 wrap-anywhere">
         <PathText path={file} />:{line}
       </p>
@@ -86,17 +86,17 @@ function Brief({ text }: { text: string }) {
   return (
     <div className="border-t border-border">
       <details>
-        <summary className="flex min-h-14 cursor-pointer items-center px-5 text-md font-semibold underline decoration-2 underline-offset-6 hover:decoration-yours focus-visible:-outline-offset-5 phone:px-6">
+        <summary className="flex min-h-12 cursor-pointer items-center px-5 text-md font-semibold underline decoration-2 underline-offset-6 hover:decoration-yours focus-visible:-outline-offset-5 phone:px-5">
           Read the instructions Dittosaur writes
         </summary>
-        <pre className="border-t border-border bg-sunken p-5 font-mono text-2xs whitespace-pre-wrap wrap-anywhere phone:p-6">
+        <pre className="border-t border-border bg-sunken p-5 font-mono text-2xs whitespace-pre-wrap wrap-anywhere phone:p-5">
           {text}
         </pre>
       </details>
       <button
         type="button"
         onClick={() => void copy(text, "the instructions")}
-        className="flex h-14 w-full cursor-pointer items-center justify-between bg-text px-5 text-md font-semibold text-white press [--press:0.99] hover:bg-text-2 focus-visible:-outline-offset-5 phone:px-6"
+        className="flex h-13 w-full cursor-pointer items-center justify-between bg-text px-5 text-md font-semibold text-white press [--press:0.99] hover:bg-text-2 focus-visible:-outline-offset-5 phone:px-5"
       >
         {copied ? copied.done : "Copy the instructions"}
         <Icon size={18} strokeWidth={2.25} aria-hidden />

@@ -41,8 +41,8 @@ export function useThumbs(sourceId: number) {
   });
 }
 
-export function useMeanings() {
-  return useQuery({ queryKey: qk.known, queryFn: () => apiGet<Meaning[]>("/api/known") });
+export function useMeanings(enabled = true) {
+  return useQuery({ enabled, queryKey: qk.known, queryFn: () => apiGet<Meaning[]>("/api/known") });
 }
 
 export function useUsages(assetId: number, enabled: boolean) {

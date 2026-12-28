@@ -10,9 +10,10 @@ import { matchHeadline, problemText, usesText } from "@/lib/search/wording";
 import { type Answer, askGhost, sampleAnswer } from "@/site/demo/answer";
 import { demoDrawings } from "@/site/demo/match";
 import type { Sample } from "@/site/demo/sample";
+import { useShow } from "@/site/stage/show";
 import { Command } from "./Command";
 import { COMMAND } from "./links";
-import { Wall } from "./Wall";
+import { Section } from "./Section";
 
 type State = { answer: Answer; turn: number; checking: boolean; problem: string | null };
 
@@ -77,32 +78,36 @@ function useTextPaste(refuse: (problem: string) => void) {
   }, []);
 }
 
-function useEarlyMatches(samples: Sample[]) {
+function useStageAnswer({ yours, theirs, found }: Answer, turn: number, isAnswered: boolean) {
   useEffect(() => {
-    for (const { theirs } of samples.map(sampleAnswer)) {
-      if (theirs) new Image().src = theirs.href;
-    }
-  }, [samples]);
+    useShow.setState(
+      isAnswered
+        ? { yours, theirs, found: found?.id ?? null, turn }
+        : { yours: null, theirs: null, found: null, turn },
+    );
+  }, [yours, theirs, found, turn, isAnswered]);
 }
 
-type HeroProps = { samples: Sample[]; icons: number; wall: number[] };
+type HeroProps = { samples: Sample[]; icons: number };
 
-export function Hero({ samples, icons, wall }: HeroProps) {
+export function Hero({ samples, icons }: HeroProps) {
   const [first] = samples;
   if (!first) return null;
-  return <Question first={first} samples={samples} icons={icons} wall={wall} />;
+  return <Question first={first} samples={samples} icons={icons} />;
 }
 
-function Question({ first, samples, icons, wall }: HeroProps & { first: Sample }) {
-  const place = useRef<HTMLElement>(null);
-  const band = useRef<HTMLDivElement>(null);
+function Question({ first, samples, icons }: HeroProps & { first: Sample }) {
+  const place = useRef<HTMLDivElement>(null);
   const { answer, turn, checking, problem, show, ask, refuse } = useAnswers(first, place);
-  const { over, chooseFile } = usePictureInput(true, (picture) => void ask(picture));
+  const { over, chooseFile } = usePictureInput(true, (picture) => {
+    useShow.setState({ from: null });
+    void ask(picture);
+  });
   useTextPaste(refuse);
-  useEarlyMatches(samples);
+  const isAnswered = !checking && !problem;
+  useStageAnswer(answer, turn, isAnswered);
   const pick = (sample: Sample) => {
     show(sample);
-    band.current?.scrollIntoView({ block: "nearest" });
     if (matchMedia("(pointer: fine)").matches) void demoDrawings();
   };
   const choose = () => {
@@ -110,29 +115,20 @@ function Question({ first, samples, icons, wall }: HeroProps & { first: Sample }
     void demoDrawings();
   };
   return (
-    <section ref={place} id="ask" className="overflow-x-clip">
-      <div className="mx-auto grid max-w-page gap-x-16 pt-2 wide:gutter wide:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] wide:grid-rows-[auto_auto_1fr] wide:pt-5">
-        <div className="max-wide:gutter">
-          <Intro />
-          <Picks
-            samples={samples}
-            icons={icons}
-            asked={answer.name}
-            onShow={pick}
-            onChoose={choose}
-          />
-        </div>
-        <Wall
-          ids={wall}
-          answer={answer}
-          turn={turn}
-          className="mt-3.5 max-wide:gutter wide:col-start-2 wide:row-span-3 wide:row-start-1 wide:mt-1"
+    <Section scene="hero" id="ask" labelledBy="opening" className="max-wide:pt-4 wide:pt-20">
+      <div ref={place}>
+        <Intro />
+        <Picks
+          samples={samples}
+          asked={isAnswered ? answer.name : null}
+          onShow={pick}
+          onChoose={choose}
         />
-        <Verdict ref={band} answer={answer} icons={icons} checking={checking} problem={problem} />
+        <Verdict answer={answer} icons={icons} checking={checking} problem={problem} />
         <Next onChoose={choose} />
       </div>
       {over ? <DropHere /> : null}
-    </section>
+    </Section>
   );
 }
 
@@ -150,11 +146,10 @@ function DropHere() {
 function Intro() {
   return (
     <>
-      <h1 className="-ml-[0.04em] text-opening font-bold">
-        <span className="block">Stop adding icons </span>
-        <span className="block">you already have.</span>
+      <h1 id="opening" className="-ml-[0.04em] text-opening font-bold text-balance">
+        Stop adding icons you already have.
       </h1>
-      <p className="mt-3 max-w-[38ch] text-lead text-pretty wide:mt-6">
+      <p className="mt-2 max-w-[38ch] text-lead text-pretty wide:mt-5">
         Dittosaur finds an icon in your project by its shape, whatever the file is called.
       </p>
     </>
@@ -163,20 +158,19 @@ function Intro() {
 
 type PicksProps = {
   samples: Sample[];
-  icons: number;
-  asked: string;
+  asked: string | null;
   onShow: (sample: Sample) => void;
   onChoose: () => void;
 };
 
-function Picks({ samples, icons, asked, onShow, onChoose }: PicksProps) {
+function Picks({ samples, asked, onShow, onChoose }: PicksProps) {
   return (
-    <fieldset className="mt-4.5 wide:mt-7">
-      <legend className="text-lg font-semibold text-pretty">
+    <fieldset className="mt-3.5 wide:mt-6">
+      <legend className="text-md font-semibold text-pretty wide:text-lg">
         Pick one<span className="max-phone:hidden">, or paste your own,</span> to find it in a real
-        app’s {icons} icons.
+        app.
       </legend>
-      <div className="mt-2.5 grid grid-cols-6 gap-1.5 phone:flex phone:flex-wrap phone:gap-2">
+      <div className="mt-2 grid grid-cols-6 gap-1.5 phone:flex phone:flex-wrap wide:mt-2.5">
         {samples.map((sample) => (
           <button
             key={sample.name}
@@ -184,9 +178,12 @@ function Picks({ samples, icons, asked, onShow, onChoose }: PicksProps) {
             title={sample.name}
             aria-label={sample.name}
             aria-pressed={asked === sample.name}
-            onClick={() => onShow(sample)}
+            onClick={(e) => {
+              useShow.setState({ from: middleOf(e.currentTarget) });
+              onShow(sample);
+            }}
             className={cn(
-              "grid aspect-square cursor-pointer place-items-center bg-sunken press hover:bg-sunken-2 phone:size-14",
+              "grid aspect-square cursor-pointer place-items-center bg-sunken press hover:bg-sunken-2 phone:size-12",
               asked === sample.name && "bg-yours hover:bg-yours",
             )}
           >
@@ -201,13 +198,18 @@ function Picks({ samples, icons, asked, onShow, onChoose }: PicksProps) {
         <button
           type="button"
           onClick={onChoose}
-          className="cursor-pointer px-5 text-md font-semibold inset-ring-2 inset-ring-text press hover:bg-text hover:text-white focus-visible:-outline-offset-5 max-phone:hidden phone:h-14"
+          className="cursor-pointer px-4 text-md font-semibold inset-ring-2 inset-ring-text press hover:bg-text hover:text-white focus-visible:-outline-offset-5 max-phone:hidden phone:h-12"
         >
           Choose a file
         </button>
       </div>
     </fieldset>
   );
+}
+
+function middleOf(button: HTMLElement) {
+  const { left, top, width, height } = button.getBoundingClientRect();
+  return { x: left + width / 2, y: top + height / 2 };
 }
 
 function missText({ match }: Answer, icons: number): string {
@@ -218,37 +220,32 @@ function missText({ match }: Answer, icons: number): string {
 }
 
 type VerdictProps = {
-  ref: RefObject<HTMLDivElement | null>;
   answer: Answer;
   icons: number;
   checking: boolean;
   problem: string | null;
 };
 
-function Verdict({ ref, answer, icons, checking, problem }: VerdictProps) {
+function Verdict({ answer, icons, checking, problem }: VerdictProps) {
   const { match, found } = answer;
   const { title, note } = matchHeadline(match, "the project", false);
   let text = found ? note : missText(answer, icons);
   if (checking) text = "The first one takes a moment.";
   if (problem) text = problem;
   return (
-    <div
-      ref={ref}
-      role="status"
-      className="mt-3.5 min-h-32 content-center bg-text py-4 text-white max-wide:gutter wide:min-h-36 wide:px-6"
-    >
-      <p className="text-2xl font-bold text-balance wide:text-3xl">
+    <div role="status" className="mt-3 min-h-23 wide:mt-5 wide:min-h-26">
+      <p className="text-2xl font-bold text-balance">
         {checking ? "Comparing it with the project’s icons…" : null}
         {!checking && problem ? "That didn’t work" : null}
         {checking || problem ? null : title}
       </p>
-      <p className="mt-1 text-sm text-pretty text-white/80 wide:text-md">{text}</p>
+      <p className="mt-1 text-sm text-pretty wide:text-md">{text}</p>
       {found && !problem && !checking ? (
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-3.5 text-sm wide:text-md">
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-3.5 text-sm">
           <code className="font-mono wrap-anywhere">
             <PathText path={found.path.slice(found.path.lastIndexOf("/") + 1)} />
           </code>
-          <span className="text-white/80">{usesText(found)}</span>
+          <span className="text-text-3">{usesText(found)}</span>
         </p>
       ) : null}
     </div>
@@ -259,7 +256,7 @@ const LINK = "py-2 text-md font-semibold underline decoration-2 underline-offset
 
 function Next({ onChoose }: { onChoose: () => void }) {
   return (
-    <div className="mt-3 max-wide:gutter wide:mt-6">
+    <div className="mt-2 wide:mt-4">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Command command={COMMAND} className="max-phone:hidden" />
         <Link href="/try/" className={cn(LINK, "hover:decoration-yours")}>
@@ -273,7 +270,7 @@ function Next({ onChoose }: { onChoose: () => void }) {
           Use your own icon
         </button>
       </div>
-      <p className="mt-2 text-sm text-text-3 phone:mt-4">
+      <p className="mt-2 text-sm text-text-3 phone:mt-3">
         Open source, and runs on your computer.
         <span className="max-phone:hidden"> Needs Node 24 or newer.</span>
       </p>

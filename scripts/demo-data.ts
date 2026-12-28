@@ -9,9 +9,9 @@ import { findSimilarAsset } from "@/lib/mcp/tools";
 import { openProject } from "@/lib/projects";
 import { listSets } from "@/lib/tidy/sets";
 import { packThumbs } from "@/lib/wall/pack-thumbs";
-import { PHONE, WIDE } from "@/site/demo/wall";
+import { SHEET } from "@/site/stage/sheet";
 import { readSamples } from "./demo-samples";
-import { drawWall, facesOf } from "./demo-wall";
+import { cellsOf, drawSheet, facesOf } from "./demo-sheet";
 
 const config = ConfigSchema.parse({
   extensions: ["svg"],
@@ -34,7 +34,7 @@ export async function readDemo(root: string, origin: { commit: string; date: str
   return {
     images,
     samples,
-    wall: faces.map(({ id }) => id),
+    wall: cellsOf(faces),
     agent: await findSimilarAsset(
       db,
       { ...source, label: "This project" },
@@ -55,8 +55,7 @@ export async function readDemo(root: string, origin: { commit: string; date: str
     binary: {
       "known.png": Buffer.from(sheet, "base64"),
       "thumbs.bin": packThumbs(thumbs),
-      [PHONE.file]: await drawWall(faces, PHONE),
-      [WIDE.file]: await drawWall(faces, WIDE),
+      [SHEET.file]: await drawSheet(faces),
     },
   };
 }

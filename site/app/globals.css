@@ -1,32 +1,17 @@
 @import "tailwindcss" source("../..");
 @import "../../app/theme.css";
 @source not "../public";
-@source inline("{,wide:}{col,row}-start-{1..18}");
-@source inline("{,wide:}grid-{cols,rows}-{10..20}");
 
 @theme {
-  --text-display: clamp(3rem, 1.1rem + 5.9vw, 6rem);
-  --text-display--line-height: 0.9;
-  --text-display--letter-spacing: -0.04em;
-  --text-opening: clamp(2.125rem, 0.5rem + 8.8vw, 4.5rem);
+  --text-opening: clamp(2.125rem, 0.6rem + 6.9vw, 4.25rem);
   --text-opening--line-height: 0.93;
   --text-opening--letter-spacing: -0.04em;
-  --text-title: clamp(2.25rem, 1.2rem + 3.4vw, 4rem);
+  --text-title: clamp(2rem, 1.2rem + 3.2vw, 3.5rem);
   --text-title--line-height: 0.95;
   --text-title--letter-spacing: -0.035em;
-  --text-lead: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  --text-lead: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
   --text-lead--line-height: 1.35;
   --text-lead--letter-spacing: -0.01em;
-
-  --container-page: 100rem;
-
-  --ease-meeting: cubic-bezier(0.37, 0, 0.63, 1);
-
-  --animate-found: found 260ms var(--ease-out-expo) both;
-  --animate-found-first: found 320ms var(--ease-out-expo) 600ms both;
-  --animate-land: land 420ms var(--ease-out-quart) 180ms backwards;
-  --animate-land-first: land 480ms var(--ease-out-quart) 880ms backwards;
-  --animate-recede: recede 320ms var(--ease-out-quart) 600ms both;
 }
 
 @utility gutter {
@@ -53,120 +38,38 @@
   }
 }
 
-@utility assembles {
-  view-timeline: --ending block;
-}
-
-@utility from-left {
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: from-left var(--ease-meeting) both;
-      animation-timeline: --ending;
-      animation-range: entry calc(10% + 10vh) entry calc(100% + 3rem);
-    }
-  }
-}
-
-@utility from-right {
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: from-right var(--ease-meeting) both;
-      animation-timeline: --ending;
-      animation-range: entry calc(10% + 10vh) entry calc(100% + 3rem);
-    }
-  }
-}
-
-@utility fills-in {
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: fills-in var(--ease-meeting) both;
-      animation-timeline: --ending;
-      animation-range: entry 100% entry calc(100% + 5rem);
-    }
-  }
-}
-
-@utility stands-up {
-  transform-origin: 50% 72.94%;
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: stands-up var(--ease-meeting) both;
-      animation-timeline: --ending;
-      animation-range: entry calc(100% + 3rem) entry calc(100% + 10rem);
-    }
-  }
-}
-
-@keyframes from-left {
-  from {
-    opacity: 0;
-    transform: translate3d(-60%, 0, 0);
-  }
-
-  30% {
-    opacity: 1;
-  }
-}
-
-@keyframes from-right {
-  from {
-    opacity: 0;
-    transform: translate3d(60%, 0, 0);
-  }
-
-  30% {
-    opacity: 1;
-  }
-}
-
-@keyframes fills-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes stands-up {
-  from {
-    transform: scale3d(1, 0, 1);
-  }
-}
-
-@keyframes found {
-  from {
-    opacity: 0;
-    transform: scale3d(0.3, 0.3, 1);
-  }
-}
-
-@keyframes land {
-  from {
-    opacity: 0;
-    transform: translate3d(-60%, 0, 0);
-  }
-
-  30% {
-    opacity: 1;
-  }
-}
-
-@keyframes recede {
-  from {
-    opacity: 1;
-  }
-}
-
 @layer base {
   :root {
+    --stage: 40svh;
+    --text-side: 100%;
+
     @variant wide {
-      --text-opening: clamp(3.5rem, 0.4rem + 5.2vw, 5.75rem);
+      --stage: 100svh;
+      --text-side: 43%;
+      --text-opening: clamp(2.875rem, 0.4rem + 4.1vw, 5.375rem);
+      --text-title: clamp(2.375rem, 0.7rem + 2.8vw, 4rem);
     }
   }
 
   html {
     @media (prefers-reduced-motion: no-preference) {
       scroll-behavior: smooth;
+    }
+  }
+
+  html:has([data-scene]) {
+    scroll-padding-top: var(--stage);
+
+    @media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+      scroll-snap-type: y proximity;
+    }
+
+    @variant wide {
+      scroll-padding-top: 0;
+
+      @media (prefers-reduced-motion: no-preference) and (height >= 640px) {
+        scroll-snap-type: y mandatory;
+      }
     }
   }
 

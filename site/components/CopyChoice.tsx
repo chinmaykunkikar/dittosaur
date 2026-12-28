@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Thumb } from "@/components/search/Thumb";
 import { PathText } from "@/components/tidy/parts";
 import { cn } from "@/lib/cn";
-import type { UsageRow } from "@/lib/db/queries/stock";
 import { usesText } from "@/lib/search/wording";
 import { nameOf } from "@/lib/tidy/brief";
 import type { Choice, Copy } from "@/lib/tidy/status";
@@ -10,7 +9,6 @@ import type { Choice, Copy } from "@/lib/tidy/status";
 type CopyProps = {
   copy: Copy;
   pale: boolean;
-  lines: UsageRow[];
   choice: Choice;
   onKeep: () => void;
 };
@@ -22,7 +20,7 @@ function labelFor(choice: Choice, path: string): string {
     : "To delete";
 }
 
-export function CopyChoice({ copy, pale, lines, choice, onKeep }: CopyProps) {
+export function CopyChoice({ copy, pale, choice, onKeep }: CopyProps) {
   const label = labelFor(choice, copy.path);
   return (
     <Row
@@ -31,11 +29,7 @@ export function CopyChoice({ copy, pale, lines, choice, onKeep }: CopyProps) {
       label={label}
       filled={label === "Stays"}
     >
-      <Thumb
-        src={`/demo/files/${copy.id}.svg`}
-        pale={pale}
-        className="size-11 flex-none phone:size-14"
-      />
+      <Thumb src={`/demo/files/${copy.id}.svg`} pale={pale} className="size-11 flex-none" />
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-bold wrap-anywhere">
           <PathText path={nameOf(copy.path)} />
@@ -43,14 +37,9 @@ export function CopyChoice({ copy, pale, lines, choice, onKeep }: CopyProps) {
         <span className="mt-1 block font-mono text-2xs text-text-3 wrap-anywhere">
           <PathText path={copy.path.slice(0, copy.path.lastIndexOf("/"))} />
         </span>
-        <span className="mt-3 block text-sm">
+        <span className="mt-1.5 block text-sm">
           {usesText({ uses: copy.uses, maybe: copy.open.length })}
         </span>
-        {lines.map(({ path, line }) => (
-          <span key={`${path}:${line}`} className="mt-1 block font-mono text-2xs wrap-anywhere">
-            <PathText path={path.slice(path.lastIndexOf("/") + 1)} />:{line}
-          </span>
-        ))}
       </span>
     </Row>
   );
@@ -81,7 +70,7 @@ function Row({ chosen, label, filled, onChoose, children }: RowProps) {
   return (
     <label
       className={cn(
-        "group flex cursor-pointer items-start gap-5 border-t border-border p-5 transition-colors duration-120 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 phone:p-6",
+        "group flex cursor-pointer items-start gap-5 border-t border-border p-4 transition-colors duration-120 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 phone:px-5",
         chosen ? "bg-surface" : "bg-sunken hover:bg-sunken-2",
       )}
     >
