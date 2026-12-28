@@ -7,6 +7,7 @@ export function lookOf(place: HTMLElement): Look {
     paper: token("--color-surface"),
     yours: token("--color-yours"),
     theirs: token("--color-theirs"),
+    lights: ["--light-close", "--light-minimise", "--light-zoom"].map(token),
     font: getComputedStyle(place).fontFamily,
   };
 }

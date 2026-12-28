@@ -9,29 +9,21 @@ import { aboutText, word } from "@/lib/tidy/wording";
 import { useShow } from "@/site/stage/show";
 import { CopyChoice, Separate } from "./CopyChoice";
 import { Outcome } from "./Outcome";
-import { Lead, Section, Title } from "./Section";
+import { Lead, Section, Stress, Title } from "./Section";
 
-export function Copies({ count, unreferenced }: { count: number; unreferenced: number }) {
+export function Copies({ count }: { count: number }) {
   return (
     <Section scene="pairs" labelledBy="copies">
-      <Title id="copies">Find duplicates and choose which to keep.</Title>
+      <Title id="copies">
+        Find duplicates. <Stress>Keep one.</Stress>
+      </Title>
       <Lead>
-        This project has saved {word(count)} icons twice. Pick the file to keep, and Dittosaur lists
-        the lines that use the other one, for you or your coding agent to change. It doesn’t edit
-        your code.
+        This project saved {word(count)} icons twice. Pick the file that stays, and Dittosaur lists
+        the lines to change.
       </Lead>
-      <p className="mt-5 max-w-[52ch] text-md text-text-3 text-pretty">
-        Dittosaur also found no reference to {word(unreferenced)} icon files. It doesn’t call them
-        unused, because code can build a path from pieces.
-      </p>
     </Section>
   );
 }
-
-const whyItAsks = ({ packages }: CopySet) =>
-  packages > 1
-    ? "A package that is published on its own can’t read a file from another one, so both may be needed."
-    : "Someone may have wanted two names, so check before you merge them.";
 
 export function Chooser({ sets }: { sets: CopySet[] }) {
   const at = useShow(({ pair }) => pair);
@@ -45,15 +37,13 @@ export function Chooser({ sets }: { sets: CopySet[] }) {
   if (!set) return null;
   const choose = (next: Choice) => setChoices((old) => ({ ...old, [set.hash]: next }));
   return (
-    <Section scene="pair" id="choose" labelledBy="choose-title">
+    <Section scene="pair" id="choose" labelledBy="choose-title" className="wide:py-6">
       <h2 id="choose-title" className="text-3xl font-bold">
         {set.maybeOnPurpose ? "Separate on purpose?" : "Which one stays?"}
       </h2>
-      <p className="mt-2 max-w-[60ch] text-md text-pretty">
-        {aboutText(set)} {set.maybeOnPurpose ? whyItAsks(set) : null}
-      </p>
+      <p className="mt-2 max-w-[60ch] text-md text-pretty">{aboutText(set)}</p>
       <Sets sets={sets} at={at} />
-      <div className="mt-4 border-2 border-text">
+      <div className="mt-3 border-2 border-text">
         <fieldset>
           <legend className="sr-only">Which file stays</legend>
           {set.copies.map((copy) => (
@@ -75,7 +65,7 @@ export function Chooser({ sets }: { sets: CopySet[] }) {
 
 function Sets({ sets, at }: { sets: CopySet[]; at: number }) {
   return (
-    <fieldset className="mt-4">
+    <fieldset className="mt-3">
       <legend className="sr-only">Duplicates in this project</legend>
       <div className="grid max-w-103 grid-cols-7 gap-1.5 phone:gap-2">
         {sets.map(({ hash, pale, copies: [first] }, i) => (

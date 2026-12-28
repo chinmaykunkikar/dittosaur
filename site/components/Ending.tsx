@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Command } from "./Command";
 import { COMMAND, REPO } from "./links";
-import { Section } from "./Section";
+import { Section, Stress } from "./Section";
 
 const LINK = "underline decoration-2 underline-offset-6";
 
@@ -9,7 +9,7 @@ export function Ending() {
   return (
     <Section scene="dinosaur" labelledBy="ending">
       <h2 id="ending" className="text-opening font-bold text-balance">
-        Check before you add.
+        <Stress>Check</Stress> before you add.
       </h2>
       <Command
         command={COMMAND}

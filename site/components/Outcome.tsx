@@ -28,9 +28,7 @@ export function Outcome({ set, choice }: Props) {
         {choice === "separate" ? (
           <p className="text-md">
             <strong className="block text-xl font-bold">Nothing changes.</strong>
-            <span className="mt-1.5 block">
-              Dittosaur remembers it and won’t ask about them again.
-            </span>
+            <span className="mt-1.5 block">Dittosaur won’t ask about these files again.</span>
           </p>
         ) : null}
         {keeps ? <Changes set={withChoice(set, choice)} /> : null}
@@ -87,7 +85,7 @@ function Brief({ text }: { text: string }) {
     <div className="border-t border-border">
       <details>
         <summary className="flex min-h-12 cursor-pointer items-center px-5 text-md font-semibold underline decoration-2 underline-offset-6 hover:decoration-yours focus-visible:-outline-offset-5 phone:px-5">
-          Read the instructions Dittosaur writes
+          Read the instructions
         </summary>
         <pre className="border-t border-border bg-sunken p-5 font-mono text-2xs whitespace-pre-wrap wrap-anywhere phone:p-5">
           {text}
@@ -98,7 +96,7 @@ function Brief({ text }: { text: string }) {
         onClick={() => void copy(text, "the instructions")}
         className="flex h-13 w-full cursor-pointer items-center justify-between bg-text px-5 text-md font-semibold text-white press [--press:0.99] hover:bg-text-2 focus-visible:-outline-offset-5 phone:px-5"
       >
-        {copied ? copied.done : "Copy the instructions"}
+        {copied ? copied.done : "Copy instructions for your agent"}
         <Icon size={18} strokeWidth={2.25} aria-hidden />
       </button>
       <span role="status" className="sr-only">

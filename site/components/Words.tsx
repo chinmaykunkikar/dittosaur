@@ -6,7 +6,7 @@ import { useMeanings, useStock } from "@/lib/queries/stock";
 import { plural, usesText } from "@/lib/search/wording";
 import { type WordAnswer, wordAnswer } from "@/site/demo/words";
 import { useShow } from "@/site/stage/show";
-import { Lead, Section, Title } from "./Section";
+import { Lead, Section, Stress, Title } from "./Section";
 
 type Answers = Record<string, WordAnswer>;
 type Props = { answers: Answers; first: string; sourceId: number };
@@ -17,11 +17,10 @@ export function Words({ answers, first, sourceId }: Props) {
   const { said, answer } = useResult(asked, answers[asked.toLowerCase()], sourceId);
   return (
     <Section scene="words" labelledBy="words">
-      <Title id="words">Search with your own words.</Title>
-      <Lead>
-        Type “bin” and you find kg-trash. Dittosaur knows which words mean the same thing, and it
-        corrects typos.
-      </Lead>
+      <Title id="words">
+        Search with your <Stress yours>own words.</Stress>
+      </Title>
+      <Lead>Type “bin” and Dittosaur finds kg-trash. It corrects typos too.</Lead>
       <search className="mt-5 block wide:mt-8">
         <input
           value={text}
@@ -114,11 +113,11 @@ function Found({ answer }: { answer: WordAnswer }) {
 function NoneNamed() {
   return (
     <p className="mt-2 max-w-[48ch] text-md text-pretty">
-      If you have the drawing,{" "}
+      If you have the icon,{" "}
       <a href="#ask" className="font-bold underline decoration-2 underline-offset-4">
         paste it at the top of the page
       </a>{" "}
-      and Dittosaur compares the shape. That works without a name.
+      to compare its shape.
     </p>
   );
 }

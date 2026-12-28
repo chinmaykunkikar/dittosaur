@@ -34,6 +34,12 @@ function watchScenes(show: (scene: SceneName) => void): () => void {
   };
 }
 
+async function bitmapOf(src: string): Promise<ImageBitmap> {
+  const file = await fetch(src);
+  if (!file.ok) throw new Error(`the icons answered ${file.status}`);
+  return createImageBitmap(await file.blob());
+}
+
 function useEngine(cast: Cast) {
   const place = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -56,11 +62,10 @@ function useEngine(cast: Cast) {
     const stopTelling = useShow.subscribe((show) => engine.current?.tell(show));
     const open = async () => {
       const { fontFamily } = getComputedStyle(stage);
-      await Promise.all([
-        picture.decode(),
+      const [sheet] = await Promise.all([
+        bitmapOf(picture.src),
         document.fonts.load(`700 20px ${fontFamily}`).catch(() => []),
       ]);
-      const sheet = await createImageBitmap(picture);
       if (isLeft) return;
       const running = new Engine({ place: stage, canvas: surface, sheet }, cast);
       engine.current = running;
@@ -120,7 +125,7 @@ export function Stage({ cast }: { cast: Cast }) {
       ref={place}
       aria-hidden
       {...pointer}
-      className="@container-size sticky top-0 z-2 h-(--stage) touch-pan-y overflow-hidden bg-sunken data-[shows^=pair]:cursor-pointer wide:col-start-2 wide:row-start-1"
+      className="@container-size sticky top-(--bar) z-2 h-(--stage) touch-pan-y overflow-hidden bg-sunken data-[shows^=pair]:cursor-pointer wide:top-0 wide:col-start-2 wide:row-start-1"
     >
       {/* biome-ignore lint/performance/noImgElement: the stage draws from this file, so it must be the plain picture */}
       <img
