@@ -3,7 +3,6 @@
 import { type MouseEvent, type PointerEvent, useEffect, useRef } from "react";
 import type { Cast } from "@/site/stage/cast";
 import { Engine } from "@/site/stage/engine";
-import { guideNotches, whenStill } from "@/site/stage/notches";
 import type { SceneName } from "@/site/stage/scenes";
 import { SHEET, sheetSize } from "@/site/stage/sheet";
 import { useShow } from "@/site/stage/show";
@@ -49,7 +48,6 @@ function useEngine(cast: Cast) {
     let isLeft = false;
     const resized = new ResizeObserver(() => engine.current?.resize());
     const onScroll = () => engine.current?.wake();
-    const stopWaiting = whenStill(() => engine.current?.go(scene.current));
     const stopWatching = watchScenes((next) => {
       scene.current = next;
       stage.dataset.shows = next;
@@ -74,7 +72,6 @@ function useEngine(cast: Cast) {
     return () => {
       isLeft = true;
       window.removeEventListener("scroll", onScroll);
-      stopWaiting();
       resized.disconnect();
       stopWatching();
       stopTelling();
@@ -83,17 +80,6 @@ function useEngine(cast: Cast) {
     };
   }, [cast]);
   return { place, canvas, still, engine };
-}
-
-function useNotches(engine: ReturnType<typeof useEngine>["engine"]) {
-  useEffect(
-    () =>
-      guideNotches((section) => {
-        const ahead = document.querySelectorAll<HTMLElement>("[data-scene]")[section];
-        if (ahead) engine.current?.goNow(ahead.dataset.scene as SceneName);
-      }),
-    [engine],
-  );
 }
 
 function usePointer({ place, engine }: Pick<ReturnType<typeof useEngine>, "place" | "engine">) {
@@ -128,7 +114,6 @@ function usePointer({ place, engine }: Pick<ReturnType<typeof useEngine>, "place
 export function Stage({ cast }: { cast: Cast }) {
   const { place, canvas, still, engine } = useEngine(cast);
   const pointer = usePointer({ place, engine });
-  useNotches(engine);
   const { width, height } = sheetSize(cast);
   return (
     <div

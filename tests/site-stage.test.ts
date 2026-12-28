@@ -8,7 +8,6 @@ import agent from "@/site/demo/agent.json";
 import cells from "@/site/demo/wall.json";
 import { Spring } from "@/site/stage/actor";
 import { castOf, fileNameOf } from "@/site/stage/cast";
-import { restAfter } from "@/site/stage/notches";
 import { type Area, gridSpots, pushedOut, rowsOf } from "@/site/stage/places";
 import { guestTarget, placeScene, SCENES, type SceneName, WHOLE } from "@/site/stage/scenes";
 import { type Mosaic, seatsFor } from "@/site/stage/shapes";
@@ -157,47 +156,5 @@ describe("the stage on the landing page", () => {
     expect(Math.hypot(x - 50, y - 50)).toBeGreaterThan(30);
     const centred = pushedOut(middle, middle, 30);
     expect(Math.hypot(centred.x - 50, centred.y - 50)).toBeGreaterThan(30);
-  });
-});
-
-describe("where the page rests after a mouse wheel", () => {
-  const sections = [
-    { top: 0, bottom: 800 },
-    { top: 800, bottom: 1800 },
-    { top: 1800, bottom: 2600 },
-  ];
-  const rest = (at: number, down: boolean, from = at) =>
-    restAfter({ from, at, down, height: 800, sections, end: 1980 });
-
-  it("goes on to the next section, however short the scroll was", () => {
-    expect(rest(100, true)).toBe(800);
-    expect(rest(700, true)).toBe(800);
-  });
-
-  it("goes back to the start of a section when scrolling up", () => {
-    expect(rest(700, false)).toBe(0);
-  });
-
-  it("leaves a section that is taller than the window alone until its end is in view", () => {
-    expect(rest(900, true)).toBeNull();
-    expect(rest(1100, true)).toBe(1800);
-    expect(rest(1100, true, 1000)).toBe(1800);
-    expect(rest(1700, false)).toBe(1000);
-    expect(rest(900, false)).toBeNull();
-  });
-
-  it("shows the end of a tall section before it goes on", () => {
-    expect(rest(1100, true, 800)).toBe(1000);
-    expect(rest(1900, true, 800)).toBe(1980);
-    expect(rest(1100, true, 960)).toBe(1800);
-  });
-
-  it("goes on to the footer after the last section", () => {
-    expect(rest(1900, true)).toBe(1980);
-  });
-
-  it("stays where a section starts", () => {
-    expect(rest(1800, true)).toBeNull();
-    expect(rest(800, false)).toBeNull();
   });
 });

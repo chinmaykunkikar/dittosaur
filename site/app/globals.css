@@ -60,16 +60,8 @@
   html:has([data-scene]) {
     scroll-padding-top: var(--stage);
 
-    @media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
-      scroll-snap-type: y proximity;
-    }
-
     @variant wide {
       scroll-padding-top: 0;
-
-      @media (prefers-reduced-motion: no-preference) and (height >= 640px) {
-        scroll-snap-type: y mandatory;
-      }
     }
   }
 
