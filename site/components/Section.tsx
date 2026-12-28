@@ -17,7 +17,7 @@ export function Section({ scene, id, labelledBy, className, children }: Props) {
       data-scene={scene}
       aria-labelledby={labelledBy}
       className={cn(
-        "gutter flex min-h-[calc(100svh-var(--stage))] snap-start flex-col py-9 phone:py-12 wide:min-h-svh wide:justify-center wide:py-14",
+        "gutter flex min-h-[calc(100svh-var(--stage))] flex-col py-9 phone:py-12 wide:min-h-svh wide:justify-center wide:py-14",
         className,
       )}
     >

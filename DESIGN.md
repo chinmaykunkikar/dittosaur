@@ -162,8 +162,8 @@ Text meets WCAG AA (4.5:1). Every control has a visible focus edge and a name. R
 - The first screen is for someone who came from a post, knows nothing and leaves after ten seconds. What to tap, the stage and the answer all fit on it, on a phone too, and one icon is already answered. The terminal command is left out on phones.
 - Every place the icons take shows what the text beside it says. They open round your icon and the one it matches; five crosses come forward; the hits for a word; the copies, laid over each other; a laptop, a prompt, a question mark, the logo. A new section needs its own place, not a new effect.
 - Icons move on springs that settle without a bounce, and turn round from wherever they are when someone scrolls on. While someone flies past several sections the stage keeps its picture, and changes once when they slow down (`pace.ts`). In the hero one thing moves at a time: the icons open, the match comes forward in blue, then your icon slides in and lands on it.
-- The page snaps to a section with the browser's own scroll snapping, never a scroll library. A long section scrolls freely inside. A mouse wheel gets a little help (`site/stage/notches.ts`), because Chrome pulls a page back after every notch: one notch glides to the next section, or to the end of one that is taller than the window. Low windows and narrow ones with a mouse don't snap.
-- With reduced motion nothing travels: the icons fade in at their new places, and the page doesn't snap.
+- With reduced motion nothing travels: the icons fade in at their new places.
+- The page scrolls plainly: no snapping, no scroll library.
 - What moves by itself rests four seconds after the last scroll or pointer.
 - The picture in a link preview says the problem and shows an answer, because many people see only that. `/try/` has its own. No company logos in them.
 - Its own sizes (`text-opening`, `text-title`, `text-lead`) are in `site/app/globals.css`.

@@ -113,13 +113,6 @@ export class Engine {
     this.wake();
   }
 
-  goNow(scene: SceneName): void {
-    this.next = scene;
-    if (scene === this.scene) return;
-    this.scene = scene;
-    this.enter(0);
-  }
-
   tell(show: Show): void {
     const isNewAnswer = show.turn !== this.show.turn || show.yours !== this.show.yours;
     this.show = show;
@@ -290,7 +283,7 @@ export class Engine {
     this.inScene += seconds;
     const isScrolling = this.pace.step(seconds, this.sectionHeight());
     const isBehind = this.pace.isTooFastToRead && this.next !== this.scene;
-    if (!isBehind) this.goNow(this.next);
+    if (!isBehind) this.catchUp();
     const isAlive = sceneOf(this.scene).isAlive === true && this.passTime(seconds);
     if (isAlive) this.aim();
     const moving = [
@@ -306,6 +299,12 @@ export class Engine {
     this.paint();
     this.frame = moving.includes(true) ? requestAnimationFrame(this.step) : 0;
   };
+
+  private catchUp(): void {
+    if (this.next === this.scene) return;
+    this.scene = this.next;
+    this.enter(0);
+  }
 
   private sectionHeight(): number {
     return window.innerHeight - (this.isCompact ? this.area.height : 0);

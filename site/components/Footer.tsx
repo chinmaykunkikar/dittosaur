@@ -13,7 +13,7 @@ const LINK = "underline underline-offset-3 hover:decoration-2";
 
 export function Footer({ commit, date }: { commit: string; date: string }) {
   return (
-    <footer className="gutter relative z-3 grid snap-end gap-x-12 gap-y-8 border-t border-border bg-white py-10 text-sm wide:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+    <footer className="gutter relative z-3 grid gap-x-12 gap-y-8 border-t border-border bg-white py-10 text-sm wide:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
       <p className="flex items-center gap-2.5 self-start text-xl font-bold">
         <Mark className="h-5 w-auto" />
         <span className="-mt-0.5">
