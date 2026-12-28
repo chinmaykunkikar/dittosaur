@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Section, Title } from "./Section";
 
 type Props = { drawings: number; fromPackage: number };
 type Entry = { ask: string; answer: ReactNode };
@@ -36,27 +37,22 @@ const entries = ({ drawings, fromPackage }: Props): Entry[] => [
 
 export function Questions(props: Props) {
   return (
-    <section
-      aria-labelledby="questions"
-      className="gutter mx-auto grid max-w-page gap-x-12 gap-y-10 py-20 wide:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] wide:py-32"
-    >
-      <h2 id="questions" className="text-title font-bold text-balance">
-        Questions
-      </h2>
-      <div className="border-t-2 border-text">
+    <Section scene="question" labelledBy="questions">
+      <Title id="questions">Questions</Title>
+      <div className="mt-6 border-t-2 border-text wide:mt-8">
         {entries(props).map(({ ask, answer }, i) => (
           <details key={ask} open={i === 0} className="group unfolds border-b border-border-2">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lead font-bold [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">
               {ask}
               <span aria-hidden className="relative size-4 flex-none">
                 <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-text" />
                 <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rotate-90 bg-text transition-transform duration-200 ease-out-quart group-open:rotate-0" />
               </span>
             </summary>
-            <p className="max-w-[62ch] pr-10 pb-7 text-md leading-normal text-pretty">{answer}</p>
+            <p className="max-w-[62ch] pr-10 pb-5 text-md leading-normal text-pretty">{answer}</p>
           </details>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

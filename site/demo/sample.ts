@@ -2,6 +2,7 @@ import type { StockImage, UsageRow } from "@/lib/db/queries/stock";
 import type { PictureMatch } from "@/lib/match/answer";
 
 export type Plate = { x: number; y: number; side: number };
+export type Printed = { href: string; plate: Plate };
 
 export type Sample = {
   name: string;

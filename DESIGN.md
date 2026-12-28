@@ -156,13 +156,17 @@ Text meets WCAG AA (4.5:1). Every control has a visible focus edge and a name. R
 
 `site/` uses the same tokens, type and square corners, at poster size.
 
-- The two inks carry the page. Orange is what you bring: your icon, your word. Blue is what the project has. Where both meet, ink. So the search band is orange, the agent band is blue, and the page ends with the mark itself, large, with the command on the body the two dinosaurs share (under it on a phone).
+- One stage and one text. The project's own icons are on the stage from start to end: they never leave, they only change places. The text beside it (under it on a phone) scrolls like any page, and is always there and readable, however fast someone scrolls. Nothing on the page waits for the stage.
+- The two inks carry the page. Orange is what you bring: your icon, your word. Blue is what the project has. Where both meet, ink. So the stage turns orange for the search and blue for the agent, and at the end the icons build the mark itself.
 - Everything that looks like the product is the product, running on Ghost's files. No drawn mock-ups, no made-up numbers.
-- The first screen is for someone who came from a post, knows nothing and leaves after ten seconds. What to tap, the wall and the answer all fit on it, on a phone too, and one icon is already answered. The terminal command is left out on phones.
-- Three authored movements, and each one shows what Dittosaur does. At the top, the wall is there first. It fades, the match comes forward in blue, and your icon slides in and lands on it: one step at a time, so it reads without a caption. Every tap plays the last two steps again. Under "The same 198 icons", every icon flies out of its file name to its place on the wall, once. At the end, the two dinosaurs come in from the left and the right as you scroll, meet in one body, and stand up as the logo. They move about as fast as you scroll, never several times faster. Everything else answers the pointer or the keyboard.
-- The written answer never waits for a movement.
+- The first screen is for someone who came from a post, knows nothing and leaves after ten seconds. What to tap, the stage and the answer all fit on it, on a phone too, and one icon is already answered. The terminal command is left out on phones.
+- Every place the icons take shows what the text beside it says. They open round your icon and the one it matches; five crosses come forward; the hits for a word; the copies, laid over each other; a laptop, a prompt, a question mark, the logo. A new section needs its own place, not a new effect.
+- Icons move on springs that settle without a bounce, and turn round from wherever they are when someone scrolls on. In the hero one thing moves at a time: the icons open, the match comes forward in blue, then your icon slides in and lands on it.
+- The page snaps to a section with the browser's own scroll snapping, never a scroll library. A long section scrolls freely inside. A mouse wheel gets a little help (`site/stage/notches.ts`), because Chrome pulls a page back after every notch.
+- With reduced motion nothing travels: the icons fade in at their new places, and the page doesn't snap.
+- What moves by itself rests four seconds after the last scroll or pointer.
 - The picture in a link preview says the problem and shows an answer, because many people see only that. `/try/` has its own. No company logos in them.
-- Its own sizes (`text-opening`, `text-display`, `text-title`, `text-lead`) are in `site/app/globals.css`.
+- Its own sizes (`text-opening`, `text-title`, `text-lead`) are in `site/app/globals.css`.
 
 ## Sizes
 

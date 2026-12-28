@@ -38,7 +38,6 @@ type Arrival = {
   stage: HTMLCanvasElement;
   entrance: Entrance;
   startedAt: number;
-  skippers?: EventTarget;
 };
 
 function clearStage(stage: HTMLCanvasElement, pen: CanvasRenderingContext2D): void {
@@ -73,7 +72,6 @@ export class Wall {
   private last = 0;
   private entering = 0;
   private stage: HTMLCanvasElement | null = null;
-  private skippers: EventTarget = window;
 
   constructor({ parts, items, calm, onHover }: Options) {
     this.parts = parts;
@@ -149,16 +147,15 @@ export class Wall {
     return { x: x[index] ?? 0, y: y[index] ?? 0, size };
   }
 
-  arrive({ stage, entrance, startedAt, skippers = window }: Arrival): void {
+  arrive({ stage, entrance, startedAt }: Arrival): void {
     this.land();
     const pen = stage.getContext("2d");
     const isOver = performance.now() - startedAt >= entrance.lasts;
     if (!pen || !this.thumbs || this.calm || isOver) return;
     this.stage = stage;
-    this.skippers = skippers;
     this.parts.grid.dataset.away = "true";
-    skippers.addEventListener("click", this.land, true);
-    skippers.addEventListener("keydown", this.land, true);
+    window.addEventListener("click", this.land, true);
+    window.addEventListener("keydown", this.land, true);
     const isCrowd = this.items.length > MANY_FLYING;
     const stamp = isCrowd ? this.thumbs.smallStamp() : this.thumbs.stamp;
     const step = (time: number) => {
@@ -177,11 +174,10 @@ export class Wall {
   private paintArrival(
     pen: CanvasRenderingContext2D,
     stage: HTMLCanvasElement,
-    { poseOf, under }: Entrance,
+    { poseOf }: Entrance,
     now: number,
     stamp: Thumbs["stamp"],
   ): void {
-    under?.(pen, now);
     const from = stage.getBoundingClientRect();
     const grid = this.parts.grid.getBoundingClientRect();
     const [left, top] = [grid.left - from.left, grid.top - from.top];
@@ -196,12 +192,12 @@ export class Wall {
   }
 
   readonly land = (): void => {
-    const { stage, skippers } = this;
+    const { stage } = this;
     if (!stage) return;
     this.stage = null;
     cancelAnimationFrame(this.entering);
-    skippers.removeEventListener("click", this.land, true);
-    skippers.removeEventListener("keydown", this.land, true);
+    window.removeEventListener("click", this.land, true);
+    window.removeEventListener("keydown", this.land, true);
     stage.width = 0;
     this.parts.grid.dataset.away = "false";
     if (this.pointer) this.point(this.pointer.x, this.pointer.y);

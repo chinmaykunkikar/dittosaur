@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Section, Title } from "./Section";
 
 const Path = ({ children }: { children: string }) => (
   <code className="font-mono text-[0.88em] wrap-anywhere">{children}</code>
@@ -39,21 +40,19 @@ const FACTS: { what: string; answer: ReactNode }[] = [
 
 export function Local() {
   return (
-    <section aria-labelledby="local" className="gutter mx-auto max-w-page py-20 wide:py-32">
-      <h2 id="local" className="text-display font-bold text-balance">
-        It runs on your computer.
-      </h2>
-      <dl className="mt-12 wide:mt-20">
+    <Section scene="laptop" labelledBy="local">
+      <Title id="local">It runs on your computer.</Title>
+      <dl className="mt-6 wide:mt-8">
         {FACTS.map(({ what, answer }) => (
           <div
             key={what}
-            className="grid gap-x-12 gap-y-2 border-t-2 border-text pt-5 pb-9 wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] wide:pb-11"
+            className="grid gap-x-6 gap-y-1 border-t-2 border-text pt-3 pb-5 phone:grid-cols-[7rem_minmax(0,1fr)]"
           >
-            <dt className="text-3xl font-bold">{what}</dt>
-            <dd className="max-w-[48ch] text-lead text-pretty">{answer}</dd>
+            <dt className="text-xl font-bold">{what}</dt>
+            <dd className="max-w-[52ch] text-md text-pretty">{answer}</dd>
           </div>
         ))}
       </dl>
-    </section>
+    </Section>
   );
 }

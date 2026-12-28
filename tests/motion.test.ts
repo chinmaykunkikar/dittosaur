@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EASE_IN_OUT, EASE_OUT_EXPO, EASE_OUT_QUART } from "@/lib/motion";
-import { type Entrance, outOfNames, wave } from "@/lib/wall/entrance";
+import { type Entrance, wave } from "@/lib/wall/entrance";
 
 const theme = readFileSync(resolve(import.meta.dirname, "../app/theme.css"), "utf8");
 const token = (name: string) => theme.match(new RegExp(`--${name}: ([^;]+);`))?.[1];
@@ -37,21 +37,5 @@ describe("motion", () => {
   it("starts the first wave with an empty wall", () => {
     const { poseOf } = wave(800, 400);
     expect(rests.every((rest, i) => poseOf(i, rest, 0) === null)).toBe(true);
-  });
-
-  it("flies every icon from its name to its place", () => {
-    const names = rests.map((_, i) => ({
-      left: 0,
-      top: i * 16,
-      width: 90,
-      height: 16,
-      turn: i / rests.length,
-    }));
-    expectToLand(outOfNames(names, "#00f"));
-  });
-
-  it("leaves out an icon that has no name on the page", () => {
-    const { poseOf, lasts } = outOfNames([null], "#00f");
-    expect(poseOf(0, { x: 0, y: 0, size: 10 }, lasts)).toBeNull();
   });
 });

@@ -2,10 +2,10 @@ import type { StockImage } from "@/lib/db/queries/stock";
 import type { PictureMatch } from "@/lib/match/answer";
 import { INK_SIDE, inkOf, printInk } from "@/lib/search/ink";
 import { cutOut, type GivenPicture } from "@/lib/search/picture";
-import type { Printed } from "@/site/components/Poster";
 import { type DemoProject, demoJson } from "./data";
 import { demoMatch } from "./match";
-import type { Sample } from "./sample";
+import { plateOf } from "./plate";
+import type { Printed, Sample } from "./sample";
 
 export type Answer = {
   name: string;
@@ -30,14 +30,19 @@ export function sampleAnswer({ name, svg, plate, match, found, foundPlate }: Sam
   };
 }
 
-async function printed(url: string, pale: boolean, isPasted: boolean): Promise<Printed> {
+async function printedPaste(url: string, pale: boolean): Promise<Printed> {
   const canvas = document.createElement("canvas");
   canvas.width = INK_SIDE;
   canvas.height = INK_SIDE;
-  printInk(canvas, await inkOf(url, pale, isPasted), INK);
+  printInk(canvas, await inkOf(url, pale, true), INK);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
   if (!blob) throw new Error("the picture could not be drawn");
   return { href: URL.createObjectURL(blob), plate: WHOLE };
+}
+
+async function printedFile(url: string): Promise<Printed> {
+  const { x, y, side } = await plateOf(url);
+  return { href: url, plate: { x, y, side: (side * INK_SIDE) / (INK_SIDE - 8) } };
 }
 
 export async function askGhost({ file, shown, name }: GivenPicture): Promise<Answer> {
@@ -48,8 +53,8 @@ export async function askGhost({ file, shown, name }: GivenPicture): Promise<Ans
   const found = images.find(({ id }) => id === match.lead) ?? null;
   const seen = URL.createObjectURL(match.part ? await cutOut(shown, match.part) : shown);
   const [yours, theirs] = await Promise.all([
-    printed(seen, match.pale, true),
-    found ? printed(fileUrl(found), found.pale, false) : null,
+    printedPaste(seen, match.pale),
+    found ? printedFile(fileUrl(found)) : null,
   ]);
   return { name: name ?? "Your picture", yours, theirs, match, found };
 }

@@ -1,106 +1,97 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Thumb } from "@/components/search/Thumb";
-import type { UsageRow } from "@/lib/db/queries/stock";
 import { nameOf } from "@/lib/tidy/brief";
 import { placeAt } from "@/lib/tidy/round";
 import type { Choice, CopySet } from "@/lib/tidy/status";
 import { aboutText, word } from "@/lib/tidy/wording";
+import { useShow } from "@/site/stage/show";
 import { CopyChoice, Separate } from "./CopyChoice";
 import { Outcome } from "./Outcome";
+import { Lead, Section, Title } from "./Section";
 
-type Props = { sets: CopySet[]; usages: Record<string, UsageRow[]>; unreferenced: number };
-
-export function Copies({ sets, usages, unreferenced }: Props) {
-  const [at, setAt] = useState(0);
-  const [choices, setChoices] = useState<Record<string, Choice>>({});
-  const set = sets[at];
-  if (!set) return null;
-  const { picked } = placeAt(set);
-  const choice = choices[set.hash] ?? (picked ? { keep: picked } : "open");
+export function Copies({ count, unreferenced }: { count: number; unreferenced: number }) {
   return (
-    <section aria-labelledby="copies" className="gutter mx-auto max-w-page py-20 wide:py-32">
-      <div className="grid gap-x-12 gap-y-12 wide:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-        <div>
-          <h2 id="copies" className="text-title font-bold text-balance">
-            Find duplicates and choose which to keep.
-          </h2>
-          <p className="mt-6 max-w-[44ch] text-lead text-pretty">
-            This project has saved {word(sets.length)} icons twice. Pick the file to keep, and
-            Dittosaur lists the lines that use the other one, for you or your coding agent to
-            change. It doesn’t edit your code.
-          </p>
-          <fieldset className="mt-9">
-            <legend className="text-md font-semibold">Duplicates in this project</legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {sets.map(({ hash, pale, copies: [first] }, i) => (
-                <button
-                  key={hash}
-                  type="button"
-                  aria-pressed={i === at}
-                  aria-label={nameOf(first?.path ?? "")}
-                  title={nameOf(first?.path ?? "")}
-                  onClick={() => setAt(i)}
-                  className="grid size-15 cursor-pointer place-items-center inset-ring inset-ring-border-2 press hover:inset-ring-text aria-pressed:inset-ring-3 aria-pressed:inset-ring-text"
-                >
-                  <Thumb src={`/demo/files/${first?.id}.svg`} pale={pale} className="size-7" />
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <p className="mt-10 max-w-[48ch] text-md text-text-3 text-pretty">
-            Dittosaur also found no reference to {word(unreferenced)} icon files. It doesn’t call
-            them unused, because code can build a path from pieces.
-          </p>
-        </div>
-        <Pair
-          key={set.hash}
-          set={set}
-          choice={choice}
-          usages={usages}
-          onChoose={(next) => setChoices((old) => ({ ...old, [set.hash]: next }))}
-        />
-      </div>
-    </section>
+    <Section scene="pairs" labelledBy="copies">
+      <Title id="copies">Find duplicates and choose which to keep.</Title>
+      <Lead>
+        This project has saved {word(count)} icons twice. Pick the file to keep, and Dittosaur lists
+        the lines that use the other one, for you or your coding agent to change. It doesn’t edit
+        your code.
+      </Lead>
+      <p className="mt-5 max-w-[52ch] text-md text-text-3 text-pretty">
+        Dittosaur also found no reference to {word(unreferenced)} icon files. It doesn’t call them
+        unused, because code can build a path from pieces.
+      </p>
+    </Section>
   );
 }
-
-type PairProps = {
-  set: CopySet;
-  choice: Choice;
-  usages: Record<string, UsageRow[]>;
-  onChoose: (choice: Choice) => void;
-};
 
 const whyItAsks = ({ packages }: CopySet) =>
   packages > 1
     ? "A package that is published on its own can’t read a file from another one, so both may be needed."
     : "Someone may have wanted two names, so check before you merge them.";
 
-function Pair({ set, choice, usages, onChoose }: PairProps) {
+export function Chooser({ sets }: { sets: CopySet[] }) {
+  const at = useShow(({ pair }) => pair);
+  const [choices, setChoices] = useState<Record<string, Choice>>({});
+  const set = sets[at];
+  const picked = set ? placeAt(set).picked : null;
+  const choice = (set && choices[set.hash]) ?? (picked ? { keep: picked } : "open");
+  const kept = typeof choice === "object" ? choice.keep : null;
+  const stays = set?.copies.find(({ path }) => path === kept)?.id ?? null;
+  useEffect(() => useShow.setState({ stays }), [stays]);
+  if (!set) return null;
+  const choose = (next: Choice) => setChoices((old) => ({ ...old, [set.hash]: next }));
   return (
-    <div className="self-start border-2 border-text">
-      <fieldset>
-        <legend className="float-left w-full px-5 pt-5 text-3xl font-bold phone:px-6 phone:pt-6">
-          {set.maybeOnPurpose ? "Separate on purpose?" : "Which one stays?"}
-        </legend>
-        <p className="clear-both max-w-[60ch] px-5 pt-2 pb-5 text-md text-pretty phone:px-6 phone:pb-6">
-          {aboutText(set)} {set.maybeOnPurpose ? whyItAsks(set) : null}
-        </p>
-        {set.copies.map((copy) => (
-          <CopyChoice
-            key={copy.id}
-            copy={copy}
-            pale={set.pale}
-            lines={usages[copy.id] ?? []}
-            choice={choice}
-            onKeep={() => onChoose({ keep: copy.path })}
-          />
+    <Section scene="pair" id="choose" labelledBy="choose-title">
+      <h2 id="choose-title" className="text-3xl font-bold">
+        {set.maybeOnPurpose ? "Separate on purpose?" : "Which one stays?"}
+      </h2>
+      <p className="mt-2 max-w-[60ch] text-md text-pretty">
+        {aboutText(set)} {set.maybeOnPurpose ? whyItAsks(set) : null}
+      </p>
+      <Sets sets={sets} at={at} />
+      <div className="mt-4 border-2 border-text">
+        <fieldset>
+          <legend className="sr-only">Which file stays</legend>
+          {set.copies.map((copy) => (
+            <CopyChoice
+              key={copy.id}
+              copy={copy}
+              pale={set.pale}
+              choice={choice}
+              onKeep={() => choose({ keep: copy.path })}
+            />
+          ))}
+          <Separate chosen={choice === "separate"} onChoose={() => choose("separate")} />
+        </fieldset>
+        <Outcome key={set.hash} set={set} choice={choice} />
+      </div>
+    </Section>
+  );
+}
+
+function Sets({ sets, at }: { sets: CopySet[]; at: number }) {
+  return (
+    <fieldset className="mt-4">
+      <legend className="sr-only">Duplicates in this project</legend>
+      <div className="grid max-w-103 grid-cols-7 gap-1.5 phone:gap-2">
+        {sets.map(({ hash, pale, copies: [first] }, i) => (
+          <button
+            key={hash}
+            type="button"
+            aria-pressed={i === at}
+            aria-label={nameOf(first?.path ?? "")}
+            title={nameOf(first?.path ?? "")}
+            onClick={() => useShow.setState({ pair: i })}
+            className="grid aspect-square cursor-pointer place-items-center inset-ring inset-ring-border-2 press hover:inset-ring-text aria-pressed:inset-ring-3 aria-pressed:inset-ring-text"
+          >
+            <Thumb src={`/demo/files/${first?.id}.svg`} pale={pale} className="size-6" />
+          </button>
         ))}
-        <Separate chosen={choice === "separate"} onChoose={() => onChoose("separate")} />
-      </fieldset>
-      <Outcome set={set} choice={choice} />
-    </div>
+      </div>
+    </fieldset>
   );
 }
