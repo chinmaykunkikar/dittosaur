@@ -26,7 +26,7 @@ import data from "@/site/public/demo/project.json";
 import copySets from "@/site/public/demo/sets.json";
 import { castOf, fileNameOf } from "@/site/stage/cast";
 
-const WORDS = ["bin", "photo", "world", "magic", "present", "padlock", "calender"];
+const WORDS = ["bin", "chain", "loading", "padlock", "magic", "arow"];
 
 const { commit, date, source, images } = data as unknown as DemoProject;
 const icons = images.filter(({ kind }) => kind === "icon");
@@ -54,6 +54,9 @@ const cast = castOf(cells, icons, {
   crosses,
   sets,
   stars: { filled: stars.filled.id, outline: stars.outline.id },
+  lights: ["/kg-close.svg", "/kg-card-type-divider.svg", "/kg-expand.svg"].map(
+    (name) => iconAt(name).id,
+  ),
 });
 
 const unreferenced = stocks.icon.unused.length;
@@ -69,12 +72,16 @@ export default function Home() {
           <Hero samples={samples as unknown as Sample[]} icons={icons.length} />
           <Crosses crosses={crosses} />
           <Words answers={answers} first="bin" sourceId={source.id} />
-          <Copies count={sets.length} unreferenced={unreferenced} />
+          <Copies count={sets.length} />
           <Chooser sets={sets} />
           <Agents say={agent.say} />
           <Local />
           <Start />
-          <Questions drawings={agent.notChecked.drawings} fromPackage={lucide?.files ?? 0} />
+          <Questions
+            drawings={agent.notChecked.drawings}
+            fromPackage={lucide?.files ?? 0}
+            unreferenced={unreferenced}
+          />
           <Ending />
         </div>
       </main>

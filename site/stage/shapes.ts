@@ -8,7 +8,9 @@ const EYE_DOWN = 19;
 const COLUMN = 70;
 
 export type Shape = "laptop" | "prompt" | "question" | "dinosaur";
-export type Look = { ink: string; paper: string; yours: string; theirs: string; font: string };
+export type Look = Record<"ink" | "paper" | "yours" | "theirs" | "font", string> & {
+  lights: string[];
+};
 type Pen = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Draw = (pen: Pen, look: Look) => void;
 
@@ -47,15 +49,7 @@ export function drawEyes(pen: Pen, middle: Point, side: number, radius = 4): voi
   pen.restore();
 }
 
-const SHAPES: Record<Shape, Draw> = {
-  laptop(pen, { ink, theirs }) {
-    pen.fillStyle = ink;
-    pen.fillRect(SHEET * 0.14, SHEET * 0.2, SHEET * 0.72, SHEET * 0.46);
-    pen.clearRect(SHEET * 0.2, SHEET * 0.26, SHEET * 0.6, SHEET * 0.34);
-    pen.fillRect(SHEET * 0.02, SHEET * 0.71, SHEET * 0.96, SHEET * 0.085);
-    pen.fillStyle = theirs;
-    pen.fillRect(SHEET * 0.43, SHEET * 0.36, SHEET * 0.14, SHEET * 0.14);
-  },
+const SHAPES: Record<Exclude<Shape, "laptop">, Draw> = {
   prompt(pen, { yours, paper }) {
     pen.strokeStyle = yours;
     pen.lineWidth = SHEET * 0.13;
@@ -83,7 +77,50 @@ const SHAPES: Record<Shape, Draw> = {
 };
 
 export type Tile = Point & { colour: string };
-export type Mosaic = { side: number; tiles: Tile[] };
+export type Mosaic = { side: number; tiles: Tile[]; lights?: Tile[] };
+
+const LAPTOP = [
+  "   #####################   ",
+  "   #                   #   ",
+  "   #                   #   ",
+  "   #                   #   ",
+  "   #     012oooooo     #   ",
+  "   #     ooooooooo     #   ",
+  "   #     ooooooooo     #   ",
+  "   #     ooooooooo     #   ",
+  "   #     ooooooooo     #   ",
+  "   #                   #   ",
+  "   #                   #   ",
+  "   #                   #   ",
+  "   #####################   ",
+  "                           ",
+  "###########################",
+  "###########################",
+  "###########################",
+];
+
+export function laptopOf({ ink, theirs, lights }: Look, area: Area): Mosaic {
+  const columns = LAPTOP[0]?.length ?? 1;
+  const side = Math.min(area.width / (columns + 1.5), area.height / (LAPTOP.length + 1.5));
+  const middle = middleOf(area);
+  const tilesOf = (sign: string, colour: string): Tile[] =>
+    LAPTOP.flatMap((line, row) =>
+      [...line].flatMap((cell, column) =>
+        cell === sign
+          ? {
+              x: middle.x + (column - (columns - 1) / 2) * side,
+              y: middle.y + (row - (LAPTOP.length - 1) / 2) * side,
+              colour,
+            }
+          : [],
+      ),
+    );
+  return {
+    side,
+    tiles: [...tilesOf("#", ink), ...tilesOf("o", theirs)],
+    lights: lights.flatMap((colour, n) => tilesOf(String(n), colour)),
+  };
+}
 
 function tilesAt(px: Uint8ClampedArray, step: number): Tile[] {
   const across = Math.floor(SHEET / step);
@@ -98,6 +135,7 @@ function tilesAt(px: Uint8ClampedArray, step: number): Tile[] {
 }
 
 export function mosaicOf(shape: Shape, look: Look, count: number, area: Area): Mosaic {
+  if (shape === "laptop") return laptopOf(look, area);
   const pen = new OffscreenCanvas(SHEET, SHEET).getContext("2d", { willReadFrequently: true });
   if (!pen) return { side: 0, tiles: [] };
   SHAPES[shape](pen, look);

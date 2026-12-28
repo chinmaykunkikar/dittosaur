@@ -1,47 +1,37 @@
 import type { ReactNode } from "react";
-import { Section, Title } from "./Section";
+import { Section, Stress, Title } from "./Section";
 
 const Path = ({ children }: { children: string }) => (
   <code className="font-mono text-[0.88em] wrap-anywhere">{children}</code>
 );
 
 const FACTS: { what: string; answer: ReactNode }[] = [
-  { what: "Reads", answer: "The image files and the code in the project you open." },
+  { what: "Reads", answer: "The images and code in the project you open." },
   {
     what: "Keeps",
     answer: (
       <>
-        Its index, in <Path>~/.dittosaur</Path> in your home folder. Delete that folder to remove
-        everything Dittosaur has saved.
+        An index in <Path>~/.dittosaur</Path>. Delete that folder to remove it.
       </>
     ),
   },
   {
     what: "Changes",
-    answer: (
-      <>
-        None of your images or code. <Path>npx dittosaur init</Path> is the one command that writes
-        into a project: it adds a note for agents to <Path>CLAUDE.md</Path> or{" "}
-        <Path>AGENTS.md</Path>.
-      </>
-    ),
+    answer: "None of your images or code.",
   },
   {
     what: "Sends",
-    answer: (
-      <>
-        Nothing. There is no account and no tracking, and the page opens on <Path>127.0.0.1</Path>.
-        If a coding agent asks Dittosaur something, the answer, with its file paths, goes to that
-        agent and the model behind it.
-      </>
-    ),
+    answer:
+      "Nothing. No account, no tracking. If your agent asks Dittosaur something, its model sees the answer.",
   },
 ];
 
 export function Local() {
   return (
     <Section scene="laptop" labelledBy="local">
-      <Title id="local">It runs on your computer.</Title>
+      <Title id="local">
+        <Stress>Local-first.</Stress> It runs on your computer.
+      </Title>
       <dl className="mt-6 wide:mt-8">
         {FACTS.map(({ what, answer }) => (
           <div

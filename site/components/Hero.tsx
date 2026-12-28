@@ -13,7 +13,7 @@ import type { Sample } from "@/site/demo/sample";
 import { useShow } from "@/site/stage/show";
 import { Command } from "./Command";
 import { COMMAND } from "./links";
-import { Section } from "./Section";
+import { Section, Stress } from "./Section";
 
 type State = { answer: Answer; turn: number; checking: boolean; problem: string | null };
 
@@ -24,7 +24,7 @@ const NOT_A_PICTURE =
 function problemOf(error: unknown): string {
   const problem = error instanceof Error ? error.message : "";
   if (ABOUT_THE_FILE.includes(problem)) return problemText(problem, "the project");
-  return "The icons didn’t load, so there was nothing to compare with. Try again.";
+  return "The project’s icons didn’t load. Check your connection and try again.";
 }
 
 function useAnswers(first: Sample, place: RefObject<HTMLElement | null>) {
@@ -115,7 +115,12 @@ function Question({ first, samples, icons }: HeroProps & { first: Sample }) {
     void demoDrawings();
   };
   return (
-    <Section scene="hero" id="ask" labelledBy="opening" className="max-wide:pt-4 wide:pt-20">
+    <Section
+      scene="hero"
+      id="ask"
+      labelledBy="opening"
+      className="max-wide:pt-4 wide:min-h-svh wide:pt-20"
+    >
       <div ref={place}>
         <Intro />
         <Picks
@@ -147,10 +152,10 @@ function Intro() {
   return (
     <>
       <h1 id="opening" className="-ml-[0.04em] text-opening font-bold text-balance">
-        Stop adding icons you already have.
+        Stop adding icons you <Stress>already have.</Stress>
       </h1>
-      <p className="mt-2 max-w-[38ch] text-lead text-pretty wide:mt-5">
-        Dittosaur finds an icon in your project by its shape, whatever the file is called.
+      <p className="mt-2 max-w-[52ch] text-lead text-balance wide:mt-5">
+        Dittosaur finds them by shape, whatever they’re called.
       </p>
     </>
   );
@@ -167,8 +172,8 @@ function Picks({ samples, asked, onShow, onChoose }: PicksProps) {
   return (
     <fieldset className="mt-3.5 wide:mt-6">
       <legend className="text-md font-semibold text-pretty wide:text-lg">
-        Pick one<span className="max-phone:hidden">, or paste your own,</span> to find it in a real
-        app.
+        Pick an icon to find in a real project
+        <span className="max-phone:hidden">, or paste yours</span>.
       </legend>
       <div className="mt-2 grid grid-cols-6 gap-1.5 phone:flex phone:flex-wrap wide:mt-2.5">
         {samples.map((sample) => (
@@ -214,9 +219,9 @@ function middleOf(button: HTMLElement) {
 
 function missText({ match }: Answer, icons: number): string {
   if (match.of === "picture") {
-    return "It reads as a photo or an illustration, so it was compared with the project’s pictures. Try an icon, or a screenshot of one.";
+    return "It looks like a photo or an illustration. Try an icon, or a screenshot of one.";
   }
-  return `None of its ${icons} icon files comes close enough. The full demo can also search by name.`;
+  return `None of its ${icons} icon files comes close enough. The full demo also searches by name.`;
 }
 
 type VerdictProps = {
@@ -271,7 +276,7 @@ function Next({ onChoose }: { onChoose: () => void }) {
         </button>
       </div>
       <p className="mt-2 text-sm text-text-3 phone:mt-3">
-        Open source, and runs on your computer.
+        Open source and local-first.
         <span className="max-phone:hidden"> Needs Node 24 or newer.</span>
       </p>
     </div>

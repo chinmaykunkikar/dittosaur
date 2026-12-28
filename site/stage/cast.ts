@@ -9,12 +9,13 @@ export type Cast = Cells & {
   crosses: number[];
   pairs: number[][];
   stars: { filled: number; outline: number };
+  lights: number[];
 };
 
 export const fileNameOf = ({ path }: { path: string }) => path.slice(path.lastIndexOf("/") + 1);
 export const packageOf = ({ path }: { path: string }) => path.split("/")[1] ?? path;
 
-type Roles = { crosses: StockImage[]; sets: CopySet[]; stars: Cast["stars"] };
+type Roles = Pick<Cast, "stars" | "lights"> & { crosses: StockImage[]; sets: CopySet[] };
 
 export function castOf(cells: Cells, images: StockImage[], roles: Roles): Cast {
   const byId = new Map(images.map((image) => [image.id, image]));
@@ -31,5 +32,6 @@ export function castOf(cells: Cells, images: StockImage[], roles: Roles): Cast {
     crosses: roles.crosses.map(({ id }) => id),
     pairs: roles.sets.map(({ copies }) => copies.map(({ id }) => id)),
     stars: roles.stars,
+    lights: roles.lights,
   };
 }

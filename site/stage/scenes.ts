@@ -138,9 +138,10 @@ const isBehindCaption = (spot: Spot, { x, y, side }: Spot) =>
 
 function crosses({ area, isCompact, cast }: Setting): Target[] {
   const side = Math.min(area.width / 4, area.height / (isCompact ? 3.5 : 3.3));
+  const across = side * (isCompact ? 1.5 : 1.25);
   const middle = { x: area.width / 2, y: area.height / 2 - side * 0.12 };
   const spots = gridSpots(
-    { rows: rowsOf(cast.crosses.length, 3), side, across: side * 1.25, down: side * 1.46 },
+    { rows: rowsOf(cast.crosses.length, 3), side, across, down: side * 1.46 },
     middle,
   );
   return wallSpots(cast.ids.length, area).map((spot, n) => {
@@ -151,7 +152,7 @@ function crosses({ area, isCompact, cast }: Setting): Target[] {
     }
     const caption = {
       ...under(own),
-      room: side * 1.2,
+      room: across * 0.96,
       name: cast.names[n],
       note: isCompact ? undefined : cast.packages[n],
     };
@@ -310,7 +311,7 @@ function stars({ area, isCompact, cast, drift }: Setting): Target[] {
         isFront: true,
         caption: {
           ...under({ ...spot, side: side * 0.94 }),
-          room: side * 1.12,
+          room: side * (isCompact ? 1.26 : 1.12),
           name: cast.names[n],
           note: id === filled ? "Found by its name" : "Found by its shape",
           isLight: true,
@@ -346,6 +347,21 @@ function shaped(shape: Shape, colourOn: (tile: string, look: Look) => Ink = () =
   };
 }
 
+function laptop(setting: Setting): Target[] {
+  const { cast, from, mosaic } = setting;
+  const { side, lights = [] } = mosaic("laptop");
+  const lightOf = (n: number) => lights[cast.lights.indexOf(cast.ids[n] ?? 0)];
+  const others = from.filter((_, n) => !lightOf(n));
+  const seated = shaped("laptop")({ ...setting, from: others }).values();
+  return from.map((_, n) => {
+    const light = lightOf(n);
+    if (!light) return seated.next().value as Target;
+    const { x, y, colour } = light;
+    const tile = { side: side * 0.94, colour };
+    return { x, y, side: side * 0.7, alpha: 1, colour: "ink", tile };
+  });
+}
+
 export const SCENES = {
   hero: { panel: "sunken", place: hero },
   crosses: { panel: "paper", place: crosses },
@@ -353,7 +369,7 @@ export const SCENES = {
   pairs: { panel: "sunken", isAlive: true, place: pairs },
   pair: { panel: "sunken", isAlive: true, place: pair },
   stars: { panel: "theirs", isAlive: true, place: stars },
-  laptop: { panel: "paper", place: shaped("laptop") },
+  laptop: { panel: "paper", place: laptop },
   prompt: {
     panel: "ink",
     place: shaped("prompt", (tile) => (tile === "rgb(255, 255, 255)" ? "ink" : "paper")),

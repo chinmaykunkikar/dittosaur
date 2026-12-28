@@ -38,13 +38,38 @@
   }
 }
 
+@utility lined-on-scroll {
+  @supports (animation-timeline: scroll()) {
+    animation: line-in linear both;
+    animation-timeline: scroll();
+    animation-range: 0 3rem;
+  }
+}
+
+@keyframes line-in {
+  to {
+    box-shadow: 0 1px 0 var(--color-border-2);
+  }
+}
+
 @layer base {
   :root {
-    --stage: 40svh;
+    --bar: 3rem;
+    --stage: 35svh;
+    --covered: calc(var(--bar) + var(--stage));
     --text-side: 100%;
+    --light-close: #ff5f57;
+    --light-minimise: #febc2e;
+    --light-zoom: #28c840;
+
+    @variant phone {
+      --bar: 3.5rem;
+    }
 
     @variant wide {
+      --bar: 4.5rem;
       --stage: 100svh;
+      --covered: var(--bar);
       --text-side: 43%;
       --text-opening: clamp(2.875rem, 0.4rem + 4.1vw, 5.375rem);
       --text-title: clamp(2.375rem, 0.7rem + 2.8vw, 4rem);
@@ -58,11 +83,7 @@
   }
 
   html:has([data-scene]) {
-    scroll-padding-top: var(--stage);
-
-    @variant wide {
-      scroll-padding-top: 0;
-    }
+    scroll-padding-top: var(--covered);
   }
 
   :focus-visible {

@@ -1,20 +1,20 @@
 import type { StockImage } from "@/lib/db/queries/stock";
 import { word } from "@/lib/tidy/wording";
-import { fileNameOf, packageOf } from "@/site/stage/cast";
-import { Lead, Section, Title } from "./Section";
+import { fileNameOf } from "@/site/stage/cast";
+import { Lead, Section, Stress, Title } from "./Section";
 
-const distinct = (icons: StockImage[], of: (icon: StockImage) => string) =>
-  new Set(icons.map(of)).size;
+const LIST = new Intl.ListFormat("en");
 
 export function Crosses({ crosses }: { crosses: StockImage[] }) {
-  const missed = crosses.filter((icon) => !fileNameOf(icon).includes("close")).length;
+  const missed = crosses.map(fileNameOf).filter((name) => !name.includes("close"));
   return (
     <Section scene="crosses" labelledBy="crosses">
-      <Title id="crosses">File names don’t tell you what you have.</Title>
+      <Title id="crosses">
+        File names <Stress>hide</Stress> what you have.
+      </Title>
       <Lead>
-        This project has {word(crosses.length)} cross icons in {word(distinct(crosses, packageOf))}{" "}
-        packages, under {word(distinct(crosses, fileNameOf))} names. Search the file names for
-        “close” and you miss {word(missed)}.
+        This project has {word(crosses.length)} cross icons. Search for “close” and you miss{" "}
+        {LIST.format(missed)}.
       </Lead>
       <ul className="sr-only">
         {crosses.map((icon) => (

@@ -11,6 +11,8 @@ const LINKS = [
 
 const LINK = "underline underline-offset-3 hover:decoration-2";
 
+const DAY = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+
 export function Footer({ commit, date }: { commit: string; date: string }) {
   return (
     <footer className="gutter relative z-3 grid gap-x-12 gap-y-8 border-t border-border bg-white py-10 text-sm wide:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
@@ -31,16 +33,16 @@ export function Footer({ commit, date }: { commit: string; date: string }) {
           ))}
         </ul>
         <p className="mt-6 max-w-[75ch] text-text-3 text-pretty">
-          The icons on this page are the SVG files of{" "}
+          The icons on this page are from{" "}
           <a href={`${GHOST}/tree/${commit}`} className={LINK}>
             Ghost
           </a>
-          , an open source blogging app that isn’t connected with Dittosaur. They are from {date},
-          without the folders named “test”, and used under its{" "}
+          , an app that isn’t connected with Dittosaur, as it was on {DAY.format(new Date(date))}.
+          They are used under its{" "}
           <a href="/demo/LICENSE" className={LINK}>
             MIT licence
           </a>
-          . The icons you can ask about are from{" "}
+          . The ones you can pick are from{" "}
           <a href="https://lucide.dev" className={LINK}>
             Lucide
           </a>

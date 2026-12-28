@@ -17,7 +17,7 @@ export function Section({ scene, id, labelledBy, className, children }: Props) {
       data-scene={scene}
       aria-labelledby={labelledBy}
       className={cn(
-        "gutter flex min-h-[calc(100svh-var(--stage))] flex-col py-9 phone:py-12 wide:min-h-svh wide:justify-center wide:py-14",
+        "gutter flex min-h-[calc(100svh-var(--covered))] flex-col py-9 phone:py-12 wide:justify-center wide:py-14",
         className,
       )}
     >
@@ -32,6 +32,10 @@ export function Title({ id, children }: { id: string; children: ReactNode }) {
       {children}
     </h2>
   );
+}
+
+export function Stress({ yours, children }: { yours?: boolean; children: ReactNode }) {
+  return <em className={cn("not-italic", yours ? "text-yours" : "text-theirs")}>{children}</em>;
 }
 
 export function Lead({ children }: { children: ReactNode }) {

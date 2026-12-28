@@ -10,7 +10,7 @@ import { Spring } from "@/site/stage/actor";
 import { castOf, fileNameOf } from "@/site/stage/cast";
 import { type Area, gridSpots, pushedOut, rowsOf } from "@/site/stage/places";
 import { guestTarget, placeScene, SCENES, type SceneName, WHOLE } from "@/site/stage/scenes";
-import { type Mosaic, seatsFor } from "@/site/stage/shapes";
+import { type Look, laptopOf, type Mosaic, type Shape, seatsFor } from "@/site/stage/shapes";
 import { SHEET, sheetSize } from "@/site/stage/sheet";
 
 const demo = join(import.meta.dirname, "../site/public/demo");
@@ -23,14 +23,15 @@ const cast = castOf(cells, images, {
   crosses: images.filter((image) => /^(kg-)?(close|cross)\.svg$/.test(fileNameOf(image))),
   sets,
   stars: { filled: idOf("/kg-star.svg"), outline: idOf(agent.matches[0]?.relPath ?? "") },
+  lights: [idOf("/kg-close.svg"), idOf("/kg-card-type-divider.svg"), idOf("/kg-expand.svg")],
 });
 
 const sizes = [
   { name: "a laptop", area: { width: 820, height: 810 }, isCompact: false },
   { name: "a small laptop", area: { width: 571, height: 640 }, isCompact: false },
   { name: "a wide screen", area: { width: 1460, height: 1080 }, isCompact: false },
-  { name: "a phone", area: { width: 390, height: 266 }, isCompact: true },
-  { name: "a small phone", area: { width: 320, height: 227 }, isCompact: true },
+  { name: "a phone", area: { width: 390, height: 232 }, isCompact: true },
+  { name: "a small phone", area: { width: 320, height: 199 }, isCompact: true },
 ];
 
 const mosaicIn = ({ width, height }: Area): Mosaic => ({
@@ -42,6 +43,15 @@ const mosaicIn = ({ width, height }: Area): Mosaic => ({
   })),
 });
 
+const look: Look = {
+  ink: "#000",
+  paper: "#fff",
+  yours: "#f00",
+  theirs: "#00f",
+  font: "sans-serif",
+  lights: ["red", "amber", "green"],
+};
+
 const star = { href: "star.svg", plate: { x: 0.5, y: 0.48, side: 0.92 } };
 
 function settingFor(area: Area, isCompact: boolean) {
@@ -49,7 +59,7 @@ function settingFor(area: Area, isCompact: boolean) {
     area,
     isCompact,
     cast,
-    look: { ink: "#000", paper: "#fff", yours: "#f00", theirs: "#00f", font: "sans-serif" },
+    look,
     show: {
       yours: star,
       theirs: { href: "theirs.svg", plate: { x: 0.5, y: 0.5, side: 0.9 } },
@@ -63,7 +73,7 @@ function settingFor(area: Area, isCompact: boolean) {
     drift: 3,
     pointer: null,
     from: cast.ids.map((_, n) => ({ x: n * 3, y: n * 2 })),
-    mosaic: () => mosaicIn(area),
+    mosaic: (shape: Shape) => (shape === "laptop" ? laptopOf(look, area) : mosaicIn(area)),
   };
 }
 
@@ -81,7 +91,12 @@ describe("the stage on the landing page", () => {
   });
 
   it("can show every icon the page talks about", () => {
-    const named = [...cast.crosses, ...cast.pairs.flat(), ...Object.values(cast.stars)];
+    const named = [
+      ...cast.crosses,
+      ...cast.pairs.flat(),
+      ...Object.values(cast.stars),
+      ...cast.lights,
+    ];
     expect(named.filter((id) => !cells.ids.includes(id))).toEqual([]);
   });
 
@@ -104,6 +119,15 @@ describe("the stage on the landing page", () => {
         expect(y - half).toBeGreaterThanOrEqual(0);
         expect(y + half).toBeLessThanOrEqual(area.height);
       }
+    });
+
+    it("puts the lights of the window on the laptop, each on its own icon", () => {
+      const targets = placeScene("laptop", settingFor(area, isCompact));
+      const lights = cast.lights.map((id) => targets[cast.ids.indexOf(id)]);
+      expect(lights.map((light) => light?.tile?.colour)).toEqual(look.lights);
+      const { tiles } = laptopOf(look, area);
+      const seats = new Set(targets.map(({ x, y }) => `${x} ${y}`));
+      expect(seats.size).toBe(tiles.length + 3);
     });
 
     it("lines up the two drawings of a match", () => {
