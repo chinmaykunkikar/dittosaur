@@ -61,6 +61,9 @@ export type ExplorerState = {
   greeted: number[];
   greet: (id: number) => void;
 
+  unveiled: number[];
+  unveil: (id: number) => void;
+
   tour: { isOver: boolean; known: Step[] };
   startTour: () => void;
   learnStep: (step: Step) => void;
@@ -84,6 +87,10 @@ export const useExplorerStore = create<ExplorerState>()(
       greeted: [],
       greet: (id) => set(({ greeted }) => ({ greeted: [...greeted, id] })),
 
+      unveiled: [],
+      unveil: (id) =>
+        set(({ unveiled }) => (unveiled.includes(id) ? {} : { unveiled: [...unveiled, id] })),
+
       tour: { isOver: false, known: [] },
       startTour: () => set({ tour: { isOver: false, known: [] } }),
       learnStep: (step) =>
@@ -95,10 +102,11 @@ export const useExplorerStore = create<ExplorerState>()(
       storage: uiStorage,
       version: 6,
       migrate: migrateUiState,
-      partialize: ({ selectedSourceId, carried, greeted, tour }) => ({
+      partialize: ({ selectedSourceId, carried, greeted, unveiled, tour }) => ({
         selectedSourceId,
         carried,
         greeted,
+        unveiled,
         tour,
       }),
     },

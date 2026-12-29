@@ -1,6 +1,8 @@
 import type { PaletteColour } from "@/lib/colour/palette";
+import { inOut, out, part } from "@/lib/motion";
+import { type Arrival, CURTAIN_MS, drawCloth, sizeCanvas, stripeAt } from "./curtain";
 import { token } from "./token";
-import { type Box, layOutColours } from "./treemap";
+import { type Box, between, layOutColours } from "./treemap";
 import { writeWordmark } from "./wordmark";
 
 const MOVE_MS = 900;
@@ -11,17 +13,6 @@ const PALE = 0.94;
 const LIGHT = 0.8;
 const GROWTH = 7;
 const SEAM = 0.5;
-
-const inOut = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
-const out = (t: number) => 1 - (1 - t) ** 3;
-const part = (now: number, from: number, ms: number) => Math.min(1, Math.max(0, (now - from) / ms));
-
-const between = (a: Box, b: Box, t: number): Box => ({
-  x: a.x + (b.x - a.x) * t,
-  y: a.y + (b.y - a.y) * t,
-  w: a.w + (b.w - a.w) * t,
-  h: a.h + (b.h - a.h) * t,
-});
 
 type Tile = PaletteColour & { from: Box; to: Box; shade: number; shadeFrom: number; lit: boolean };
 type Merges = Map<string, string>;
@@ -42,6 +33,8 @@ export class ColourWall {
   private fadedAt = LONG_AGO;
   private hovered: { hex: string; at: number } | null = null;
   private chosen: string | null = null;
+  private arrival: Arrival | null = null;
+  private order: Tile[] = [];
   private frame = 0;
 
   constructor(
@@ -64,13 +57,23 @@ export class ColourWall {
   }
 
   resize(): void {
-    const { canvas } = this;
-    const sharpness = Math.min(2, window.devicePixelRatio);
-    this.size = { width: canvas.clientWidth, height: canvas.clientHeight };
-    canvas.width = Math.round(this.size.width * sharpness);
-    canvas.height = Math.round(this.size.height * sharpness);
-    this.pen.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+    this.size = sizeCanvas(this.canvas, this.pen);
     this.arrange(false);
+    cancelAnimationFrame(this.frame);
+    this.draw();
+  }
+
+  arrive(arrival: Arrival): void {
+    if (this.calm) return;
+    this.arrival = arrival;
+    this.stir();
+  }
+
+  land(): void {
+    if (!this.arrival) return;
+    this.arrival = null;
+    if (this.isDimmed) this.fadedAt = performance.now();
+    this.stir();
   }
 
   light(lit: Set<string> | null): void {
@@ -101,6 +104,7 @@ export class ColourWall {
   }
 
   at(x: number, y: number): string | null {
+    if (this.arrival) return null;
     for (const { hex, to } of this.standing()) {
       if (x >= to.x && x < to.x + to.w && y >= to.y && y < to.y + to.h) return hex;
     }
@@ -123,6 +127,7 @@ export class ColourWall {
     const now = performance.now();
     const { width: w, height: h } = this.size;
     const spots = layOutColours(this.standing(), { x: 0, y: 0, w, h });
+    this.order = [...spots.keys()].flatMap((hex) => this.tiles.get(hex) ?? []);
     for (const tile of this.tiles.values()) {
       const target = this.merges.get(tile.hex);
       const spot = spots.get(target ?? tile.hex) ?? NOWHERE;
@@ -147,9 +152,16 @@ export class ColourWall {
     this.frame = 0;
     const { pen } = this;
     const now = performance.now();
+    if (this.arrival && now - this.arrival.at >= CURTAIN_MS) this.land();
+    if (this.arrival) {
+      this.drawArrival(this.arrival, now);
+      this.stir();
+      return;
+    }
     const faded = part(now, this.fadedAt, FADE_MS);
     const moved = part(now, this.movedAt, MOVE_MS);
-    pen.clearRect(0, 0, this.size.width, this.size.height);
+    pen.fillStyle = this.paper;
+    pen.fillRect(0, 0, this.size.width, this.size.height);
     for (const tile of this.tiles.values()) {
       const shade = !this.isDimmed || tile.lit ? 1 : DIM;
       tile.shade = tile.shadeFrom + (shade - tile.shadeFrom) * faded;
@@ -165,6 +177,23 @@ export class ColourWall {
     const grown = this.growHovered(now);
     if (moved < 1 || faded < 1 || grown < 1) this.stir();
   };
+
+  private drawArrival(arrival: Arrival, now: number): void {
+    const { pen, size } = this;
+    const { length } = this.order;
+    const stripes = this.order.map((_, i) => stripeAt(i, length, size, arrival, now));
+    pen.clearRect(0, 0, size.width, size.height);
+    if (arrival.hungAt !== null) drawCloth(pen, size, now - arrival.hungAt);
+    pen.fillStyle = this.paper;
+    for (const { x, w, h, hung, dye } of stripes) {
+      const top = dye === 1 ? 0 : hung;
+      if (dye > 0) pen.fillRect(x, top, w + SEAM, h - top);
+    }
+    this.order.forEach((tile, i) => {
+      const stripe = stripes[i];
+      if (stripe?.dye) this.paint(tile, between(stripe, tile.to, stripe.fold), stripe.dye);
+    });
+  }
 
   private paint({ hex, lightness, lit }: Tile, { x, y, w, h }: Box, shade: number): void {
     const { pen } = this;

@@ -3,15 +3,14 @@ import { TextLink } from "../tidy/parts";
 
 type ColoursNoticeProps = {
   project: string;
-  isEmpty: boolean;
   hasFailed: boolean;
   onRetry: () => void;
 };
 
-export function ColoursNotice({ project, isEmpty, hasFailed, onRetry }: ColoursNoticeProps) {
-  let text = `Reading the colours in ${project}’s code. The first time can take a few seconds.`;
-  if (isEmpty) text = `There are no colours in ${project}’s code yet.`;
-  if (hasFailed) text = "The colours couldn’t be read.";
+export function ColoursNotice({ project, hasFailed, onRetry }: ColoursNoticeProps) {
+  const text = hasFailed
+    ? "The colours couldn’t be read."
+    : `There are no colours in ${project}’s code yet.`;
   return (
     <div role="status" className="absolute inset-0 z-3 bg-surface px-5 pt-4.5 text-lg">
       <p className="max-w-[44ch] text-pretty">{text}</p>

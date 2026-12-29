@@ -2,7 +2,7 @@
 
 Local-first developer tool that answers one question about a codebase: do we already have this icon or picture? It indexes image files, finds exact copies and look-alikes, and shows where each one is used.
 
-**Scope (narrowed 2026-12-24, colours added back 2026-12-26).** Images, and the colours in the code: which have a name, which name to use, and where. Typography, spacing, coverage scores, the poster, running agents from the app, renaming files in the user's repo, and CLIP matching were removed. Don't bring them back without asking; `git log` has the code. **Colours is frozen (2026-12-27)**: it stays in the product as it is, gets fixes only, and is not part of how Dittosaur is presented.
+**Scope (narrowed 2026-12-24, colours added back 2026-12-26).** Images, and the colours in the code: which have a name, which name to use, and where. Typography, spacing, coverage scores, the poster, running agents from the app, renaming files in the user's repo, and CLIP matching were removed. Don't bring them back without asking; `git log` has the code. **Colours** was frozen on 2026-12-27 and is a main tab again since 2026-12-30. The website doesn't present it yet.
 
 **Test repo**: `~/tribe/cohort-live-web` (Nuxt project with many images). Treat it as read-only.
 
@@ -156,7 +156,7 @@ Indexer (lib/indexer/, scripts/dittosaur.ts)
 
 ## UI state
 
-`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project, which projects have played their first look, and whether the tour is over, in `localStorage` under `dittosaur:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
+`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project, which projects have played their first look (`greeted`) and shown their colours (`unveiled`), and whether the tour is over, in `localStorage` under `dittosaur:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
 
 ## Adding a project
 
@@ -190,7 +190,7 @@ components/
 lib/
   search/           Names, groups, views, wording, keyboard, picture input
   colour/           Reading colours from code, sorting, answers, wording, plans, the trail
-  wall/             Canvas walls: the icon grid and how it arrives, the colour treemap, saving a picture
+  wall/             Canvas walls: the icon grid and how it arrives, the colour treemap and its curtain, saving a picture
   git/              What a branch adds and removes
   picker/           The rows of the project picker and its keyboard
   hooks/            useSelectedSource, useBatches, useCopying
@@ -225,7 +225,7 @@ biome.json
 
 **What it can't see.** `lib/indexer/reach.ts` counts code files that draw their own SVG and files that import an icon package. The page and `find_similar_asset` say so next to an answer. A path that code builds from pieces (`built-paths.ts`) makes the files in that folder "might be used".
 
-**Colours.** A palette is read the first time the Colours tab, `find_colour` or `check` needs it (`lib/indexer/palette.ts`), never during a normal index. `lib/indexer/colours.ts` finds the code files (what git keeps, submodules too) and stores one finished `Palette` per project as JSON in `palettes`; the page sorts and searches it without asking again. The steps in `lib/colour`:
+**Colours.** A palette is read when something asks for it (`lib/indexer/palette.ts`): the page, in the background once the images are on the wall and after every index, `find_colour` or `check`. It is never part of the index itself. `lib/indexer/colours.ts` finds the code files (what git keeps, submodules too) and stores one finished `Palette` per project as JSON in `palettes`; the page sorts and searches it without asking again. The steps in `lib/colour`:
 
 1. `read.ts` turns a file into a `Reading`: names defined, values typed, names used. `styles.ts` reads CSS, Sass, Less and Stylus, `classes.ts` Tailwind classes, `code.ts` everything else. Values in drawings, emails, data lists and rainbows are set `aside`.
 2. `resolve.ts` and `tokens.ts` follow each name to its value in light and dark mode. The `:root` or `@theme` value wins over one theme's. A name only counts as usable in light mode if it is defined at the root, in a light or default theme, or by one selector that defines a whole palette (20 names). Otherwise it belongs to one component or theme, and is never offered.

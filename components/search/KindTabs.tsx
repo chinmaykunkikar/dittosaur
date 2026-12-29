@@ -42,7 +42,6 @@ export function KindTabs({ counts, shown, onShow, children }: Props) {
       onClick={() => onShow(tab)}
       className={cn(
         "-mb-px cursor-pointer border-b-2 border-transparent px-2.5 text-base font-semibold text-text-3 hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent",
-        tab === "colour" && "text-sm font-medium",
         shown === tab && "border-accent font-bold text-text",
       )}
     >
@@ -59,10 +58,9 @@ export function KindTabs({ counts, shown, onShow, children }: Props) {
       aria-label="What to look at"
       className="flex h-11 min-w-0 flex-none gap-1 border-b border-border bg-surface px-2.5"
     >
-      {counts.filter(({ tab }) => tab !== "colour").map(tabFor)}
+      {counts.map(tabFor)}
       <span className="flex-1" />
       {children}
-      {counts.filter(({ tab }) => tab === "colour").map(tabFor)}
     </fieldset>
   );
 }

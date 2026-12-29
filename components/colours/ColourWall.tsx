@@ -1,12 +1,14 @@
 "use client";
 
-import { type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { PaletteColour } from "@/lib/colour/palette";
 import type { Colours } from "@/lib/colour/useColours";
 import { hoverText } from "@/lib/colour/wording";
 import { prefersCalm } from "@/lib/motion";
 import { ColourWall as Wall } from "@/lib/wall/colours";
+import type { Arrival } from "@/lib/wall/curtain";
+import { WALL } from "./layout";
 
 const WAYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -15,17 +17,20 @@ const WAYS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-type Props = { colours: Colours; say: (text: string) => void };
+type Props = { colours: Colours; arrival: Arrival | null; say: (text: string) => void };
 
-export function ColourWall({ colours: { book, project, lit, chosen, merges, pick }, say }: Props) {
+export function ColourWall({ colours: all, arrival, say }: Props) {
+  const { book, project, lit, chosen, merges, pick } = all;
   const canvas = useRef<HTMLCanvasElement>(null);
   const wall = useRef<Wall | null>(null);
+  const hasLanded = useRef(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const { colours, byHex } = book;
 
   useLayoutEffect(() => {
     if (!canvas.current) return;
     const engine = new Wall(canvas.current, colours, prefersCalm());
+    if (arrival && !hasLanded.current) engine.arrive(arrival);
     wall.current = engine;
     const watch = new ResizeObserver(() => engine.resize());
     watch.observe(canvas.current);
@@ -34,7 +39,22 @@ export function ColourWall({ colours: { book, project, lit, chosen, merges, pick
       engine.destroy();
       wall.current = null;
     };
-  }, [colours]);
+  }, [colours, arrival]);
+
+  useEffect(() => {
+    if (!arrival) return;
+    const land = ({ timeStamp }: Event) => {
+      if (timeStamp <= arrival.at) return;
+      hasLanded.current = true;
+      wall.current?.land();
+    };
+    window.addEventListener("click", land);
+    window.addEventListener("keydown", land);
+    return () => {
+      window.removeEventListener("click", land);
+      window.removeEventListener("keydown", land);
+    };
+  }, [arrival]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new engine starts with everything lit
   useLayoutEffect(() => wall.current?.light(lit), [lit, colours]);
@@ -76,7 +96,10 @@ export function ColourWall({ colours: { book, project, lit, chosen, merges, pick
           const hex = wall.current?.at(offsetX, offsetY);
           if (hex) pick(hex);
         }}
-        className="absolute inset-x-0 top-0 h-full w-full cursor-pointer outline-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-accent phone:h-[calc(100%-2.25rem)]"
+        className={cn(
+          WALL,
+          "cursor-pointer outline-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-accent",
+        )}
       />
       <HoverLine colour={byHex.get(hovered ?? "")} />
     </>
