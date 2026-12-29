@@ -6,6 +6,7 @@ import { useMeanings, useStock } from "@/lib/queries/stock";
 import { plural, usesText } from "@/lib/search/wording";
 import { type WordAnswer, wordAnswer } from "@/site/demo/words";
 import { useShow } from "@/site/stage/show";
+import { Jump } from "./Jump";
 import { Lead, Section, Stress, Title } from "./Section";
 
 type Answers = Record<string, WordAnswer>;
@@ -114,9 +115,9 @@ function NoneNamed() {
   return (
     <p className="mt-2 max-w-[48ch] text-md text-pretty">
       If you have the icon,{" "}
-      <a href="#ask" className="font-bold underline decoration-2 underline-offset-4">
+      <Jump to="ask" className="font-bold underline decoration-2 underline-offset-4">
         paste it at the top of the page
-      </a>{" "}
+      </Jump>{" "}
       to compare its shape.
     </p>
   );
