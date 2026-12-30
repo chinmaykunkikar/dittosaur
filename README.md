@@ -6,7 +6,7 @@ Dittosaur reads every image file in a codebase, so you can check for one before
 you add another. Paste an icon and it tells you whether the project already has
 it, lays yours over the closest one, and shows where that file is used.
 
-**[Try it in your browser](https://dittosaur.pages.dev/try/)**, on the icons of Ghost, an open source blogging app. What you paste stays in your browser.
+**[Try it in your browser](https://dittosaur.dev/try/)**, on the icons of Ghost, an open source blogging app. What you paste stays in your browser.
 
 ![A pasted gift icon laid over the one in Ghost, with the verdict "Ghost has one very like it"](./docs/screenshots/icon.webp)
 
@@ -33,7 +33,7 @@ It compares files. Icons drawn inside a component, and icons from a package such
 On a Mac with Apple silicon, or on x64 Linux, install it with one line. It brings its own copy of Node, so nothing else is needed:
 
 ```sh
-curl -fsSL https://dittosaur.pages.dev/install | sh
+curl -fsSL https://dittosaur.dev/install | sh
 ```
 
 Then, inside any project:
