@@ -6,14 +6,12 @@ on:
     paths: [package.json]
   pull_request:
     paths:
-      - package.json
       - install.sh
       - scripts/build-cli.mjs
       - scripts/bundle.mjs
       - scripts/launcher.sh
       - scripts/release.sh
       - scripts/smoke.mjs
-      - .github/release-notes.md
       - .github/workflows/release.yml
 
 permissions:

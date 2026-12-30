@@ -264,7 +264,7 @@ The page runs in the background, one per `DITTOSAUR_HOME`. `page.json` there hol
 - `proxy.ts` refuses API requests from other websites and other hosts. Keep it: the API can read any project folder.
 - Merging a new `version` in `package.json` releases it: `.github/workflows/release.yml` runs the tests, builds the package and the downloads, tries both on a Mac and on Linux, and `scripts/release.sh` publishes to npm and GitHub. So merge a version PR only when Chinmay says so. Write what is new in `.github/release-notes.md` under `### What's new in <version>`; the workflow stops if that line names another version.
 - npm trusts that workflow by its file name, so there is no npm token to keep. If the file is renamed, run `npm trust` again. If a release stops halfway, use "Re-run failed jobs": it carries on with the same files.
-- The release workflow also runs on a PR that touches the version or the release files, without publishing. No other PR is tested on GitHub, so run the tests by hand.
+- The workflow also runs, without publishing, on a PR that touches the release files. A version PR skips that: the same checks run after the merge, before anything is published, and GitHub's Macs can take a while to start. No other PR is tested on GitHub, so run the tests by hand.
 
 ## The website
 
