@@ -43,6 +43,7 @@
     "site:dev": "next dev site -p 9901",
     "site:build": "next build site",
     "site:demo": "tsx scripts/build-demo.ts",
+    "evals": "tsx evals/run.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p site",
     "lint": "biome check .",
     "fmt": "biome format --write ."
