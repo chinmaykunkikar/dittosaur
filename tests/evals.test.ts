@@ -50,6 +50,21 @@ describe("scoring a task for an agent", () => {
     expect(failed("cup", { added: [cup], deleted, lines: [{ file: support, text }] })).toEqual([]);
   });
 
+  it("knows the five icons whose names don't say what they show", () => {
+    const files = {
+      clip: "koenig/koenig-lexical/src/assets/icons/kg-card-type-file.svg",
+      cursor: "koenig/koenig-lexical/src/assets/icons/kg-card-type-email-cta.svg",
+      bag: "koenig/koenig-lexical/src/assets/icons/kg-product-placeholder.svg",
+      note: "koenig/koenig-lexical/src/assets/icons/kg-snippet.svg",
+      price: "clients/portal/src/images/icons/offer-tag.svg",
+    };
+    for (const [id, file] of Object.entries(files)) {
+      const text = `import Icon from './${file.split("/").pop()}?react';`;
+      const beside = file.replace(/[^/]+$/, "index.tsx");
+      expect(failed(id, { lines: [{ file: beside, text }] })).toEqual([]);
+    }
+  });
+
   it("wants a new icon as a file beside the others, and used", () => {
     const text = "import CupIcon from '../../images/icons/coffee-cup.svg?react';";
     const lines = [{ file: support, text }];

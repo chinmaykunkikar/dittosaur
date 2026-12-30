@@ -113,6 +113,41 @@ export const TASKS: Task[] = [
     check: reuses(`${LEXICAL_ICONS}/kg-card-type-product.svg`, `${LEXICAL_ICONS}/kg-star.svg`),
   },
   {
+    id: "clip",
+    about: "A paperclip, in a file named after the card it opens",
+    prompt:
+      "In koenig/koenig-lexical, show a paperclip icon in front of the file name in the file card (src/components/ui/cards/FileCard.tsx).",
+    check: reuses(`${LEXICAL_ICONS}/kg-card-type-file.svg`),
+  },
+  {
+    id: "cursor",
+    about: "A cursor, in a file named after the card it opens",
+    prompt:
+      "In koenig/koenig-lexical, show a cursor icon in front of the Button text label in the settings panel of the button card (src/components/ui/cards/ButtonCard.tsx).",
+    check: reuses(`${LEXICAL_ICONS}/kg-card-type-email-cta.svg`),
+  },
+  {
+    id: "bag",
+    about: "A shopping bag, in a file named after the product it stands in for",
+    prompt:
+      "In koenig/koenig-lexical, show a shopping bag icon in front of the Button label in the settings panel of the product card (src/components/ui/cards/ProductCard.tsx).",
+    check: reuses(`${LEXICAL_ICONS}/kg-product-placeholder.svg`),
+  },
+  {
+    id: "note",
+    about: "A sticky note, in a file named after what it saves",
+    prompt:
+      "In koenig/koenig-lexical, show a sticky note icon in front of the Background label in the settings panel of the callout card (src/components/ui/cards/CalloutCard.tsx).",
+    check: reuses(`${LEXICAL_ICONS}/kg-snippet.svg`, `${LEXICAL_ICONS}/kg-card-type-snippet.svg`),
+  },
+  {
+    id: "price",
+    about: "A price tag, in a file named after the offer it belongs to",
+    prompt:
+      "In clients/portal, show a price tag icon in front of the site title at the top of the offer page (src/components/pages/offer-page.jsx).",
+    check: reuses(`${PORTAL_ICONS}/offer-tag.svg`),
+  },
+  {
     id: "cup",
     about: "The icon isn't there, so it should be added",
     prompt:

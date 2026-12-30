@@ -18,6 +18,7 @@ The second setup is the one to beat. If a line of text does as well as Dittosaur
 |---|---|
 | `flag` | The icon is there, under its own name |
 | `star` | The icon is there, under a name that doesn't say so |
+| `clip`, `cursor`, `bag`, `note`, `price` | The icon is there, and its name says where it is used, not what it shows |
 | `cup` | The icon isn't there, so the agent should add it, beside the others |
 | `tag` | The user pastes a drawing the project already has |
 | `grey` | The user asks for a colour that has a name |
@@ -50,4 +51,4 @@ The agent works in a sandbox: its commands can write only inside the copy of Gho
 
 A failed check can be the check's fault. Look at `patch` and `answer` in the results before you believe a number, and run at least three rounds before you compare two setups.
 
-What the tasks don't cover yet: other agents, other projects, the plan for colours, and icons that people ask for in words the file name doesn't have.
+What the tasks don't cover yet: other agents, other projects and the plan for colours.
