@@ -5,7 +5,7 @@ When no icon is a sure match, your coding agent now hears which files come close
 On a Mac with Apple silicon, or on x64 Linux, without Node:
 
 ```sh
-curl -fsSL https://dittosaur.pages.dev/install | sh
+curl -fsSL https://dittosaur.dev/install | sh
 ```
 
 On anything else, with Node 24 or newer:
@@ -14,7 +14,7 @@ On anything else, with Node 24 or newer:
 npx dittosaur
 ```
 
-There is a demo in the browser at [dittosaur.pages.dev](https://dittosaur.pages.dev/try/).
+There is a demo in the browser at [dittosaur.dev](https://dittosaur.dev/try/).
 
 Already have it? Run the same command again. Your projects and choices stay.
 
