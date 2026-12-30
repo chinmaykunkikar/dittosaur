@@ -254,13 +254,15 @@ Known gaps: Tailwind's default palette classes (`bg-red-500`), and uses of colou
 
 The page runs in the background, one per `DITTOSAUR_HOME`. `page.json` there holds its port and process id, and `page.log` what it printed. A process is stopped only when the page on that port reports the same id, so an old `page.json` can never end something else. A page left over from another version is replaced on the next `dittosaur`. API routes load a project's config with `loadOwnConfig`, never `loadConfig`: any account on the computer can call them, and a config file is code.
 
-`install.sh` is for people without Node, on macOS and Linux. `scripts/bundle.mjs` builds what it downloads: the npm package, its dependencies and a Node binary for each system, plus `SHA256SUMS`. It installs to `~/.dittosaur/app` and links `~/.local/bin/dittosaur`. It never edits shell settings. To release, run it on a Mac and attach everything in `bundles/` to the GitHub release; `install.sh` always takes the latest published one. `https://dittosaur.pages.dev/install` forwards to it (`site/public/_redirects`), so keep that address working if the website moves. Raise `NODE` in `bundle.mjs` with each release.
+`install.sh` is for people without Node, on Apple silicon Macs and x64 Linux. Everyone else is told to use `npx dittosaur`; to add a system, add it to `SYSTEMS` in `bundle.mjs`, to `install.sh` and to the workflow. `scripts/bundle.mjs` builds what it downloads: the npm package, its dependencies and a Node binary for each system, plus `SHA256SUMS`. It installs to `~/.dittosaur/app` and links `~/.local/bin/dittosaur`. It never edits shell settings. `install.sh` always takes the latest published GitHub release. `https://dittosaur.pages.dev/install` forwards to it (`site/public/_redirects`), so keep that address working if the website moves. Raise `NODE` in `bundle.mjs` with each release.
 
 - `dependencies` is what a user's machine installs. Anything only the page needs goes in `devDependencies`, because the page ships prebuilt.
 - `sharp`, `better-sqlite3` and `jiti` are never copied into `dist/app`; npm installs them for the user's machine. `jiti` finds its own files at run time, so bundling it breaks every project with a config file.
 - No dependency may need an install script: npm 12 blocks them, and `npx dittosaur` would not start.
 - `proxy.ts` refuses API requests from other websites and other hosts. Keep it: the API can read any project folder.
-- GitHub runs no tests, neither for a PR nor on `master`; it only publishes the website. Before publishing the package, run `node scripts/smoke.mjs <package.tgz>` and `node scripts/smoke.mjs --bundles bundles` by hand. Publish only when Chinmay says so.
+- Merging a new `version` in `package.json` releases it: `.github/workflows/release.yml` runs the tests, builds the package and the downloads, tries both on a Mac and on Linux, and `scripts/release.sh` publishes to npm and GitHub. So merge a version PR only when Chinmay says so. Write what is new in `.github/release-notes.md` under `### What's new in <version>`; the workflow stops if that line names another version.
+- npm trusts that workflow by its file name, so there is no npm token to keep. If the file is renamed, run `npm trust` again. If a release stops halfway, use "Re-run failed jobs": it carries on with the same files.
+- The release workflow also runs on a PR that touches the version or the release files, without publishing. No other PR is tested on GitHub, so run the tests by hand.
 
 ## The website
 

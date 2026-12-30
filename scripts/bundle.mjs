@@ -16,7 +16,7 @@ import { join, resolve } from "node:path";
 
 const NODE = "v24.24.0";
 const NODE_DOWNLOADS = `https://nodejs.org/dist/${NODE}`;
-const SYSTEMS = ["darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64"];
+const SYSTEMS = ["darwin-arm64", "linux-x64"];
 
 const PLAIN = ["--no-xattrs", "--no-mac-metadata"];
 const OWNED_BY_NOBODY = ["--uid=0", "--gid=0", "--uname=root", "--gname=root"];

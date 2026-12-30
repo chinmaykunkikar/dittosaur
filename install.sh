@@ -15,7 +15,7 @@ system() {
   case "$(uname -m)" in
     arm64 | aarch64) cpu=arm64 ;;
     x86_64 | amd64) cpu=x64 ;;
-    *) fail "there is no download for $(uname -m). With Node 24, use: npx dittosaur" ;;
+    *) cpu=$(uname -m) ;;
   esac
   if [ "$os" = darwin ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = 1 ]; then
     cpu=arm64
@@ -23,7 +23,10 @@ system() {
   if [ "$os" = linux ] && ldd --version 2>&1 | grep -qi musl; then
     fail "there is no download for Alpine and other musl systems. With Node 24, use: npx dittosaur"
   fi
-  echo "$os-$cpu"
+  case "$os-$cpu" in
+    darwin-arm64 | linux-x64) echo "$os-$cpu" ;;
+    *) fail "there is no download for this kind of computer. With Node 24, use: npx dittosaur" ;;
+  esac
 }
 
 sha256() {

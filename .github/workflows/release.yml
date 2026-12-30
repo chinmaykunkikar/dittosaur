@@ -1,0 +1,98 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+    paths: [package.json]
+  pull_request:
+    paths:
+      - package.json
+      - install.sh
+      - scripts/build-cli.mjs
+      - scripts/bundle.mjs
+      - scripts/launcher.sh
+      - scripts/release.sh
+      - scripts/smoke.mjs
+      - .github/release-notes.md
+      - .github/workflows/release.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The release notes are for this version
+        run: grep -qxF "### What's new in $(jq -r .version package.json)" .github/release-notes.md
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: npm pack
+      - run: node scripts/bundle.mjs dittosaur-*.tgz bundles
+      - run: node scripts/smoke.mjs dittosaur-*.tgz
+      - run: node scripts/smoke.mjs --bundles bundles
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            dittosaur-*.tgz
+            bundles
+          if-no-files-found: error
+
+  linux:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - run: node scripts/smoke.mjs dittosaur-*.tgz
+      - run: node scripts/smoke.mjs --bundles bundles
+
+  publish:
+    if: github.event_name == 'push'
+    needs: [test, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - run: sh scripts/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
