@@ -39,6 +39,7 @@ function image(path: string, more: Partial<StockImage> = {}): StockImage {
     down: 0,
     apart: false,
     seenAt: 0,
+    shows: [],
   };
   const kind = "icon" as const;
   return { id, path, kind, hash: `hash-${id}`, ...rest, ...more };
@@ -81,7 +82,7 @@ describe("searching by name", () => {
 
   it("finds a file by another word for the same thing", () => {
     const { items: bins } = buildStock([image("trash.svg"), image("cloud.svg")]);
-    const meanings: Meaning[] = [[["trash"], ["garbage", "bin", "delete"]]];
+    const meanings: Meaning[] = [[["trash"], ["garbage", "bin", "delete"], "trash"]];
     expect(names(search("bin", bins, meanings).alike)).toEqual(["trash.svg"]);
   });
 
@@ -116,7 +117,7 @@ describe("searching by name", () => {
 });
 
 describe("what a search shows", () => {
-  const meanings: Meaning[] = [[["trash"], ["bin", "delete"]]];
+  const meanings: Meaning[] = [[["trash"], ["bin", "delete"], "trash"]];
   const context = contextOf(
     [image("trash.svg"), image("binary.svg"), image("refresh.svg")],
     meanings,
@@ -157,11 +158,48 @@ describe("what a search shows", () => {
   });
 });
 
+describe("a file whose name doesn’t say what it shows", () => {
+  const meanings: Meaning[] = [
+    [["paperclip"], ["attachment"], "paperclip"],
+    [["dock"], ["attachment"], "dock"],
+    [["star"], ["favourite"], "star"],
+    [["letter"], ["bold"], "letter b"],
+    [["letter"], ["north"], "letter n"],
+  ];
+  const { items } = buildStock([
+    image("card-file.svg", { shows: ["paperclip", "dock"] }),
+    image("panel.svg", { shows: ["drawer", "dock"] }),
+    image("card-product.svg", { shows: ["star"] }),
+    image("star.svg", { shows: [] }),
+    image("kg-strong.svg", { shows: ["letter b"] }),
+  ]);
+
+  it("is found by what it is drawn like", () => {
+    expect(names(search("paperclip", items, meanings).alike)).toEqual(["card-file.svg"]);
+  });
+
+  it("comes after the files that have the name", () => {
+    const found = search("star", items, meanings);
+    expect(names(found.whole)).toEqual(["star.svg"]);
+    expect(names(found.alike)).toEqual(["card-product.svg"]);
+  });
+
+  it("keeps the tags of two drawings with the same words apart", () => {
+    expect(names(search("letter", items, meanings).alike)).toEqual(["kg-strong.svg"]);
+    expect(names(search("bold", items, meanings).alike)).toEqual(["kg-strong.svg"]);
+    expect(names(search("north", items, meanings).alike)).toEqual([]);
+  });
+
+  it("goes by another word only for the drawing it is closest to", () => {
+    expect(names(search("attachment", items, meanings).alike)).toEqual(["card-file.svg"]);
+  });
+});
+
 describe("a prefix that most files share", () => {
   const shared = Array.from({ length: 12 }, (_, i) =>
     image(`icons/kg-thing-${"abcdefghijkl"[i]}x.svg`),
   );
-  const meanings: Meaning[] = [[["trash"], ["bin"]]];
+  const meanings: Meaning[] = [[["trash"], ["bin"], "trash"]];
 
   it("doesn’t hide a file from a search for another word for it", () => {
     const { items } = buildStock([...shared, image("icons/kg-trash.svg")]);

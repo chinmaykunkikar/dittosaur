@@ -14,7 +14,7 @@ import { deleteMissing } from "./delete";
 import { emitStage } from "./events";
 import { hashBuffer } from "./hash";
 import { followMerges } from "./merges";
-import { arrangePictures, savePictures } from "./pictures";
+import { arrangePictures, nameIcons, savePictures } from "./pictures";
 import { Progress } from "./progress";
 import { createReach } from "./reach";
 import { acquireRun, completeRun, RunActiveError } from "./run-registry";
@@ -153,6 +153,11 @@ async function runStages(opts: IndexerOptions): Promise<void> {
     const keep = scanned.map((f) => f.absPath);
     const n = deleteMissing(db, sourceId, keep);
     return { result: n, detail: `${n} rows` };
+  });
+
+  await stage(progress, sourceId, "name", async () => {
+    const n = await nameIcons(db, sourceId);
+    return { result: n, detail: `${n} icons` };
   });
 
   await stage(progress, sourceId, "sightings", () => {
