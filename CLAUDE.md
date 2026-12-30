@@ -211,6 +211,7 @@ lib/
   motion.ts         The easing curves for scripts, and the reduced-motion check
 scripts/dittosaur.ts    CLI entry (commander), binary name `dittosaur`
 scripts/build-demo.ts   Reads a Ghost checkout into site/public/demo
+evals/                  Tasks for a coding agent, and how each one is scored
 site/                   The website, a second Next app (see "The website")
 drizzle.config.ts
 biome.json
@@ -225,6 +226,8 @@ biome.json
 **Copies.** `lib/tidy/sets.ts` rebuilds the sets of identical files from every reading; only the choice is stored (`decisions`, keyed by content hash). `statusOf` in `lib/tidy/status.ts` is the one place that says how far a set is. A merge is done when the copies are gone and no sure line leads to a deleted one, which `lib/indexer/merges.ts` checks on every index. The page and `dittosaur plan` build the agent's text with the same `mergeBrief`. It must not mention a command that is not published yet.
 
 **Matching.** `lib/match` is the only matcher; the page, `dittosaur match` and the MCP tool all go through `matchPicture`. Every image is drawn at 96px and sorted into icon or picture (`kind.ts`), and the two are never compared with each other. Icons are ranked by shape fingerprint (`shape.ts`, `compare.ts`) and named with the help of `known.json` (Lucide and Phosphor drawings and tags, rebuilt with `node scripts/build-known.mjs`). Pictures are ranked by sliding one small grey copy over the other at several sizes (`scene.ts`). The limits are at the top of `verdict.ts`. `namesOf` works out which known icons a stored icon is drawn like, and the indexer keeps their names in `pictures.shows`, closest first, so a search for "paperclip" also finds `kg-card-type-file.svg`. `lib/search/stock.ts` puts an icon drawn like the word itself before other words for it, and lets a tag count only for the closest drawing: further down, tags add more wrong files than right ones. An empty `shows` means nothing known is close enough; null means the indexer still has to look, so set it to null in a migration when `known.json` or `namesOf` changes. `haveImagesChanged` counts a null as a change, so nothing else has to start that reading. A shape is a hint, so the answer says "may be". A pasted screenshot is also cut into parts (`parts.ts`), and the part that matches best wins, so a label beside an icon is left out. Only `draw.ts`, `find.ts` and `known.ts` use sharp or the database; `answer.ts`, `drawing.ts` and `known-icons.ts` must stay free of Node, because the website runs them in the browser. If you change how a fingerprint is made or what counts as an icon, the stored ones no longer match: add a migration that clears `pictures` and `last_indexed_at`.
+
+**What agents read.** Dittosaur never calls a model, but four texts steer someone else's: the block from `dittosaur init` (`lib/mcp/init.ts`), the server and tool descriptions (`lib/mcp/server.ts`), and the plans for merging copies and fixing colours (`lib/tidy/brief.ts`, `lib/colour/brief.ts`). Run `pnpm evals` before and after changing one, except for the colour plan, which has no task yet.
 
 **What it can't see.** `lib/indexer/reach.ts` counts code files that draw their own SVG and files that import an icon package. The page and `find_similar_asset` say so next to an answer. A path that code builds from pieces (`built-paths.ts`) makes the files in that folder "might be used".
 
@@ -280,6 +283,7 @@ The page runs in the background, one per `DITTOSAUR_HOME`. `page.json` there hol
 - `pnpm dittosaur <cmd>` — general CLI (`stop`, `status`, `source add <path>`, `source remove <id>`, `match <file>`, `plan`, `check`, `mcp`, `init`)
 - `pnpm db:generate` — drizzle-kit generate (new migration from schema diff)
 - `pnpm db:studio` — drizzle-kit studio (web UI for inspecting DB)
+- `pnpm evals <Ghost checkout>`: give a coding agent real tasks, with and without Dittosaur, and score them (see `evals/README.md`; it uses your Claude allowance)
 - `pnpm typecheck`: `tsc --noEmit` for the app and the website
 - `pnpm site:dev`, `pnpm site:build`, `pnpm site:demo <Ghost checkout>`: the website
 - `pnpm lint` — `biome check .`
