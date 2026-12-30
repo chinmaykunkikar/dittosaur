@@ -78,6 +78,7 @@ describe("what the answer teaches", () => {
     down: 0,
     apart: false,
     seenAt: 0,
+    shows: [],
   }));
   const context = { stocks: buildStocks(images), meanings: [], columns: 8, project: "repo" };
   const [first, other] = context.stocks.icon.items;

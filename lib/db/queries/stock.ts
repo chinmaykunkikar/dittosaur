@@ -21,6 +21,7 @@ export type StockImage = {
   down: number;
   apart: boolean;
   seenAt: number;
+  shows: string[];
 };
 
 export type UsageRow = { path: string; line: number; sure: boolean; text: string };
@@ -62,6 +63,7 @@ export function listStock(db: Db, sourceId: number): StockImage[] {
       across: sql<number>`COALESCE(${pictures.across}, 9)`,
       down: sql<number>`COALESCE(${pictures.down}, 9)`,
       seenAt: sql<number>`COALESCE(${sightings.seenAt}, 0)`,
+      shows: pictures.shows,
     })
     .from(assets)
     .leftJoin(
@@ -75,6 +77,7 @@ export function listStock(db: Db, sourceId: number): StockImage[] {
     .all()
     .map((image) => ({
       ...image,
+      shows: image.shows ?? [],
       written: spell(image.path),
       apart: apart.get(image.hash)?.includes(image.path) ?? false,
     }));

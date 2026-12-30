@@ -182,10 +182,20 @@ describe("find_similar_asset without a file", () => {
     expect(related).toMatchObject({ verdict: "related", matches: [{ relPath: "trash.svg" }] });
   });
 
+  it("finds a file by what it is drawn like, whatever its name says", async () => {
+    const r = await findSimilarAsset(t.db, source, { name: "lightning" });
+    expect(r).toMatchObject({
+      verdict: "related",
+      matches: [{ relPath: "trash.svg", via: "shape" }],
+    });
+    if (r.ok) expect(r.say).toContain("going by its shape trash.svg may be one");
+  });
+
   it("says what it could not look at when it finds nothing", async () => {
     const r = await findSimilarAsset(t.db, source, { name: "croissant" });
     expect(r).toMatchObject({ verdict: "none", matches: [], ifNew: null });
     if (r.ok) {
+      expect(r.say).toContain("pass it as svg first");
       expect(r.say).toContain("Dittosaur checked 2 icon files and 0 pictures.");
       expect(r.say).toContain("1 code file uses lucide-react. Dittosaur can’t compare those.");
     }

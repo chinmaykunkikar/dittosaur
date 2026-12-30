@@ -152,6 +152,22 @@ describe("runIndexer lifecycle", () => {
     expect(t.db.select().from(schema.pictures).all()).toHaveLength(2);
   });
 
+  it("works out what an icon shows from its stored shape, without drawing it again", async () => {
+    const t = makeDb();
+    const dir = makeSourceDir(["bolt.svg"]);
+    const source = seedSource(t.db, dir);
+    const run = () =>
+      runIndexer({ db: t.db, source, config, full: false, progressWrite: () => {} });
+    const picture = () => t.db.select().from(schema.pictures).get();
+    await run();
+    expect(picture()?.shows?.[0]).toMatch(/lightning|zap/);
+    const thumb = Buffer.from("not drawn again");
+    t.db.update(schema.pictures).set({ shows: null, thumb }).run();
+    await run();
+    expect(picture()).toMatchObject({ thumb });
+    expect(picture()?.shows?.[0]).toMatch(/lightning|zap/);
+  });
+
   it("reads the colours when they are asked for, again after a run, and drops them with the project", async () => {
     const t = makeDb();
     const dir = makeSourceDir(["house.svg"]);

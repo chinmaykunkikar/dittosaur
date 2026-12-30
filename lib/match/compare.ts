@@ -11,11 +11,22 @@ const SCALARS = ["aspect", "light", "chroma"] as const;
 const BLOCK_BYTES = BLOCKS.reduce((sum, [, length]) => sum + length, 0);
 const HEAD_BYTES = (BLOCKS.length + SCALARS.length) * 4;
 const SHAPE_BYTES = HEAD_BYTES + BLOCK_BYTES;
+const FAR = 2;
 
 function dot(a: Float32Array, b: Float32Array): number {
-  let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += (a[i] as number) * (b[i] as number);
-  return sum;
+  const whole = a.length - (a.length % 4);
+  let first = 0;
+  let second = 0;
+  let third = 0;
+  let fourth = 0;
+  for (let i = 0; i < whole; i += 4) {
+    first += (a[i] as number) * (b[i] as number);
+    second += (a[i + 1] as number) * (b[i + 1] as number);
+    third += (a[i + 2] as number) * (b[i + 2] as number);
+    fourth += (a[i + 3] as number) * (b[i + 3] as number);
+  }
+  for (let i = whole; i < a.length; i++) first += (a[i] as number) * (b[i] as number);
+  return first + second + third + fourth;
 }
 
 function squares(a: Float32Array, b: Float32Array): number {
@@ -32,23 +43,25 @@ export function isPlain({ chroma }: Shape): boolean {
   return chroma < 0.03;
 }
 
-function shapeGap(a: Shape, b: Shape): number {
-  const outline =
-    0.4 * (1 - dot(a.hog, b.hog)) +
-    0.3 * (1 - dot(a.edge, b.edge)) +
-    0.3 * (1 - dot(a.mask, b.mask));
+function shapeGap(a: Shape, b: Shape, most: number): number {
+  let away = Math.min(0.3, Math.abs(a.aspect - b.aspect) * 0.35);
+  away += 0.4 * (1 - dot(a.hog, b.hog));
+  if (away > most) return FAR;
+  away += 0.3 * (1 - dot(a.mask, b.mask));
+  if (away > most) return FAR;
+  away += 0.3 * (1 - dot(a.edge, b.edge));
+  if (away > most) return FAR;
   const middle = squares(a.core, b.core) / (1.2 + dot(a.core, a.core) + dot(b.core, b.core));
-  const stretch = Math.min(0.3, Math.abs(a.aspect - b.aspect) * 0.35);
   const plain = isPlain(a) || isPlain(b);
-  return outline + stretch + middle * 0.2 + colourGap(a, b) * (plain ? 0.03 : 0.1);
+  return away + middle * 0.2 + colourGap(a, b) * (plain ? 0.03 : 0.1);
 }
 
-export function gap(a: Shape[], b: Shape[]): number {
-  let best = 2;
+export function gap(a: Shape[], b: Shape[], most = FAR): number {
+  let best = FAR;
   a.forEach((x, i) => {
     b.forEach((y, j) => {
       const unlike = i !== j && a.length + b.length > 2 ? 0.004 : 0;
-      best = Math.min(best, shapeGap(x, y) + unlike);
+      best = Math.min(best, shapeGap(x, y, most) + unlike);
     });
   });
   return best;

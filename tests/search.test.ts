@@ -39,6 +39,7 @@ function image(path: string, more: Partial<StockImage> = {}): StockImage {
     down: 0,
     apart: false,
     seenAt: 0,
+    shows: [],
   };
   const kind = "icon" as const;
   return { id, path, kind, hash: `hash-${id}`, ...rest, ...more };
@@ -154,6 +155,34 @@ describe("what a search shows", () => {
       first: null,
       count: 1,
     });
+  });
+});
+
+describe("a file whose name doesn’t say what it shows", () => {
+  const meanings: Meaning[] = [
+    [["paperclip"], ["attachment"]],
+    [["dock"], ["attachment"]],
+    [["star"], ["favourite"]],
+  ];
+  const { items } = buildStock([
+    image("card-file.svg", { shows: ["paperclip", "dock"] }),
+    image("panel.svg", { shows: ["drawer", "dock"] }),
+    image("card-product.svg", { shows: ["star"] }),
+    image("star.svg", { shows: [] }),
+  ]);
+
+  it("is found by what it is drawn like", () => {
+    expect(names(search("paperclip", items, meanings).alike)).toEqual(["card-file.svg"]);
+  });
+
+  it("comes after the files that have the name", () => {
+    const found = search("star", items, meanings);
+    expect(names(found.whole)).toEqual(["star.svg"]);
+    expect(names(found.alike)).toEqual(["card-product.svg"]);
+  });
+
+  it("goes by another word only for the drawing it is closest to", () => {
+    expect(names(search("attachment", items, meanings).alike)).toEqual(["card-file.svg"]);
   });
 });
 

@@ -10,6 +10,8 @@ export const NEAR = 0.11;
 const SHAPE_ALONE = 0.16;
 const SHAPE_AND_NAME = 0.25;
 const KNOWN = 0.3;
+const NAMED_WITHIN = 0.05;
+const MOST_NAMES = 10;
 const RECOLOURED: Record<Kind, number> = { icon: 0.35, picture: 0.07 };
 const LOOKS_BLACK = 0.35;
 const NEAR_LIMIT = 300;
@@ -63,10 +65,27 @@ export function recognise(
   let best: KnownIcon | null = null;
   let distance = within;
   for (const entry of known) {
-    const d = gap(shapes, entry.shapes);
+    const d = gap(shapes, entry.shapes, distance);
     if (d <= distance) [best, distance] = [entry.icon, d];
   }
   return best;
+}
+
+export function namesOf(shapes: Shape[], known: KnownDrawing[]): string[] {
+  const close: { name: string; away: number }[] = [];
+  let most = KNOWN;
+  for (const { icon, shapes: drawn } of known) {
+    if (icon.words.length === 0) continue;
+    const away = gap(shapes, drawn, most);
+    if (away > most) continue;
+    close.push({ name: icon.words.join(" "), away });
+    most = Math.min(most, away + NAMED_WITHIN);
+  }
+  const names = close
+    .filter(({ away }) => away <= most)
+    .sort((a, b) => a.away - b.away)
+    .map(({ name }) => name);
+  return [...new Set(names)].slice(0, MOST_NAMES);
 }
 
 function namedFor({ words }: KnownIcon, stock: StockShape[]): StockShape[] {

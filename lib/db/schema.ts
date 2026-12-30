@@ -67,6 +67,7 @@ export const pictures = sqliteTable("pictures", {
   scene: blob("scene", { mode: "buffer" }),
   across: real("across").notNull().default(0),
   down: real("down").notNull().default(0),
+  shows: text("shows", { mode: "json" }).$type<string[]>(),
 });
 
 export const sightings = sqliteTable(
