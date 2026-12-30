@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { Star } from "@/components/icons";
 import { PathText } from "@/components/tidy/parts";
 import { cn } from "@/lib/cn";
 import type { GivenPicture } from "@/lib/search/picture";
@@ -12,7 +13,7 @@ import { demoDrawings } from "@/site/demo/match";
 import type { Sample } from "@/site/demo/sample";
 import { useShow } from "@/site/stage/show";
 import { Command } from "./Command";
-import { COMMAND } from "./links";
+import { COMMAND, REPO } from "./links";
 import { Section } from "./Section";
 
 type State = { answer: Answer; turn: number; checking: boolean; problem: string | null };
@@ -279,6 +280,13 @@ function Next({ onChoose }: { onChoose: () => void }) {
         >
           Use your own icon
         </button>
+        <a
+          href={REPO}
+          className={cn(LINK, "inline-flex items-center gap-2 hover:decoration-yours")}
+        >
+          <Star size={18} strokeWidth={2.25} aria-hidden />
+          Star it on GitHub
+        </a>
       </div>
       <p className="mt-2 text-sm text-balance text-text-3 phone:mt-3">
         Open source and local-first.
