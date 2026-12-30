@@ -58,7 +58,7 @@ Square corners. One-pixel `border` lines between regions. Chosen and focused thi
 - One canvas draws every image, so 10,000 stay smooth. Order comes from the index: coloured icons by hue, then the rest by shape, so neighbours look alike.
 - Pointing at an icon enlarges it where it is. Neighbours move aside by less than half a cell, so the icon under the pointer never changes. A small label above it gives the name, folder, dimensions and number of uses. It never covers the icon itself.
 - Up to 160 matches open as tiles that fly from their place on the wall. More than that stay lit on the wall.
-- When files change, the wall is drawn again with the new ones. It waits until nobody has moved the pointer or pressed a key on it for two seconds, and keeps the place of whoever was there.
+- When files change, the wall is drawn again with the new ones. It waits until nobody has moved the pointer or pressed a key on the wall or the panel for two seconds, and keeps the place of whoever was there.
 - Clicking empty space closes what is open, as `Esc` does. With only a search or a pasted icon on screen, it does nothing.
 - What a filter or a search leaves lit gets a blue frame, because an icon that is light grey itself looks the same as a faded one.
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { apiPost } from "@/lib/queries/client";
 import type { Source } from "../db/schema";
 import { qk } from "./keys";
@@ -9,12 +9,16 @@ import { qk } from "./keys";
 const EVERY_MS = 5000;
 const REST = 20;
 
-export function useNewFiles(sourceId: number | undefined): void {
+type Look = { source: Source; isReading: boolean };
+
+export function useNewFiles(sourceId: number | undefined): boolean {
   const client = useQueryClient();
+  const [upToDate, setUpToDate] = useState<number | null>(null);
   const { mutateAsync: look } = useMutation({
     mutationFn: (withCode: boolean) =>
-      apiPost<Source, object>(`/api/sources/${sourceId}/refresh`, { withCode }),
-    onSuccess: ({ id, lastIndexedAt }) => {
+      apiPost<Look, object>(`/api/sources/${sourceId}/refresh`, { withCode }),
+    onSuccess: ({ source: { id, lastIndexedAt }, isReading }) => {
+      if (!isReading) setUpToDate(id);
       const known = client.getQueryData<Source[]>(qk.sources)?.find((s) => s.id === id);
       const wasReadElsewhere = known && known.lastIndexedAt !== lastIndexedAt;
       if (wasReadElsewhere) void client.invalidateQueries({ queryKey: qk.sources });
@@ -42,4 +46,6 @@ export function useNewFiles(sourceId: number | undefined): void {
       window.removeEventListener("focus", onReturn);
     };
   }, [sourceId, look]);
+
+  return upToDate !== null && upToDate === sourceId;
 }

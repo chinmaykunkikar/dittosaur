@@ -65,9 +65,11 @@ function kindShown(view: View, kind: Kind): Kind {
 }
 
 function settle(old: View[], wanted: Kind, context: Context, held?: number): Settled {
-  const trail = relink(old, context.stocks);
-  const view = trail.at(-1) ?? ALL;
   const tab = context.stocks[wanted].items.length > 0 ? wanted : firstKind(context.stocks);
+  const isOver = (view: View) =>
+    view.type === "filter" && view.key === "fresh" && context.stocks[tab].fresh.length === 0;
+  const trail = relink(old, context.stocks).filter((view) => !isOver(view));
+  const view = trail.at(-1) ?? ALL;
   const kind = kindShown(view, tab);
   const laid = layOut(view, kind, context, trail.at(-2));
   const kept = held === undefined ? undefined : context.stocks[kind].byId.get(held);

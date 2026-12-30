@@ -123,7 +123,9 @@ function HoverLine({ colour }: { colour: PaletteColour | undefined }) {
           <span className="ml-auto tabular-nums">{hoverText(colour)}</span>
         </>
       ) : (
-        "Point at a colour for its name, click it to see where it’s used"
+        <span className="truncate">
+          Point at a colour for its name, click it to see where it’s used
+        </span>
       )}
     </p>
   );

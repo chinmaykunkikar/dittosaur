@@ -1,4 +1,3 @@
-import { cn } from "@/lib/cn";
 import type { Kind } from "@/lib/match/kind";
 import { SAMPLES } from "@/lib/search/samples";
 import { problemText } from "@/lib/search/wording";
@@ -25,15 +24,13 @@ export function Start(props: StartProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-auto p-6 [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]">
       <div data-paste className="flex-none">
-        <Title
-          className={cn(
-            "-ml-0.75 text-hero-sm font-bold text-balance low:text-hero-xs",
-            kind === "icon" && "full:text-hero low:full:text-hero-sm",
-          )}
-        >
+        <Title className="-ml-0.75 text-hero-sm font-bold text-balance low:text-hero-xs full:text-hero low:full:text-hero-sm">
           {kind === "icon" ? "Paste an icon" : "Paste a picture"}
         </Title>
-        <p role="status" className="mt-5 max-w-[30ch] text-lg text-pretty low:mt-3.5 low:text-base">
+        <p
+          role="status"
+          className="mt-5 min-h-[3lh] max-w-[30ch] text-lg text-pretty low:mt-3.5 low:text-base"
+        >
           {help(kind, props)}
         </p>
         <button

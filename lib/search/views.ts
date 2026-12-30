@@ -30,7 +30,6 @@ export type Group = { title: string; items: Item[]; lead?: boolean; total: numbe
 export type Laid = {
   keep: Set<Item> | null;
   groups: Group[] | null;
-  similar?: Group[];
   first: Item | null;
   count?: number;
   found?: Record<Kind, number>;
@@ -108,7 +107,7 @@ export function layOut(view: View, kind: Kind, shared: Context, under?: View): L
     const below = isNarrowed ? layOut(under, kind, shared) : null;
     const { count, found } = below ?? {};
     const keep = below?.keep?.size ? below.keep : null;
-    return { ...laid, keep, groups: null, similar: laid.groups ?? [], count, found };
+    return { ...laid, keep, groups: null, count, found };
   }
   return layOutCheck(view.check, context);
 }
@@ -186,22 +185,27 @@ export function copiesOf(item: Item, stock: Stock): Item[] {
 }
 
 export function twinOf(item: Item, near: Near, stock: Stock): Item | null {
-  return copiesOf(item, stock)[0] ?? lookAlikes(item, near, stock)[0] ?? null;
+  const [oldest] = copiesOf(item, stock).sort((a, b) => a.seenAt - b.seenAt);
+  return oldest ?? lookAlikes(item, near, stock)[0] ?? null;
+}
+
+export function similarTo(item: Item, near: Near, stock: Stock, columns = MANY): Group[] {
+  return distinct(
+    [
+      { title: "Exact copies", items: copiesOf(item, stock), most: MANY },
+      { title: "Other sizes and styles", items: otherStyles(item, stock.items), most: MANY },
+      { title: "Look-alikes", items: lookAlikes(item, near, stock), most: columns * 2 },
+      { title: "Similar names", items: similarNames(item, stock.items), ranked: true },
+    ],
+    columns,
+  );
 }
 
 function layOutPick(
   { item, near }: Extract<View, { type: "pick" }>,
   { stock, columns }: Local,
 ): Laid {
-  const groups = distinct(
-    [
-      { title: "Exact copies", items: copiesOf(item, stock), most: MANY },
-      { title: "Other sizes and styles", items: otherStyles(item, stock.items), most: MANY },
-      { title: "Look-alikes", items: lookAlikes(item, near ?? [], stock), most: columns * 2 },
-      { title: "Similar names", items: similarNames(item, stock.items), ranked: true },
-    ],
-    columns,
-  );
+  const groups = similarTo(item, near ?? [], stock, columns);
   return { keep: new Set([item]), groups, first: item, title: `Like ${item.name}` };
 }
 

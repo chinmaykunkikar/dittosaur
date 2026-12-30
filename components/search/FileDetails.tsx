@@ -1,6 +1,7 @@
 import { cn } from "@/lib/cn";
+import { useSimilar } from "@/lib/queries/stock";
 import type { Item } from "@/lib/search/stock";
-import { copiesOf } from "@/lib/search/views";
+import { copiesOf, similarTo } from "@/lib/search/views";
 import { pickHeadline, similarText } from "@/lib/search/wording";
 import { Act } from "../tidy/parts";
 import { Portrait, type SceneProps } from "./Answer";
@@ -10,13 +11,12 @@ import { ItemThumb } from "./Thumb";
 type Props = SceneProps & { item: Item };
 
 export function FileDetails({ item, ...props }: Props) {
-  const { scene, stock, project, isSheet, onOpen } = props;
-  const { view, laid } = scene;
-  const { similar } = laid;
+  const { stock, project, isSheet, onOpen } = props;
+  const { data: near, isPending } = useSimilar(item.id);
+  const similar = similarTo(item, near ?? [], stock);
   const copies = copiesOf(item, stock).length;
-  const isNear = view.type === "pick" && view.near !== null;
-  const link = similar ? similarText(copies, similar, item.kind) : "Show similar";
-  const alone = similar && !link && pickHeadline(copies, similar, isNear, item.kind, project);
+  const link = similarText(copies, similar, item.kind) ?? (isPending ? "Show similar" : null);
+  const alone = link ? null : pickHeadline(copies, similar, near !== undefined, item.kind, project);
   return (
     <div className="min-h-0 overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]">
       {isSheet ? null : <Portrait item={item} />}
@@ -42,7 +42,7 @@ export function FileDetails({ item, ...props }: Props) {
       </div>
       {link ? (
         <div className="sticky bottom-0 z-1 mt-2 bg-sunken px-4 pt-2 phone:px-6 phone:pb-1">
-          <Act main onClick={() => onOpen(item)}>
+          <Act main onClick={() => onOpen(item)} className={cn(isPending && "invisible")}>
             {link}
           </Act>
         </div>

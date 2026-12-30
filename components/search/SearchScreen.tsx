@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Wordmark } from "@/components/Wordmark";
 import { cn } from "@/lib/cn";
 import { holdsColour } from "@/lib/colour/ask";
@@ -15,12 +15,12 @@ import { useMeanings, useRefreshStock, useThumbs } from "@/lib/queries/stock";
 import { useCarriedMerges, useSets } from "@/lib/queries/tidy";
 import { svgPicture } from "@/lib/search/picture";
 import { type SAMPLES, STAR } from "@/lib/search/samples";
-import { type Item, type Stock, type Stocks, withFresh } from "@/lib/search/stock";
+import { type Item, type Stocks, withFresh } from "@/lib/search/stock";
 import { useKeys } from "@/lib/search/useKeys";
 import { usePastedText } from "@/lib/search/usePastedText";
 import { usePictureInput } from "@/lib/search/usePictureInput";
 import { useSearch } from "@/lib/search/useSearch";
-import type { FilterKey } from "@/lib/search/views";
+import { FILTER_LABELS, type FilterKey, filtered } from "@/lib/search/views";
 import { matchHeadline, placeText, plural, shortProject, usesText } from "@/lib/search/wording";
 import type { Stop } from "@/lib/tidy/round";
 import type { Wall } from "@/lib/wall/wall";
@@ -31,7 +31,7 @@ import { TidyUp } from "../tidy/TidyUp";
 import { Tour } from "../tour/Tour";
 import { Bar } from "./Bar";
 import { Checked } from "./Checked";
-import type { Spot } from "./flight";
+import { originIn } from "./flight";
 import { IconWall } from "./IconWall";
 import { countTabs, KindTabs, type Tab } from "./KindTabs";
 import { Matches } from "./Matches";
@@ -46,20 +46,10 @@ import { useWave } from "./useWave";
 const LEAVING_MS = 120;
 const TYPING_PAUSE_MS = 600;
 
-function originIn(wall: RefObject<Wall | null>, stock: Stock) {
-  return (id: number): Spot | null => {
-    const item = stock.byId.get(id);
-    const grid = document.getElementById("wall")?.getBoundingClientRect();
-    if (!item || !grid || !wall.current) return null;
-    const { x, y, size } = wall.current.layout;
-    return { x: grid.left + (x[item.index] ?? 0), y: grid.top + (y[item.index] ?? 0), size };
-  };
-}
+type Props = { source: Source; stocks: Stocks; isUpToDate?: boolean };
 
-type Props = { source: Source; stocks: Stocks };
-
-export function SearchScreen({ source, stocks: latest }: Props) {
-  const since = useLastVisit(source.id);
+export function SearchScreen({ source, stocks: latest, isUpToDate = false }: Props) {
+  const since = useLastVisit(source.id, isUpToDate);
   const read = useSteady(latest);
   const stocks = useMemo(() => withFresh(read, since), [read, since]);
   const thumbs = useThumbs(source.id);
@@ -147,6 +137,10 @@ export function SearchScreen({ source, stocks: latest }: Props) {
     state.pick(item);
     announce(item, "Tab");
   };
+  const lookAt = (item: Item) => {
+    state.fromAfar(item);
+    announce(item, "Tab");
+  };
   const choose = (item: Item) => {
     void search.choose(item);
     state.peek();
@@ -158,7 +152,15 @@ export function SearchScreen({ source, stocks: latest }: Props) {
     focusField();
   };
   const toggleFilter = (key: FilterKey) => {
-    if (!state.reopen(key)) search.toggleFilter(key);
+    if (state.reopen(key)) return;
+    search.toggleFilter(key);
+    const isOff = view.type === "filter" && view.key === key;
+    const lit = filtered(stock, key).length.toLocaleString("en");
+    setSpoken(isOff ? plural(stock.items.length, scene.kind) : `${lit} ${FILTER_LABELS[key]}`);
+  };
+  const showNew = () => {
+    toggleFilter("fresh");
+    requestAnimationFrame(() => document.querySelector<HTMLElement>("#details button")?.focus());
   };
   const trySample = ({ name, svg }: (typeof SAMPLES)[number]) => {
     void search.check(svgPicture(svg, name));
@@ -223,9 +225,9 @@ export function SearchScreen({ source, stocks: latest }: Props) {
     onSample: trySample,
     since,
     newElsewhere: stocks[other].fresh.length,
-    onLook: state.fromAfar,
+    onLook: lookAt,
     onCompare: openSimilar,
-    onShowNew: () => toggleFilter("fresh"),
+    onShowNew: showNew,
     onShowKind: showTab,
   };
   const hasTour = stocks.icon.items.length > 0;
@@ -337,8 +339,12 @@ export function SearchScreen({ source, stocks: latest }: Props) {
             ) : null}
           </div>
         </main>
-        {isPhone && !wantsColours ? <PhoneSheet state={state} shared={shared} /> : null}
-        {!isPhone && !wantsColours ? <Panel state={state} shared={shared} onHome={goHome} /> : null}
+        {isPhone && !wantsColours ? (
+          <PhoneSheet state={state} shared={shared} onPick={lookAt} />
+        ) : null}
+        {!isPhone && !wantsColours ? (
+          <Panel state={state} shared={shared} onPick={lookAt} onHome={goHome} />
+        ) : null}
         {wantsColours && (hungAt !== null || !isPhone) ? (
           <aside
             className={cn(

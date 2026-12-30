@@ -11,7 +11,7 @@ import { useStock } from "@/lib/queries/stock";
 export default function Page() {
   const source = useSelectedSource();
   useRefreshAfterIndex(source);
-  useNewFiles(source?.id);
+  const isUpToDate = useNewFiles(source?.id);
   const stock = useStock(source?.id ?? 0);
   if (!source) return null;
   if (stock.isError) {
@@ -26,5 +26,7 @@ export default function Page() {
     );
   }
   if (!stock.data) return <Loading>Loading {source.label}…</Loading>;
-  return <SearchScreen key={source.id} source={source} stocks={stock.data} />;
+  return (
+    <SearchScreen key={source.id} source={source} stocks={stock.data} isUpToDate={isUpToDate} />
+  );
 }

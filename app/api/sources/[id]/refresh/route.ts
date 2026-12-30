@@ -4,7 +4,7 @@ import { loadOwnConfig } from "@/lib/config/load";
 import { getDb } from "@/lib/db/client";
 import { getSource } from "@/lib/db/queries/sources";
 import { readIfChanged } from "@/lib/indexer/refresh";
-import { ProjectError } from "@/lib/projects";
+import { isRunActive } from "@/lib/indexer/run-registry";
 
 const Params = z.object({ id: z.coerce.number().int().positive() });
 const Body = z.object({ withCode: z.boolean() });
@@ -18,11 +18,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!source) return fail("source not found", 404);
   try {
     const config = await loadOwnConfig(source.root);
-    const run = await readIfChanged({ db, source, config, withCode: body.data.withCode });
-    run?.promise.catch(() => {});
-    return ok(source);
+    await readIfChanged({ db, source, config, withCode: body.data.withCode });
+    return ok({ source, isReading: isRunActive(db, source.id) });
   } catch (err) {
-    if (err instanceof ProjectError) return fail(err.message, 400);
-    throw err;
+    return fail(err instanceof Error ? err.message : String(err), 400);
   }
 }

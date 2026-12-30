@@ -79,7 +79,7 @@ function answerIn(scene: Scene) {
 }
 
 function Headline({ scene, project, stock, isSheet }: SceneProps) {
-  const { kind, view, laid } = scene;
+  const { kind, view, laid, chosen } = scene;
   if (view.type === "check") {
     const hasNearest = Boolean(laid.groups?.length);
     return <Band headline={matchHeadline(view.check.match, project, hasNearest)} />;
@@ -89,7 +89,10 @@ function Headline({ scene, project, stock, isSheet }: SceneProps) {
   const isNear = view.near !== null;
   const groups = laid.groups ?? [];
   const where = isSheet ? "above" : "on the left";
-  return <Band headline={pickHeadline(copies, groups, isNear, kind, project, where)} />;
+  const headline = pickHeadline(copies, groups, isNear, kind, project, where);
+  const isCompared = chosen !== null && chosen !== view.item;
+  const note = isCompared ? `Compared with ${chosen.name}.` : headline.note;
+  return <Band headline={{ ...headline, note }} />;
 }
 
 type ComparedProps = Pick<SceneProps, "scene" | "origin"> & { takeOff: TakeOff };

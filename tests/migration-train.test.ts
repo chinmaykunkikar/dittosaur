@@ -84,7 +84,8 @@ describe("upgrading an index from before 0009", () => {
         CREATE VIEW v_asset_usage AS SELECT id AS asset_id FROM assets;
         INSERT INTO sources (id, root, label, last_indexed_at) VALUES (1, '/repo', 'repo', '2026-01-01');
         INSERT INTO assets (id, source_id, abs_path, rel_path, dir, name, stem, ext, size, mtime, content_hash, sha1, category, clip_embedding, embed_status)
-          VALUES (7, 1, '/repo/cart.svg', 'cart.svg', '', 'cart.svg', 'cart', 'svg', 9, 1, 'h', 's', 'icon', x'00000000', 'ok');
+          VALUES (7, 1, '/repo/cart.svg', 'cart.svg', '', 'cart.svg', 'cart', 'svg', 9, 1, 'h', 's', 'icon', x'00000000', 'ok'),
+            (8, 1, '/repo/web/cart.svg', 'cart.svg', '', 'cart.svg', 'cart', 'svg', 9, 1, 'h', 's', 'icon', x'00000000', 'ok');
         INSERT INTO usages (asset_id, source_id, rel_path, line, snippet) VALUES (7, 1, 'app.ts', 3, 'cart.svg');
         INSERT INTO style_usages (source_id, kind, raw_token, rel_path, context_kind) VALUES (1, 'color', '#fff', 'a.css', 'css-decl');
         INSERT INTO style_clusters (id, source_id, kind, key, canonical, size) VALUES (1, 1, 'color', 'k', '#fff', 1);
@@ -96,7 +97,10 @@ describe("upgrading an index from before 0009", () => {
 
       const names = sqlite.prepare("SELECT name FROM sqlite_master").pluck().all().map(String);
       expect(names.filter((n) => /style_|dispatch|cluster|fts|v_asset/.test(n))).toEqual([]);
-      expect(db.select().from(schema.assets).all()).toMatchObject([{ id: 7, name: "cart.svg" }]);
+      expect(db.select().from(schema.assets).all()).toMatchObject([
+        { id: 7, name: "cart.svg" },
+        { id: 8, name: "cart.svg" },
+      ]);
       expect(db.select().from(schema.usages).all()).toMatchObject([{ assetId: 7, line: 3 }]);
       expect(db.select().from(schema.sightings).all()).toMatchObject([
         { path: "cart.svg", hash: "h", seenAt: 0 },

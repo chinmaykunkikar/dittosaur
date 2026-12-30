@@ -7,7 +7,7 @@ import type { Anchor } from "./anchors";
 
 const DINOSAUR_AT: Partial<Record<Step, string>> = {
   answer: "phone:right-4 phone:left-auto",
-  copies: "max-phone:left-24",
+  copies: "max-phone:left-24 max-[360px]:left-14",
 };
 
 const ARROWS: Record<Side, string> = {
@@ -69,7 +69,7 @@ export function Note({ anchor, text, count, step, isLeaving, children }: Props) 
       aria-label={`Tour, ${count}`}
       inert={isLeaving}
       className={cn(
-        "fixed isolate z-25 w-85 animate-appear max-phone:w-[calc(100vw-1.5rem)]",
+        "fixed isolate z-25 w-85 animate-appear max-phone:w-[calc(100vw-1.5rem)] phone:max-w-[calc(100vw-23rem)]",
         step === "answer" && "phone:w-110",
         isLeaving && "pointer-events-none animate-leave",
       )}

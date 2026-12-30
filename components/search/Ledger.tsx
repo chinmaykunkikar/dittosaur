@@ -1,10 +1,12 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import { useBatches } from "@/lib/hooks/useBatches";
 import { useCopying } from "@/lib/hooks/useCopying";
 import type { Kind } from "@/lib/match/kind";
 import type { Item, Stock } from "@/lib/search/stock";
-import type { FilterKey } from "@/lib/search/views";
+import type { Scene } from "@/lib/search/useSearch";
+import type { FilterKey, View } from "@/lib/search/views";
 import { plural } from "@/lib/search/wording";
 import { unusedBrief } from "@/lib/tidy/brief";
 import { isLikely, isOpen, type Stop } from "@/lib/tidy/round";
@@ -17,11 +19,16 @@ import { ItemThumb } from "./Thumb";
 
 type Row = { item: Item; note: string };
 
+const leftAt = new WeakMap<View, { top: number; shown: number }>();
+
 const folderOf = (item: Item) => item.place ?? item.folders.at(-1) ?? "";
 
-function rowsFor(key: FilterKey, { unsettled, unused, fresh }: Stock): Row[] {
+function rowsFor(key: FilterKey, { unsettled, unused, fresh, copies }: Stock): Row[] {
   const byName = (a: Item, b: Item) => a.name.localeCompare(b.name);
-  if (key === "fresh") return fresh.map((item) => ({ item, note: folderOf(item) }));
+  if (key === "fresh") {
+    const isCopy = (item: Item) => (copies.get(item.hash)?.length ?? 0) > 1;
+    return fresh.map((item) => ({ item, note: isCopy(item) ? "exact copy" : folderOf(item) }));
+  }
   if (key === "unused") {
     return [...unused].sort(byName).map((item) => ({ item, note: folderOf(item) }));
   }
@@ -60,6 +67,7 @@ function headlineFor(key: FilterKey, kind: Kind, rows: number, { stock, since }:
 
 type Props = {
   filter: FilterKey;
+  scene: Scene;
   kind: Kind;
   stock: Stock;
   since: number;
@@ -71,12 +79,21 @@ type Props = {
 };
 
 export function Ledger(props: Props) {
-  const { filter, kind, stock, sets, label, onOpen, onTidy, say } = props;
+  const { filter, scene, kind, stock, sets, label, onOpen, onTidy, say } = props;
+  const { view } = scene;
   const rows = rowsFor(filter, stock);
-  const { shown, onScroll } = useBatches(rows.length);
+  const box = useRef<HTMLDivElement>(null);
+  const { shown, onScroll } = useBatches(rows.length, leftAt.get(view)?.shown);
+  useLayoutEffect(() => {
+    if (box.current) box.current.scrollTop = leftAt.get(view)?.top ?? 0;
+  }, [view]);
   return (
     <div
-      onScroll={onScroll}
+      ref={box}
+      onScroll={(e) => {
+        onScroll(e);
+        leftAt.set(view, { top: e.currentTarget.scrollTop, shown });
+      }}
       className="min-h-0 overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]"
     >
       <Band isPageTitle headline={headlineFor(filter, kind, rows.length, props)}>

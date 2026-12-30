@@ -51,21 +51,15 @@ const lookingIn = (root: string, ignore: string[]) => ({
   suppressErrors: true,
 });
 
-export async function wasCodeSavedSince(
-  since: number,
-  root: string,
-  config: Config,
-): Promise<boolean> {
-  const now = Date.now();
+export type SavedFile = { path: string; savedAt: number };
+
+export async function listCode(root: string, config: Config): Promise<SavedFile[]> {
   const found = await Promise.all(
     codeRootsOf(root, config).map((folder) =>
       fg(CODE_GLOB, { ...lookingIn(folder, config.ignore), stats: true }),
     ),
   );
-  return found.flat().some(({ stats }) => {
-    const savedAt = stats?.mtimeMs ?? 0;
-    return savedAt >= since && savedAt <= now;
-  });
+  return found.flat().map(({ path, stats }) => ({ path, savedAt: stats?.mtimeMs ?? 0 }));
 }
 
 export async function scanUsages(opts: ScanOpts): Promise<UsageHit[]> {

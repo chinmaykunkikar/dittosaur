@@ -1,16 +1,18 @@
-import { useEffect } from "react";
-import { useExplorerStore } from "@/lib/store";
+import { useEffect, useState } from "react";
+import { noteVisit } from "@/lib/visits";
 
-export function useLastVisit(sourceId: number): number {
-  const visit = useExplorerStore((s) => s.visit);
+export function useLastVisit(sourceId: number, isUpToDate: boolean): number {
+  const [since, setSince] = useState<number | null>(null);
   useEffect(() => {
-    const note = () => visit(sourceId);
+    const note = () => setSince(noteVisit(sourceId, isUpToDate));
     note();
     document.addEventListener("visibilitychange", note);
+    window.addEventListener("focus", note);
     return () => {
       note();
       document.removeEventListener("visibilitychange", note);
+      window.removeEventListener("focus", note);
     };
-  }, [visit, sourceId]);
-  return useExplorerStore((s) => s.visits[sourceId]?.since) ?? Number.POSITIVE_INFINITY;
+  }, [sourceId, isUpToDate]);
+  return since ?? Number.POSITIVE_INFINITY;
 }

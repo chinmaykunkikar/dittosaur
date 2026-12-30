@@ -11,10 +11,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ConfigSchema } from "@/lib/config/schema";
+import { getSource } from "@/lib/db/queries/sources";
 import { listStock } from "@/lib/db/queries/stock";
 import type { Source } from "@/lib/db/schema";
 import { readIfChanged } from "@/lib/indexer/refresh";
-import { runIndexer } from "@/lib/indexer/run";
+import { readWhenFree, runIndexer } from "@/lib/indexer/run";
 import { acquireRun, completeRun } from "@/lib/indexer/run-registry";
 import { createTestDb, seedSource, type TestDb } from "./helpers/test-db";
 
@@ -39,6 +40,7 @@ beforeEach(async () => {
   source = seedSource(t.db, dir);
   add("confetti.svg");
   await read();
+  source = getSource(t.db, source.id) as Source;
 });
 
 afterEach(() => {
@@ -53,6 +55,19 @@ async function afterwards(): Promise<number> {
 }
 
 describe("when an image was first seen", () => {
+  it("calls nothing new in the first reading of a project", () => {
+    expect(newSince(0)).toEqual([]);
+  });
+
+  it("lets one of three equal files be the one that moved", async () => {
+    const moment = await afterwards();
+    renameSync(join(dir, "confetti.svg"), join(dir, "a.svg"));
+    copyFileSync(join(dir, "a.svg"), join(dir, "b.svg"));
+    copyFileSync(join(dir, "a.svg"), join(dir, "c.svg"));
+    await read();
+    expect(newSince(moment)).toHaveLength(2);
+  });
+
   it("counts an added file and a copy, but not a file that moved", async () => {
     const moment = await afterwards();
     mkdirSync(join(dir, "party"));
@@ -113,6 +128,36 @@ describe("reading a project again while its page is open", () => {
       saveCode(savedAt);
       expect(await look(true)).toBe(false);
     }
+  });
+
+  it("notices that a code file is gone", async () => {
+    saveCode(longAgo);
+    await read();
+    expect(await look(true)).toBe(false);
+    rmSync(join(dir, "app.tsx"));
+    expect(await look(true)).toBe(true);
+    expect(listStock(t.db, source.id)[0]?.uses).toBe(0);
+  });
+
+  it("tries again after a reading that failed, once someone comes back", async () => {
+    add("confetti.svg", "party.svg");
+    t.sqlite.exec(
+      "CREATE TRIGGER stop BEFORE INSERT ON assets BEGIN SELECT RAISE(FAIL, 'full'); END",
+    );
+    await expect(look(false)).rejects.toThrow();
+    t.sqlite.exec("DROP TRIGGER stop");
+    expect(await look(false)).toBe(false);
+    expect(await look(true)).toBe(true);
+    expect(listStock(t.db, source.id)).toHaveLength(2);
+  });
+
+  it("waits for a reading that is under way, and then reads", async () => {
+    const other = acquireRun(t.db, source.id);
+    add("confetti.svg", "party.svg");
+    const waiting = readWhenFree({ db: t.db, source, config, full: false });
+    completeRun(t.db, other, "done");
+    await waiting;
+    expect(listStock(t.db, source.id)).toHaveLength(2);
   });
 
   it("comes back to a file that was added while something else was reading", async () => {

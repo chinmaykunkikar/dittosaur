@@ -13,11 +13,16 @@ const LEAVING_MS = 120;
 
 type State = ReturnType<typeof useDetails>;
 type Shared = Omit<StartProps, "isSheet">;
-type PanelProps = { state: State; shared: Shared; onHome: () => void };
+type PanelProps = {
+  state: State;
+  shared: Shared;
+  onPick: (item: Item) => void;
+  onHome: () => void;
+};
 
 const labelOf = ({ item }: Details) => (item ? `Details of ${item.name}` : "Details");
 
-export function Panel({ state, shared, onHome }: PanelProps) {
+export function Panel({ state, shared, onPick, onHome }: PanelProps) {
   const { details, letGo } = state;
   const { way, scene } = details;
   const isOverList = way === "wall" && scene.trail.length > 1;
@@ -33,13 +38,13 @@ export function Panel({ state, shared, onHome }: PanelProps) {
           <Key>esc</Key>
         </button>
       ) : null}
-      <Contents details={details} shared={{ ...shared, isSheet: false }} onPick={state.fromAfar} />
+      <Contents details={details} shared={{ ...shared, isSheet: false }} onPick={onPick} />
     </aside>
   );
 }
 
-export function PhoneSheet({ state, shared }: Omit<PanelProps, "onHome">) {
-  const { sheet, back, letGo, fromAfar } = state;
+export function PhoneSheet({ state, shared, onPick }: Omit<PanelProps, "onHome">) {
+  const { sheet, back, letGo } = state;
   const { shown, leaving } = useLingering(sheet, LEAVING_MS);
   if (!shown) return null;
   return (
@@ -53,7 +58,7 @@ export function PhoneSheet({ state, shared }: Omit<PanelProps, "onHome">) {
       <Contents
         details={shown}
         shared={{ ...shared, scene: shown.scene, isSheet: true }}
-        onPick={fromAfar}
+        onPick={onPick}
       />
     </Sheet>
   );

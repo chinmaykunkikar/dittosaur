@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const STILL_MS = 2000;
-const WALL_EVENTS = ["pointermove", "keydown"] as const;
+const IN_USE = "#wall, #details";
+const EVENTS = ["pointermove", "keydown"] as const;
 
 export function useSteady<T>(latest: T): T {
   const [shown, setShown] = useState(latest);
@@ -11,11 +12,12 @@ export function useSteady<T>(latest: T): T {
 
   useEffect(() => {
     const touch = ({ target }: Event) => {
-      if (target instanceof Element && target.id === "wall") touchedAt.current = performance.now();
+      const isInUse = target instanceof Element && target.closest(IN_USE) !== null;
+      if (isInUse) touchedAt.current = performance.now();
     };
-    for (const type of WALL_EVENTS) window.addEventListener(type, touch, true);
+    for (const type of EVENTS) window.addEventListener(type, touch, true);
     return () => {
-      for (const type of WALL_EVENTS) window.removeEventListener(type, touch, true);
+      for (const type of EVENTS) window.removeEventListener(type, touch, true);
     };
   }, []);
 

@@ -4,7 +4,9 @@ import { assets, sightings } from "../db/schema";
 
 const BATCH = 500;
 
-export function noteSightings(db: Db, sourceId: number, now = Date.now()): number {
+type Reading = { sourceId: number; isFirst: boolean };
+
+export function noteSightings(db: Db, { sourceId, isFirst }: Reading, now = Date.now()): number {
   const present = db
     .select({ path: assets.relPath, hash: assets.contentHash })
     .from(assets)
@@ -14,13 +16,15 @@ export function noteSightings(db: Db, sourceId: number, now = Date.now()): numbe
   const isHere = new Set(present.map(({ path }) => path));
   const byPath = new Map(seen.map((sighting) => [sighting.path, sighting]));
   const stillHere = new Set(seen.filter(({ path }) => isHere.has(path)).map(({ hash }) => hash));
-  const moved = new Map(
+  const left = new Map(
     seen.filter(({ hash }) => !stillHere.has(hash)).map(({ hash, seenAt }) => [hash, seenAt]),
   );
   const changed = present
     .filter(({ path, hash }) => byPath.get(path)?.hash !== hash)
     .map(({ path, hash }) => {
-      const seenAt = byPath.get(path)?.seenAt ?? moved.get(hash) ?? now;
+      const sighting = byPath.get(path);
+      const seenAt = sighting?.seenAt ?? left.get(hash) ?? (isFirst ? 0 : now);
+      if (!sighting) left.delete(hash);
       return { sourceId, path, hash, seenAt };
     });
   db.transaction((tx) => {

@@ -17,6 +17,7 @@ import {
   filterOn,
   layOut,
   MANY,
+  similarTo,
   textIn,
   twinOf,
   type View,
@@ -331,7 +332,9 @@ describe("an icon opened on the wall", () => {
   it("covers and fades nothing, and still knows what is similar", () => {
     const laid = layOut(opened, "icon", context);
     expect(laid).toMatchObject({ keep: null, groups: null, first: heart });
-    expect(similarText(1, laid.similar ?? [], "icon")).toBe("Show 1 exact copy");
+    expect(similarText(1, similarTo(heart, [], context.stocks.icon), "icon")).toBe(
+      "Show 1 exact copy",
+    );
   });
 
   it("keeps the marked icons of the list it was opened from", () => {
@@ -382,11 +385,13 @@ describe("what the panel shows", () => {
       expect(sheetOf(detailsFor(view), none)).not.toBeNull();
     }
     expect(sheetOf(detailsFor(list), { ...none, shut: list })).toBeNull();
+    expect(sheetOf(detailsFor(similar), { ...none, shut: { ...similar } })).toBeNull();
   });
 });
 
 describe("what is new since the last visit", () => {
   const images = [
+    image("a/bell.svg", { hash: "same", seenAt: 20 }),
     image("icons/bell.svg", { hash: "same" }),
     image("icons/cog.svg"),
     image("icons/moon.svg", { seenAt: 30 }),
@@ -399,6 +404,7 @@ describe("what is new since the last visit", () => {
 
   it("puts copies of what was there first, then the latest, and keeps pictures apart", () => {
     expect(stocks.icon.fresh.map(({ path }) => path)).toEqual([
+      "a/bell.svg",
       "shop/bell.svg",
       "icons/moon.svg",
       "icons/gear.svg",
@@ -408,8 +414,9 @@ describe("what is new since the last visit", () => {
   });
 
   it("names the image a new one repeats or looks like, and nothing when it is the first", () => {
-    const [copy] = stocks.icon.fresh as [Item];
-    expect(twinOf(copy, [], stocks.icon)?.path).toBe("icons/bell.svg");
+    for (const copy of stocks.icon.fresh.slice(0, 2)) {
+      expect(twinOf(copy, [], stocks.icon)?.path).toBe("icons/bell.svg");
+    }
     const cog = named("cog.svg");
     expect(twinOf(named("gear.svg"), [[cog.id, 0.05]], stocks.icon)).toBe(cog);
     expect(twinOf(named("moon.svg"), [[cog.id, 0.9]], stocks.icon)).toBeNull();

@@ -160,7 +160,7 @@ function About({ scene, onChoose, onBack, onHome }: Props) {
       {view.type === "pick" ? null : title}
       <div className="ml-auto flex flex-none">
         {trail.length > 1 ? <Way label="Back" onClick={onBack} /> : null}
-        <Way label="All images" onClick={onHome} closes />
+        <Way label={`All ${scene.kind}s`} onClick={onHome} closes />
       </div>
     </div>
   );

@@ -41,9 +41,7 @@ type Options = {
 function checkProblem(error: Error | null): string {
   if (!error) return "";
   if (!(error instanceof ApiError)) return NO_SERVER;
-  return error.status === 409
-    ? "Dittosaur is already reading this project. Try again in a moment."
-    : `Dittosaur couldn’t read the project: ${error.message}`;
+  return `Dittosaur couldn’t read the project: ${error.message}`;
 }
 
 function saveProblem(error: Error | null): string {

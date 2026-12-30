@@ -26,7 +26,12 @@ export function sheetOf(details: Details, { peeked, shut }: Seen): Details | nul
   const { view, laid } = scene;
   if (way === "wall") return details;
   if (way === "tile") return laid.groups && view === peeked ? details : null;
-  return way === "start" || view === shut ? null : details;
+  return way === "start" || isSameView(view, shut) ? null : details;
+}
+
+function isSameView(view: View, other: View | null): boolean {
+  if (view.type !== "pick" || other?.type !== "pick") return view === other;
+  return view.item.id === other.item.id && view.onWall === other.onWall;
 }
 
 const find = (selector: string) => document.querySelector<HTMLElement>(selector);
@@ -107,7 +112,10 @@ export function useDetails({ isPhone, search, wall }: Options) {
       peek();
       goInside();
     },
-    forget: () => setPeeked(null),
+    forget() {
+      setPeeked(null);
+      setShut((was) => (was?.type === "pick" ? null : was));
+    },
     back: under?.type === "filter" && under !== shut ? showList : null,
     reopen(key: FilterKey): boolean {
       const isHidden = isPhone && view.type !== "search" && sheet?.way !== "list";
