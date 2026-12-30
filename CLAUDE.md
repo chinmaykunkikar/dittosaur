@@ -229,6 +229,8 @@ biome.json
 
 **What agents read.** Dittosaur never calls a model, but four texts steer someone else's: the block from `dittosaur init` (`lib/mcp/init.ts`), the server and tool descriptions (`lib/mcp/server.ts`), and the plans for merging copies and fixing colours (`lib/tidy/brief.ts`, `lib/colour/brief.ts`). Run `pnpm evals` before and after changing one, except for the colour plan, which has no task yet.
 
+**Blank SVGs.** An SVG in which nothing can be seen, because the project's CSS gives it its colour, is drawn in ink (`drawable.ts`). Every place that shows or reads an SVG goes through `drawable`, so the picture and the fingerprint agree.
+
 **What it can't see.** `lib/indexer/reach.ts` counts code files that draw their own SVG and files that import an icon package. The page and `find_similar_asset` say so next to an answer. A path that code builds from pieces (`built-paths.ts`) makes the files in that folder "might be used".
 
 **Colours.** A palette is read when something asks for it (`lib/indexer/palette.ts`): the page, in the background once the images are on the wall and after every index, `find_colour` or `check`. It is never part of the index itself. `lib/indexer/colours.ts` finds the code files (what git keeps, submodules too) and stores one finished `Palette` per project as JSON in `palettes`; the page sorts and searches it without asking again. The steps in `lib/colour`:

@@ -1,5 +1,5 @@
+import { drawable, INK } from "./drawable";
 import { type Kind, kindOf } from "./kind";
-import { withNamespace } from "./namespace";
 import { iconsIn } from "./parts";
 import { type Box, type Raster, touchesEdge } from "./raster";
 import { type Scene, sceneOf } from "./scene";
@@ -7,7 +7,6 @@ import { readShapes, type Shape } from "./shape";
 
 export const SIDE = 96;
 export const PARTS_SIDE = 640;
-const INK = "#18181b";
 const PALE = 0.86;
 const DARK = 24;
 const WHITE = 255;
@@ -28,7 +27,7 @@ export type Part = { box: Box; drawing: Drawing };
 type Given = { width: number; height: number; svg: string | null; pasted: boolean };
 
 export function inkedSvg(svg: string): string {
-  return withNamespace(svg)
+  return drawable(svg)
     .replace(/(xmlns(?::\w+)?)="(?!https?:)[^"]*"/g, '$1="http://ns.invalid/x"')
     .replace(/var\(--[\w-]+,([^()]+|[^()]*\([^()]*\))\)/g, "$1")
     .replace(/var\(--[\w-]+\)/g, INK)
