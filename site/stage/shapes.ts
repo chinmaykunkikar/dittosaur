@@ -7,7 +7,7 @@ const EYES = [103, 19];
 const EYE_DOWN = 19;
 const COLUMN = 70;
 
-export type Shape = "laptop" | "prompt" | "question" | "dinosaur";
+export type Shape = "laptop" | "question" | "dinosaur";
 export type Look = Record<"ink" | "paper" | "yours" | "theirs" | "font", string> & {
   lights: string[];
 };
@@ -50,17 +50,6 @@ export function drawEyes(pen: Pen, middle: Point, side: number, radius = 4): voi
 }
 
 const SHAPES: Record<Exclude<Shape, "laptop">, Draw> = {
-  prompt(pen, { yours, paper }) {
-    pen.strokeStyle = yours;
-    pen.lineWidth = SHEET * 0.13;
-    pen.beginPath();
-    pen.moveTo(SHEET * 0.12, SHEET * 0.24);
-    pen.lineTo(SHEET * 0.42, SHEET * 0.5);
-    pen.lineTo(SHEET * 0.12, SHEET * 0.76);
-    pen.stroke();
-    pen.fillStyle = paper;
-    pen.fillRect(SHEET * 0.52, SHEET * 0.69, SHEET * 0.38, SHEET * 0.12);
-  },
   question(pen, { theirs, font }) {
     pen.fillStyle = theirs;
     pen.font = `700 ${SHEET * 0.98}px ${font}`;

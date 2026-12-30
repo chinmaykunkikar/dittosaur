@@ -2,7 +2,7 @@ import type { Kind } from "@/lib/match/kind";
 import type { Item, Meaning, Stocks } from "@/lib/search/stock";
 import { layOut } from "@/lib/search/views";
 
-const MOST = 6;
+const MOST = 9;
 const KIND: Kind = "icon";
 
 export type Shown = Pick<Item, "id" | "name" | "title" | "path" | "uses" | "maybe" | "pale">;

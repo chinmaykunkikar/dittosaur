@@ -54,7 +54,7 @@ const look: Look = {
 
 const star = { href: "star.svg", plate: { x: 0.5, y: 0.48, side: 0.92 } };
 
-function settingFor(area: Area, isCompact: boolean) {
+function settingFor(area: Area, isCompact: boolean, pair: number | null = null) {
   return {
     area,
     isCompact,
@@ -67,8 +67,8 @@ function settingFor(area: Area, isCompact: boolean) {
       turn: 0,
       from: null,
       words: cast.ids.slice(20, 26),
-      pair: 2,
-      stays: cast.pairs[2]?.[0] ?? null,
+      pair,
+      stays: cast.pairs[pair ?? 0]?.[0] ?? null,
     },
     drift: 3,
     pointer: null,
@@ -119,6 +119,26 @@ describe("the stage on the landing page", () => {
         expect(y - half).toBeGreaterThanOrEqual(0);
         expect(y + half).toBeLessThanOrEqual(area.height);
       }
+    });
+
+    it("keeps nine hits for a word, and their names, on the stage", () => {
+      const setting = settingFor(area, isCompact);
+      const show = { ...setting.show, words: cast.ids.slice(20, 29) };
+      const hits = placeScene("words", { ...setting, show }).filter(({ isFront }) => isFront);
+      expect(hits).toHaveLength(9);
+      expect(Math.min(...hits.map(({ y, side }) => y - side / 2))).toBeGreaterThanOrEqual(0);
+      const lowest = Math.max(...hits.map(({ caption }) => caption?.y ?? 0));
+      expect(lowest).toBeLessThan(area.height - 10);
+    });
+
+    it("shows every duplicate until someone picks one, then only that pair", () => {
+      const frontOf = (pair: number | null) =>
+        placeScene("pairs", settingFor(area, isCompact, pair)).filter(({ caption }) => caption);
+      expect(frontOf(2).map(({ caption }) => caption?.note)).toEqual(["Stays", "To delete"]);
+      expect(frontOf(null).every(({ caption }) => !caption?.note)).toBe(true);
+      expect(placeScene("pairs", settingFor(area, isCompact, 2))).toEqual(
+        placeScene("pair", settingFor(area, isCompact, 2)),
+      );
     });
 
     it("puts the lights of the window on the laptop, each on its own icon", () => {

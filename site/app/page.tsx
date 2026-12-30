@@ -4,13 +4,13 @@ import { type KnownNames, readKnownNames } from "@/lib/match/known-icons";
 import { buildStocks, type Meaning } from "@/lib/search/stock";
 import type { CopySet } from "@/lib/tidy/status";
 import { Agents } from "@/site/components/Agents";
-import { Chooser, Copies } from "@/site/components/Copies";
+import { Copies } from "@/site/components/Copies";
 import { Crosses } from "@/site/components/Crosses";
-import { Ending } from "@/site/components/Ending";
 import { Footer } from "@/site/components/Footer";
 import { Header } from "@/site/components/Header";
 import { Hero } from "@/site/components/Hero";
 import { Local } from "@/site/components/Local";
+import { GHOST } from "@/site/components/links";
 import { Questions } from "@/site/components/Questions";
 import { Stage } from "@/site/components/Stage";
 import { Start } from "@/site/components/Start";
@@ -60,7 +60,6 @@ const cast = castOf(cells, icons, {
 });
 
 const unreferenced = stocks.icon.unused.length;
-const [lucide] = agent.notChecked.packages;
 
 export default function Home() {
   return (
@@ -69,20 +68,18 @@ export default function Home() {
       <main className="wide:grid wide:grid-cols-[var(--text-side)_minmax(0,1fr)]">
         <Stage cast={cast} />
         <div className="wide:col-start-1 wide:row-start-1">
-          <Hero samples={samples as unknown as Sample[]} icons={icons.length} />
+          <Hero
+            samples={samples as unknown as Sample[]}
+            icons={icons.length}
+            project={`${GHOST}/tree/${commit}`}
+          />
           <Crosses crosses={crosses} />
+          <Copies sets={sets} unreferenced={unreferenced} />
           <Words answers={answers} first="bin" sourceId={source.id} />
-          <Copies count={sets.length} />
-          <Chooser sets={sets} />
           <Agents say={agent.say} />
           <Local />
+          <Questions unreferenced={unreferenced} />
           <Start />
-          <Questions
-            drawings={agent.notChecked.drawings}
-            fromPackage={lucide?.files ?? 0}
-            unreferenced={unreferenced}
-          />
-          <Ending />
         </div>
       </main>
       <Footer commit={commit} date={date} />

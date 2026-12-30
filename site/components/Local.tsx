@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Section, Stress, Title } from "./Section";
+import { Section, Title } from "./Section";
 
 const Path = ({ children }: { children: string }) => (
   <code className="font-mono text-[0.88em] wrap-anywhere">{children}</code>
@@ -8,10 +8,16 @@ const Path = ({ children }: { children: string }) => (
 const FACTS: { what: string; answer: ReactNode }[] = [
   { what: "Reads", answer: "The images and code in the project you open." },
   {
+    what: "Skips",
+    answer:
+      "Icons drawn inside components, and icons from packages like lucide-react. It counts the files that use them.",
+  },
+  {
     what: "Keeps",
     answer: (
       <>
-        An index in <Path>~/.dittosaur</Path>. Delete that folder to remove it.
+        An index in <Path>~/.dittosaur</Path>. To remove it, run <Path>npx dittosaur stop</Path> and
+        delete that folder.
       </>
     ),
   },
@@ -29,9 +35,7 @@ const FACTS: { what: string; answer: ReactNode }[] = [
 export function Local() {
   return (
     <Section scene="laptop" labelledBy="local">
-      <Title id="local">
-        <Stress>Local-first.</Stress> It runs on your computer.
-      </Title>
+      <Title id="local">Local-first. It runs on your computer.</Title>
       <dl className="mt-6 wide:mt-8">
         {FACTS.map(({ what, answer }) => (
           <div

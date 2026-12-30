@@ -9,24 +9,30 @@ import { aboutText, word } from "@/lib/tidy/wording";
 import { useShow } from "@/site/stage/show";
 import { CopyChoice, Separate } from "./CopyChoice";
 import { Outcome } from "./Outcome";
-import { Lead, Section, Stress, Title } from "./Section";
+import { Lead, Section, Title, Twice } from "./Section";
 
-export function Copies({ count }: { count: number }) {
+type CopiesProps = { sets: CopySet[]; unreferenced: number };
+
+export function Copies({ sets, unreferenced }: CopiesProps) {
   return (
-    <Section scene="pairs" labelledBy="copies">
-      <Title id="copies">
-        Find duplicates. <Stress>Keep one.</Stress>
-      </Title>
-      <Lead>
-        This project saved {word(count)} icons twice. Pick the file that stays, and Dittosaur lists
-        the lines to change.
-      </Lead>
+    <Section labelledBy="copies">
+      <div data-scene="pairs">
+        <Title id="copies">
+          Find <Twice>duplicates.</Twice> Keep one.
+        </Title>
+        <Lead>
+          This project saved {word(sets.length)} icons twice. Pick the file that stays, and
+          Dittosaur lists the lines to change. It also lists {word(unreferenced)} files it found no
+          reference to.
+        </Lead>
+      </div>
+      <Chooser sets={sets} />
     </Section>
   );
 }
 
-export function Chooser({ sets }: { sets: CopySet[] }) {
-  const at = useShow(({ pair }) => pair);
+function Chooser({ sets }: { sets: CopySet[] }) {
+  const at = useShow(({ pair }) => pair ?? 0);
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const set = sets[at];
   const picked = set ? placeAt(set).picked : null;
@@ -35,15 +41,15 @@ export function Chooser({ sets }: { sets: CopySet[] }) {
   const stays = set?.copies.find(({ path }) => path === kept)?.id ?? null;
   useEffect(() => useShow.setState({ stays }), [stays]);
   if (!set) return null;
-  const choose = (next: Choice) => setChoices((old) => ({ ...old, [set.hash]: next }));
+  const choose = (next: Choice) => {
+    setChoices((old) => ({ ...old, [set.hash]: next }));
+    useShow.setState({ pair: at });
+  };
   return (
-    <Section scene="pair" id="choose" labelledBy="choose-title" className="wide:py-6">
-      <h2 id="choose-title" className="text-3xl font-bold">
-        {set.maybeOnPurpose ? "Separate on purpose?" : "Which one stays?"}
-      </h2>
-      <p className="mt-2 max-w-[60ch] text-md text-pretty">{aboutText(set)}</p>
+    <div id="choose" className="min-h-184 pt-6 wide:pt-8">
       <Sets sets={sets} at={at} />
-      <div className="mt-3 border-2 border-text">
+      <p className="mt-3 max-w-[60ch] text-md text-pretty">{aboutText(set)}</p>
+      <div data-scene="pair" className="mt-3 border-2 border-text">
         <fieldset>
           <legend className="sr-only">Which file stays</legend>
           {set.copies.map((copy) => (
@@ -59,15 +65,15 @@ export function Chooser({ sets }: { sets: CopySet[] }) {
         </fieldset>
         <Outcome key={set.hash} set={set} choice={choice} />
       </div>
-    </Section>
+    </div>
   );
 }
 
 function Sets({ sets, at }: { sets: CopySet[]; at: number }) {
   return (
-    <fieldset className="mt-3">
-      <legend className="sr-only">Duplicates in this project</legend>
-      <div className="grid max-w-103 grid-cols-7 gap-1.5 phone:gap-2">
+    <fieldset>
+      <legend className="text-md font-semibold wide:text-lg">Pick a duplicate.</legend>
+      <div className="mt-2 grid max-w-103 grid-cols-7 gap-1.5 phone:gap-2">
         {sets.map(({ hash, pale, copies: [first] }, i) => (
           <button
             key={hash}

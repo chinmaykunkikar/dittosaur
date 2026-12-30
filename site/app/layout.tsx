@@ -10,9 +10,9 @@ const familjen = Familjen_Grotesk({
   variable: "--font-familjen",
 });
 
-const title = "Dittosaur: stop adding icons you already have";
+const title = "Dittosaur: get your icons under control";
 const description =
-  "Dittosaur finds an icon in your project by its shape, whatever the file is called. Try it in your browser. Open source, and it runs on your computer.";
+  "See every icon file in your codebase, find the duplicates, and check before you add another. Try it in your browser. Open source, and it runs on your computer.";
 
 export const metadata: Metadata = {
   metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined,

@@ -13,7 +13,7 @@ import type { Sample } from "@/site/demo/sample";
 import { useShow } from "@/site/stage/show";
 import { Command } from "./Command";
 import { COMMAND } from "./links";
-import { Section, Stress } from "./Section";
+import { Section } from "./Section";
 
 type State = { answer: Answer; turn: number; checking: boolean; problem: string | null };
 
@@ -88,15 +88,15 @@ function useStageAnswer({ yours, theirs, found }: Answer, turn: number, isAnswer
   }, [yours, theirs, found, turn, isAnswered]);
 }
 
-type HeroProps = { samples: Sample[]; icons: number };
+type HeroProps = { samples: Sample[]; icons: number; project: string };
 
-export function Hero({ samples, icons }: HeroProps) {
-  const [first] = samples;
+export function Hero(props: HeroProps) {
+  const [first] = props.samples;
   if (!first) return null;
-  return <Question first={first} samples={samples} icons={icons} />;
+  return <Question first={first} {...props} />;
 }
 
-function Question({ first, samples, icons }: HeroProps & { first: Sample }) {
+function Question({ first, samples, icons, project }: HeroProps & { first: Sample }) {
   const place = useRef<HTMLDivElement>(null);
   const { answer, turn, checking, problem, show, ask, refuse } = useAnswers(first, place);
   const { over, chooseFile } = usePictureInput(true, (picture) => {
@@ -125,6 +125,7 @@ function Question({ first, samples, icons }: HeroProps & { first: Sample }) {
         <Intro />
         <Picks
           samples={samples}
+          project={project}
           asked={isAnswered ? answer.name : null}
           onShow={pick}
           onChoose={choose}
@@ -152,10 +153,10 @@ function Intro() {
   return (
     <>
       <h1 id="opening" className="-ml-[0.04em] text-opening font-bold text-balance">
-        Stop adding icons you <Stress>already have.</Stress>
+        Get your icons under control.
       </h1>
       <p className="mt-2 max-w-[52ch] text-lead text-balance wide:mt-5">
-        Dittosaur finds them by shape, whatever they’re called.
+        See every icon file in your codebase, find the duplicates, and check before you add another.
       </p>
     </>
   );
@@ -163,16 +164,20 @@ function Intro() {
 
 type PicksProps = {
   samples: Sample[];
+  project: string;
   asked: string | null;
   onShow: (sample: Sample) => void;
   onChoose: () => void;
 };
 
-function Picks({ samples, asked, onShow, onChoose }: PicksProps) {
+function Picks({ samples, project, asked, onShow, onChoose }: PicksProps) {
   return (
     <fieldset className="mt-3.5 wide:mt-6">
       <legend className="text-md font-semibold text-pretty wide:text-lg">
-        Pick an icon to find in a real project
+        Pick an icon to find in{" "}
+        <a href={project} className="underline decoration-1 underline-offset-4 hover:decoration-2">
+          a real project
+        </a>
         <span className="max-phone:hidden">, or paste yours</span>.
       </legend>
       <div className="mt-2 grid grid-cols-6 gap-1.5 phone:flex phone:flex-wrap wide:mt-2.5">
@@ -275,9 +280,10 @@ function Next({ onChoose }: { onChoose: () => void }) {
           Use your own icon
         </button>
       </div>
-      <p className="mt-2 text-sm text-text-3 phone:mt-3">
+      <p className="mt-2 text-sm text-balance text-text-3 phone:mt-3">
         Open source and local-first.
-        <span className="max-phone:hidden"> Needs Node 24 or newer.</span>
+        <span className="max-phone:hidden"> Needs Node 24 or newer.</span> Your icon stays in your
+        browser.
       </p>
     </div>
   );

@@ -177,6 +177,7 @@ function words({ area, isCompact, cast, show, drift }: Setting): Target[] {
   const side = Math.min(
     area.width / (columns + 1.4),
     area.height * (rows.length > 1 ? 0.24 : 0.3),
+    (area.height * 0.94) / Math.max(1, rows.length) - label,
     shortSide(area) * 0.4,
   );
   const across = Math.min((area.width * 0.94) / Math.max(1, columns), side * 1.7);
@@ -232,6 +233,7 @@ const openness = (pointer: Point | null, { x, y, side }: Spot) =>
 const placeOfPair = ({ pairs }: Cast, id: number) => pairs.findIndex((pair) => pair.includes(id));
 
 function pairs(setting: Setting): Target[] {
+  if (setting.show.pair !== null) return pair(setting);
   const { area, isCompact, cast, pointer } = setting;
   const rows = isCompact ? [4, 3] : [2, 3, 2];
   const side = Math.min(
@@ -266,6 +268,7 @@ function pair(setting: Setting): Target[] {
   const { area, isCompact, cast, pointer, show } = setting;
   const figure = Math.min(area.width * 0.31, area.height * (isCompact ? 0.52 : 0.4));
   const line = area.height * (isCompact ? 0.42 : 0.41);
+  const open = show.pair ?? 0;
   const row = cast.pairs.length - 1;
   const small = gridSpots(
     { rows: [row], side: 48, across: Math.min(84, (area.width * 0.8) / row), down: 0 },
@@ -284,8 +287,8 @@ function pair(setting: Setting): Target[] {
     const place = placeOfPair(cast, id);
     if (place < 0) return behind(others.get(n) as Target);
     const isSecond = cast.pairs[place]?.[0] !== id;
-    if (place !== show.pair) {
-      const spot = small[place > show.pair ? place - 1 : place] as Spot;
+    if (place !== open) {
+      const spot = small[place > open ? place - 1 : place] as Spot;
       if (isCompact) return behind({ ...(wall[n] as Spot), alpha: FAINT, colour: "own" });
       return overlapped({ spot, isSecond, open: openness(pointer, spot) });
     }
@@ -342,15 +345,15 @@ function stars({ area, isCompact, cast, drift }: Setting): Target[] {
   });
 }
 
-function shaped(shape: Shape, colourOn: (tile: string, look: Look) => Ink = () => "paper") {
-  return ({ from, mosaic, look }: Setting): Target[] => {
+function shaped(shape: Shape) {
+  return ({ from, mosaic }: Setting): Target[] => {
     const whole = mosaic(shape);
     return seatsFor(from, whole).map(({ x, y, colour }) => ({
       x,
       y,
       side: whole.side * 0.7,
       alpha: 1,
-      colour: colourOn(colour, look),
+      colour: "paper",
       tile: { side: whole.side * 0.94, colour },
     }));
   };
@@ -379,10 +382,6 @@ export const SCENES = {
   pair: { panel: "sunken", isAlive: true, place: pair },
   stars: { panel: "theirs", isAlive: true, place: stars },
   laptop: { panel: "paper", place: laptop },
-  prompt: {
-    panel: "ink",
-    place: shaped("prompt", (tile) => (tile === "rgb(255, 255, 255)" ? "ink" : "paper")),
-  },
   question: { panel: "paper", place: shaped("question") },
   dinosaur: { panel: "paper", place: shaped("dinosaur") },
 } satisfies Record<string, Scene>;

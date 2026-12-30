@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 import type { SceneName } from "@/site/stage/scenes";
 
 type Props = {
-  scene: SceneName;
+  scene?: SceneName;
   id?: string;
   labelledBy: string;
   className?: string;
@@ -36,6 +36,10 @@ export function Title({ id, children }: { id: string; children: ReactNode }) {
 
 export function Stress({ yours, children }: { yours?: boolean; children: ReactNode }) {
   return <em className={cn("not-italic", yours ? "text-yours" : "text-theirs")}>{children}</em>;
+}
+
+export function Twice({ children }: { children: ReactNode }) {
+  return <em className="printed-twice not-italic">{children}</em>;
 }
 
 export function Lead({ children }: { children: ReactNode }) {

@@ -1,14 +1,12 @@
 import { PathText } from "@/components/tidy/parts";
 import { Jump } from "./Jump";
-import { Lead, Section, Stress, Title } from "./Section";
+import { Lead, Section, Title } from "./Section";
 
 export function Agents({ say }: { say: string }) {
   const [verdict = "", file = "", ...rest] = say.split(/(?<=:) |(?<=\.svg\.) /);
   return (
     <Section scene="stars" id="agents" labelledBy="agents-title">
-      <Title id="agents-title">
-        Let your <Stress>agent</Stress> check first.
-      </Title>
+      <Title id="agents-title">Let your agent check first.</Title>
       <Lead>
         A coding agent that searches file names for “star” misses the outline one. Dittosaur finds
         it by its shape.
@@ -30,7 +28,10 @@ export function Agents({ say }: { say: string }) {
       </p>
       <p className="mt-5 text-md text-pretty">
         Works with Claude Code and any agent that supports MCP.{" "}
-        <Jump to="start" className="font-bold underline decoration-2 underline-offset-4">
+        <Jump
+          to="start"
+          className="font-bold whitespace-nowrap underline decoration-2 underline-offset-4"
+        >
           Set up your agent
         </Jump>
       </p>

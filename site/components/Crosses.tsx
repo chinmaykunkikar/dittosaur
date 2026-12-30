@@ -10,11 +10,11 @@ export function Crosses({ crosses }: { crosses: StockImage[] }) {
   return (
     <Section scene="crosses" labelledBy="crosses">
       <Title id="crosses">
-        File names <Stress>hide</Stress> what you have.
+        File names hide what <Stress>you have.</Stress>
       </Title>
       <Lead>
         This project has {word(crosses.length)} cross icons. Search for “close” and you miss{" "}
-        {LIST.format(missed)}.
+        {LIST.format(missed)}. Want a new close icon? That’s {word(crosses.length)} files to change.
       </Lead>
       <ul className="sr-only">
         {crosses.map((icon) => (

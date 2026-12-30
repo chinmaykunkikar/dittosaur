@@ -21,7 +21,10 @@ export function Words({ answers, first, sourceId }: Props) {
       <Title id="words">
         Search with your <Stress yours>own words.</Stress>
       </Title>
-      <Lead>Type “bin” and Dittosaur finds kg-trash. It corrects typos too.</Lead>
+      <Lead>
+        Type “bin” and Dittosaur finds <span className="whitespace-nowrap">kg-trash</span>. It
+        corrects typos too.
+      </Lead>
       <search className="mt-5 block wide:mt-8">
         <input
           value={text}

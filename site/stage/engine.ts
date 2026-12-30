@@ -388,6 +388,6 @@ export class Engine {
     paintEyes(easel);
     const nearest = nearestTo(easel, actors);
     const near = actors[nearest];
-    if (near) paintTag(easel, near, this.cast.names[nearest] ?? "", this.scene === "prompt");
+    if (near) paintTag(easel, near, this.cast.names[nearest] ?? "");
   }
 }
