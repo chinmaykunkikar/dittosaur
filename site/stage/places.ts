@@ -52,7 +52,7 @@ export function apart(spots: Spot[], rounds: number): Spot[] {
     for (const other of spots) {
       const [across, down] = [spot.x - other.x, spot.y - other.y];
       const away = Math.hypot(across, down);
-      const room = (spot.side + other.side) * 0.56;
+      const room = (spot.side + other.side) * 0.68;
       if (away === 0 || away >= room) continue;
       x += ((across / away) * (room - away)) / 2;
       y += ((down / away) * (room - away)) / 2;

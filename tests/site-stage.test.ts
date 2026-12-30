@@ -181,4 +181,13 @@ describe("the stage on the landing page", () => {
     const centred = pushedOut(middle, middle, 30);
     expect(Math.hypot(centred.x - 50, centred.y - 50)).toBeGreaterThan(30);
   });
+
+  it.each(sizes)("never stacks the hero's icons in a line beside the match on $name", (size) => {
+    const { width, height } = size.area;
+    const spots = placeScene("hero", settingFor(size.area, size.isCompact));
+    const above = spots.filter(({ x }) => Math.abs(x - width / 2) < 1);
+    const beside = spots.filter(({ y }) => Math.abs(y - height / 2) < 1);
+    expect(above.length).toBeLessThan(5);
+    expect(beside.length).toBeLessThan(5);
+  });
 });
