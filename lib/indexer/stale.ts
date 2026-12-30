@@ -56,3 +56,15 @@ export async function hasCodeChanged(db: Db, { id, root }: Source, config: Confi
   const since = lastRunStartedAt(db, id);
   return files.some(({ savedAt }) => savedAt >= since && savedAt <= now);
 }
+
+export async function hasCodeChanged(db: Db, { id, root }: Source, config: Config) {
+  const now = Date.now();
+  const files = await listCode(root, config);
+  const paths = files.map(({ path }) => path).sort();
+  const names = createHash("sha1").update(paths.join("\n")).digest("hex");
+  const before = lastCode.get(root);
+  lastCode.set(root, names);
+  if (before !== undefined && before !== names) return true;
+  const since = lastRunStartedAt(db, id);
+  return files.some(({ savedAt }) => savedAt >= since && savedAt <= now);
+}
