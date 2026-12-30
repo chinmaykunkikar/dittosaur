@@ -106,12 +106,21 @@ function crowded(spot: Spot, middle: Point, radius: number): Spot {
   return { ...pushedOut(spot, middle, radius), side: spot.side * (0.5 + 0.5 * room) };
 }
 
+function loosened(spot: Spot, n: number): Spot {
+  const most = spot.side * 0.6;
+  return {
+    ...spot,
+    x: spot.x + (chance(n) - 0.5) * most,
+    y: spot.y + (chance(n + 500) - 0.5) * most,
+  };
+}
+
 function hero(setting: Setting): Target[] {
   const { area, cast, show } = setting;
   const middle = middleOf(area);
   const figure = heroFigure(setting);
-  const opened = wallSpots(cast.ids.length, area).map((spot) =>
-    crowded(spot, middle, figure * 0.86),
+  const opened = wallSpots(cast.ids.length, area).map((spot, n) =>
+    crowded(loosened(spot, n), middle, figure * 0.86),
   );
   return apart(opened, 6).map((spot, n) => {
     if (show.theirs && cast.ids[n] === show.found) {
