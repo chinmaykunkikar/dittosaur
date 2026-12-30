@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { withNamespace } from "@/lib/match/namespace";
+import { drawable } from "@/lib/match/drawable";
 
 const checkout = process.argv[2];
 if (!checkout) throw new Error("usage: pnpm site:demo <folder with a checkout of TryGhost/Ghost>");
@@ -29,7 +29,7 @@ try {
     ...images.map(async ({ id, path }) =>
       writeFile(
         join(out, "files", `${id}.svg`),
-        withNamespace(await readFile(join(root, path), "utf8")),
+        drawable(await readFile(join(root, path), "utf8")),
       ),
     ),
     cp(join(root, "LICENSE"), join(out, "LICENSE")),

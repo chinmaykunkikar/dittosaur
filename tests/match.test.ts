@@ -11,6 +11,7 @@ import { deleteMissing } from "@/lib/indexer/delete";
 import { runIndexer } from "@/lib/indexer/run";
 import { gap, packShapes, unpackShapes } from "@/lib/match/compare";
 import { draw } from "@/lib/match/draw";
+import { drawable, INK } from "@/lib/match/drawable";
 import { matchPicture, similarTo } from "@/lib/match/find";
 import { knownDrawings } from "@/lib/match/known";
 import { likeness } from "@/lib/match/scene";
@@ -261,6 +262,30 @@ describe("reading an image", () => {
     expect(drawing.pale).toBe(false);
   });
 
+  it("draws an icon that gets its colour from the code", async () => {
+    const inkOf = async (svg: string) => (await draw(Buffer.from(svg), "svg")).shapes.length;
+    const plus = '<path d="M12 2v20M2 12h20" stroke-linecap="round"/>';
+    const filled = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v8H4z"/></svg>';
+    expect(drawable(filled)).toContain(`<svg fill="${INK}"`);
+    expect(await inkOf(filled)).toBe(1);
+    const stroked = `<svg viewBox="0 0 24 24"><g fill="none">${plus}</g></svg>`;
+    expect(drawable(stroked)).toContain(` stroke="${INK}"`);
+    expect(await inkOf(stroked)).toBe(1);
+  });
+
+  it("leaves an SVG alone when something in it can be seen", () => {
+    const xmlns = 'xmlns="http://www.w3.org/2000/svg"';
+    for (const svg of [
+      `<svg ${xmlns}><path fill="none" d="M0 0h24v24H0z"/><path d="M4 4h16v8H4z"/></svg>`,
+      `<svg ${xmlns}><g fill="none"><path d="M0 0h24"/></g><path d="M4 4h16v8H4z"/></svg>`,
+      `<svg ${xmlns} fill="none"><path stroke="red" d="M4 4h16"/></svg>`,
+      `<svg ${xmlns} fill="none"><style>path{fill:red}</style><path d="M4 4h16v8H4z"/></svg>`,
+      `<svg ${xmlns} fill="none"></svg>`,
+    ]) {
+      expect(drawable(svg)).toBe(svg);
+    }
+  });
+
   it("reads an icon that is drawn very faintly", async () => {
     const faint =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path opacity=".1" d="M4 4h16v8H4z"/></svg>';
@@ -273,6 +298,7 @@ describe("reading an image", () => {
       Buffer.from(`<svg><path fill="var(--a,${" ".repeat(200_000)}"/></svg>`),
       "svg",
     ).catch(() => null);
+    for (const part of ["<svg ", "<g ", '<svg fill="none"', "</g>"]) drawable(part.repeat(100_000));
     expect(Date.now() - start).toBeLessThan(1000);
   });
 

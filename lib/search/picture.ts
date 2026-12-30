@@ -1,4 +1,4 @@
-import { withNamespace } from "@/lib/match/namespace";
+import { drawable } from "@/lib/match/drawable";
 import type { Box } from "@/lib/match/raster";
 
 export type GivenPicture = { file: File; shown: File; name: string | null };
@@ -35,7 +35,7 @@ export function svgPicture(markup: string, name: string | null): GivenPicture {
     root.setAttribute("height", String(height * scale));
     text = new XMLSerializer().serializeToString(root);
   }
-  const file = new File([withNamespace(text)], `${name ?? ""}.svg`, { type: "image/svg+xml" });
+  const file = new File([drawable(text)], `${name ?? ""}.svg`, { type: "image/svg+xml" });
   return { file, shown: file, name };
 }
 

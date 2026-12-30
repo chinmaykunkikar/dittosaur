@@ -162,6 +162,13 @@
       "when": 1798634567723,
       "tag": "0022_shows",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1798645439223,
+      "tag": "0023_draw_blank_icons",
+      "breakpoints": true
     }
   ]
 }

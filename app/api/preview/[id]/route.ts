@@ -5,7 +5,7 @@ import { z } from "zod";
 import { fail } from "@/lib/api/response";
 import { getDb } from "@/lib/db/client";
 import { findAsset } from "@/lib/db/queries/stock";
-import { withNamespace } from "@/lib/match/namespace";
+import { drawable } from "@/lib/match/drawable";
 
 const MIME: Record<string, string> = {
   svg: "image/svg+xml",
@@ -49,6 +49,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 async function readSvg(path: string): Promise<BodyInit> {
   const bytes = await readFile(path);
   const text = bytes.toString("utf8");
-  const drawable = withNamespace(text);
-  return drawable === text ? new Uint8Array(bytes) : drawable;
+  const drawn = drawable(text);
+  return drawn === text ? new Uint8Array(bytes) : drawn;
 }
