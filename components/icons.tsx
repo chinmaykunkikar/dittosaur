@@ -7,6 +7,7 @@ export {
   CornerDownLeft,
   Delete,
   Search,
+  Star,
   TriangleAlert,
   X,
 } from "lucide-react";
