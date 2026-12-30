@@ -22,7 +22,7 @@ The second setup is the one to beat. If a line of text does as well as Dittosaur
 | `cup` | The icon isn't there, so the agent should add it, beside the others |
 | `tag` | The user pastes a drawing the project already has |
 | `grey` | The user asks for a colour that has a name |
-| `merge` | Two sets of copies. A web app manifest needs one of the files where it is |
+| `merge` | Two sets of copies. A web app manifest points at one of the files |
 
 `tasks.ts` has the exact prompts and checks. Scoring is plain code: which files were added, changed or deleted, and what the new lines say. No model judges another one.
 

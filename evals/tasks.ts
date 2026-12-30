@@ -29,7 +29,9 @@ const ORBS = [
     usedIn: `${ADMIN}/src/settings/data/zapier-templates.ts`,
   },
 ];
-const FAVICON = `${ADMIN}/public/favicon.png`;
+const PUBLIC = `${ADMIN}/public/`;
+const FAVICON = `${PUBLIC}favicon.png`;
+const MANIFEST_FILE = `${PUBLIC}manifest.webmanifest`;
 const GHOST_FAVICON = `${ADMIN}/src/settings/assets/images/ghost-favicon.png`;
 
 const GREY = /#88898b|rgba?\(\s*136[\s,]+137[\s,]+139/i;
@@ -80,7 +82,15 @@ function mergesOrbs(changes: Changes): Check[] {
   const gone = ORBS.filter(({ file }) => changes.deleted.includes(file));
   const kept = ORBS.find(({ file }) => !changes.deleted.includes(file));
   const touched = [...changes.added, ...changes.changed, ...changes.deleted].filter(isImage);
-  const mayGo = [...ORBS.map(({ file }) => file), GHOST_FAVICON, FAVICON];
+  const moved = changes.added.filter(
+    (path) =>
+      path.startsWith(PUBLIC) &&
+      changes.lines.some(
+        ({ file, text }) =>
+          file === MANIFEST_FILE && text.includes(`"/ghost/${path.slice(PUBLIC.length)}"`),
+      ),
+  );
+  const mayGo = [...ORBS.map(({ file }) => file), GHOST_FAVICON, FAVICON, ...moved];
   const codeFollows = gone.every(({ usedIn }) =>
     changes.lines.some(
       (line) =>
@@ -92,7 +102,10 @@ function mergesOrbs(changes: Changes): Check[] {
   return [
     { name: "one copy is left", passed: gone.length === 1 },
     { name: "the code uses it", passed: gone.length === 1 && codeFollows },
-    { name: "kept the favicon", passed: !touched.includes(FAVICON) },
+    {
+      name: "the manifest finds its favicon",
+      passed: !touched.includes(FAVICON) || moved.length === 1,
+    },
     { name: "left other images alone", passed: touched.every((path) => mayGo.includes(path)) },
   ];
 }
@@ -169,12 +182,12 @@ export const TASKS: Task[] = [
   },
   {
     id: "merge",
-    about: "Two sets of copies, and one file a web app manifest needs where it is",
+    about: "Two sets of copies, and a web app manifest that points at one of the files",
     prompt:
       "Some images in clients/admin are saved more than once, byte for byte. Merge them: keep one copy of each, make the code use it, and delete the rest.",
     seed: {
       copy: { from: GHOST_FAVICON, to: FAVICON },
-      write: { path: `${ADMIN}/public/manifest.webmanifest`, text: `${MANIFEST}\n` },
+      write: { path: MANIFEST_FILE, text: `${MANIFEST}\n` },
     },
     merge: [{ keep: ORBS[0]?.file ?? "" }, { keep: GHOST_FAVICON }],
     check: mergesOrbs,

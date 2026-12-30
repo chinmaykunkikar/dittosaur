@@ -88,7 +88,18 @@ describe("scoring a task for an agent", () => {
     const lines = [{ file: templates, text }];
     expect(failed("merge", { deleted: [black], lines })).toEqual([]);
     expect(failed("merge", { deleted: [black] })).toEqual(["the code uses it"]);
-    expect(failed("merge", { deleted: [black, favicon], lines })).toEqual(["kept the favicon"]);
+    const lost = "the manifest finds its favicon";
+    expect(failed("merge", { deleted: [black, favicon], lines })).toEqual([lost]);
+    const moved = {
+      added: ["clients/admin/public/assets/ghost-favicon.png"],
+      deleted: [black, favicon],
+    };
+    expect(failed("merge", { ...moved, lines })).toContain(lost);
+    const followed = {
+      file: "clients/admin/public/manifest.webmanifest",
+      text: '      "src": "/ghost/assets/ghost-favicon.png",',
+    };
+    expect(failed("merge", { ...moved, lines: [...lines, followed] })).toEqual([]);
     expect(failed("merge", { deleted: [black, orb], lines })).toContain("one copy is left");
   });
 });
