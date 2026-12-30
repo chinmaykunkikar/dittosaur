@@ -12,6 +12,7 @@ import { runIndexer } from "@/lib/indexer/run";
 import { gap, packShapes, unpackShapes } from "@/lib/match/compare";
 import { draw } from "@/lib/match/draw";
 import { matchPicture, similarTo } from "@/lib/match/find";
+import { knownDrawings } from "@/lib/match/known";
 import { likeness } from "@/lib/match/scene";
 import { createTestDb, seedAsset, seedSource, type TestDb } from "./helpers/test-db";
 
@@ -279,6 +280,19 @@ describe("reading an image", () => {
     const white =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#fff"/></svg>';
     expect((await draw(Buffer.from(white), "svg")).pale).toBe(true);
+  });
+
+  it("stops comparing early only when two shapes are too far apart", async () => {
+    const known = await knownDrawings();
+    const some = known.filter((_, i) => i % 200 === 0);
+    const wrong = some.flatMap(({ shapes }) =>
+      known.filter((entry) => {
+        const whole = gap(shapes, entry.shapes);
+        const early = gap(shapes, entry.shapes, 0.3);
+        return whole <= 0.3 ? early !== whole : early <= 0.3;
+      }),
+    );
+    expect(wrong).toHaveLength(0);
   });
 
   it("compares the same after a round trip through the index", async () => {

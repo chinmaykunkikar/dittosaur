@@ -20,6 +20,7 @@ import {
   RunActiveError,
   reapStaleRuns,
 } from "@/lib/indexer/run-registry";
+import { forgetLastLook, haveImagesChanged } from "@/lib/indexer/stale";
 import { createTestDb, seedSource, type TestDb } from "./helpers/test-db";
 
 const FIXTURES = resolve(import.meta.dirname, "fixtures/svg");
@@ -163,9 +164,27 @@ describe("runIndexer lifecycle", () => {
     expect(picture()?.shows?.[0]).toMatch(/lightning|zap/);
     const thumb = Buffer.from("not drawn again");
     t.db.update(schema.pictures).set({ shows: null, thumb }).run();
+    forgetLastLook(source.id);
+    expect(await haveImagesChanged(t.db, source, config)).toBe(true);
     await run();
+    forgetLastLook(source.id);
+    expect(await haveImagesChanged(t.db, source, config)).toBe(false);
     expect(picture()).toMatchObject({ thumb });
     expect(picture()?.shows?.[0]).toMatch(/lightning|zap/);
+  });
+
+  it("works out again what an icon shows when its file changes", async () => {
+    const t = makeDb();
+    const dir = makeSourceDir(["bolt.svg"]);
+    const source = seedSource(t.db, dir);
+    const run = () =>
+      runIndexer({ db: t.db, source, config, full: false, progressWrite: () => {} });
+    await run();
+    const cross =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="#000" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    writeFileSync(join(dir, "bolt.svg"), cross);
+    await run();
+    expect(t.db.select().from(schema.pictures).get()?.shows).toContain("x");
   });
 
   it("reads the colours when they are asked for, again after a run, and drops them with the project", async () => {

@@ -36,7 +36,7 @@ export type Stock = {
 
 export type Stocks = Record<Kind, Stock>;
 
-export type Meaning = [words: string[], tags: string[]];
+export type Meaning = [words: string[], tags: string[], name: string];
 
 function groupBy(items: Item[], key: (item: Item) => string): Map<string, Item[]> {
   const out = new Map<string, Item[]>();
@@ -183,9 +183,9 @@ function drawnLike(text: string, among: Item[], meanings: Meaning[]): Drawn {
   const wanted = meaningfulWords(fileNameIn(text));
   const exact = new Set<string>();
   const loose = new Set<string>();
-  for (const [words, tags] of wanted.length > 0 ? meanings : []) {
-    if (sameWords(words, wanted)) exact.add(words.join(" "));
-    else if (wanted.every((w) => words.includes(w) || tags.includes(w))) loose.add(words.join(" "));
+  for (const [words, tags, name] of wanted.length > 0 ? meanings : []) {
+    if (sameWords(words, wanted)) exact.add(name);
+    else if (wanted.every((w) => words.includes(w) || tags.includes(w))) loose.add(name);
   }
   const showing = (names: Set<string>, closest?: number) =>
     among

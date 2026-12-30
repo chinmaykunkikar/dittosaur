@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Config } from "../config/schema";
 import type { Db } from "../db/client";
-import { assets, type Source } from "../db/schema";
+import { assets, pictures, type Source } from "../db/schema";
 import { lastRunStartedAt } from "./run-registry";
 import { scan } from "./scan";
 import { listCode } from "./usage";
@@ -22,6 +22,15 @@ export function forgetLastLook(sourceId: number): void {
   lastSeen.delete(sourceId);
 }
 
+function hasUnnamedIcons(db: Db, sourceId: number): boolean {
+  const unnamed = db
+    .select({ id: pictures.assetId })
+    .from(pictures)
+    .innerJoin(assets, eq(assets.id, pictures.assetId))
+    .where(and(eq(assets.sourceId, sourceId), eq(pictures.kind, "icon"), isNull(pictures.shows)));
+  return unnamed.limit(1).get() !== undefined;
+}
+
 export async function haveImagesChanged(
   db: Db,
   { id, root }: Source,
@@ -33,7 +42,7 @@ export async function haveImagesChanged(
   if (wasSeen) return false;
   const { absPath, size, mtime } = assets;
   const known = db.select({ absPath, size, mtime }).from(assets).where(eq(assets.sourceId, id));
-  return signatureOf(known.all()) !== now;
+  return signatureOf(known.all()) !== now || hasUnnamedIcons(db, id);
 }
 
 export async function hasCodeChanged(db: Db, { id, root }: Source, config: Config) {

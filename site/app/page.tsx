@@ -34,7 +34,7 @@ const sets = copySets as unknown as CopySet[];
 
 const stocks = buildStocks(images);
 const meanings = readKnownNames(known.icons as unknown as KnownNames).map(
-  ({ words, tags }): Meaning => [words, tags],
+  ({ words, tags, name }): Meaning => [words, tags, name],
 );
 const answers = Object.fromEntries(WORDS.map((word) => [word, wordAnswer(word, stocks, meanings)]));
 

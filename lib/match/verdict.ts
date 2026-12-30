@@ -78,7 +78,7 @@ export function namesOf(shapes: Shape[], known: KnownDrawing[]): string[] {
     if (icon.words.length === 0) continue;
     const away = gap(shapes, drawn, most);
     if (away > most) continue;
-    close.push({ name: icon.words.join(" "), away });
+    close.push({ name: icon.name, away });
     most = Math.min(most, away + NAMED_WITHIN);
   }
   const names = close

@@ -56,7 +56,7 @@ export function demoDrawings(): Promise<KnownDrawing[]> {
 }
 
 export async function demoMeanings(): Promise<Meaning[]> {
-  return (await readNames()).map(({ words, tags }) => [words, tags]);
+  return (await readNames()).map(({ words, tags, name }) => [words, tags, name]);
 }
 
 export async function demoSimilar(id: number): Promise<Near | null> {

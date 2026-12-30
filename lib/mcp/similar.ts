@@ -5,6 +5,7 @@ import { uncheckedText } from "@/lib/match/checked";
 import type { RankedImage } from "@/lib/match/find";
 import { knownIcons } from "@/lib/match/known";
 import type { VerdictKind } from "@/lib/match/verdict";
+import { meaningfulWords } from "@/lib/match/words";
 import { buildStock, type Item, type Meaning, sameMeaning, search } from "@/lib/search/stock";
 import { plural } from "@/lib/search/wording";
 
@@ -68,21 +69,27 @@ export function findByName(db: Db, source: Source, name: string, most: number) {
   const images = listStock(db, source.id);
   const written = new Map(images.map((image) => [image.path, image.written]));
   const { items } = buildStock(images);
-  const meanings = knownIcons().map(({ words, tags }): Meaning => [words, tags]);
+  const meanings = knownIcons().map((icon): Meaning => [icon.words, icon.tags, icon.name]);
   const { whole, starts, alike, drawn, words } = search(name, items, meanings);
+  const text = words.join(" ");
+  const wanted = meaningfulWords(text);
   const isNamed = whole.length > 0 || alike.length === 0;
-  const named = new Set([...whole, ...starts]);
-  const byName = new Set([...named, ...sameMeaning(words.join(" "), items, meanings)]);
+  const named = [...whole, ...starts];
   const found = [...new Set(isNamed ? [...named, ...drawn.exact] : [...alike, ...named])];
+  const hasName = (item: Item) =>
+    named.includes(item) || wanted.every((word) => item.words.includes(word));
+  const related = sameMeaning(text, items, meanings);
+  const viaOf = (item: Item) => {
+    if (hasName(item)) return "name";
+    return drawn.exact.includes(item) || !related.includes(item) ? "shape" : "name";
+  };
   const matches = found
     .slice(0, most)
-    .map((item) =>
-      asMatch(item, written.get(item.path) ?? null, byName.has(item) ? "name" : "shape"),
-    );
+    .map((item) => asMatch(item, written.get(item.path) ?? null, viaOf(item)));
   if (found.length === 0) {
     return { found: { verdict: "none" as const, matches, ifNew: null }, hint: TRY_THE_DRAWING };
   }
-  const twin = isNamed ? drawn.exact.find((item) => !named.has(item)) : undefined;
+  const twin = isNamed ? drawn.exact.find((item) => !hasName(item)) : undefined;
   return {
     found: { verdict: isNamed ? ("named" as const) : ("related" as const), matches, ifNew: null },
     hint: twin && `Going by its shape, ${twin.path} may be one too.`,
