@@ -23,7 +23,7 @@ is_on_npm || npm publish "./$package" --access public
 tries=0
 until is_on_npm; do
   tries=$((tries + 1))
-  [ "$tries" -lt 60 ] || { echo "npm does not serve $version yet; run this job again later"; exit 1; }
+  [ "$tries" -lt 240 ] || { echo "npm does not serve $version yet; run this job again later"; exit 1; }
   sleep 5
 done
 curl -fsS --retry 5 --retry-all-errors --retry-delay 5 "https://registry.npmjs.org/dittosaur/-/$package" | cmp - "$package"
