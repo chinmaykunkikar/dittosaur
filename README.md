@@ -30,7 +30,7 @@ It compares files. Icons drawn inside a component, and icons from a package such
 
 ## Quick start
 
-On macOS or Linux, install it with one line. It brings its own copy of Node, so nothing else is needed:
+On a Mac with Apple silicon, or on x64 Linux, install it with one line. It brings its own copy of Node, so nothing else is needed:
 
 ```sh
 curl -fsSL https://dittosaur.pages.dev/install | sh
