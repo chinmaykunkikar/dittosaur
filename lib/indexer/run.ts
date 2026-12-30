@@ -1,5 +1,4 @@
 import { readFile, stat } from "node:fs/promises";
-import { resolve, sep } from "node:path";
 import { and, eq, isNotNull } from "drizzle-orm";
 import pLimit from "p-limit";
 import type { Config } from "../config/schema";
@@ -19,9 +18,10 @@ import { Progress } from "./progress";
 import { createReach } from "./reach";
 import { acquireRun, completeRun } from "./run-registry";
 import { scan } from "./scan";
+import { noteSightings } from "./sightings";
 import type { ScannedFile } from "./types";
 import { bulkUpsert } from "./upsert";
-import { MOST_UNSURE, scanUsages } from "./usage";
+import { codeRootsOf, MOST_UNSURE, scanUsages } from "./usage";
 import { rebuildUsages } from "./usage-store";
 
 const PER_FILE_CONCURRENCY = 16;
@@ -141,6 +141,11 @@ async function runStages(opts: IndexerOptions): Promise<void> {
     return { result: n, detail: `${n} rows` };
   });
 
+  await stage(progress, sourceId, "sightings", () => {
+    const n = noteSightings(db, sourceId);
+    return { result: n, detail: `${n} new` };
+  });
+
   await stage(progress, sourceId, "arrange", () => {
     const n = arrangePictures(db, sourceId);
     return { result: n, detail: `${n} pictures` };
@@ -152,7 +157,7 @@ async function runStages(opts: IndexerOptions): Promise<void> {
   });
 
   const reach = await stage(progress, sourceId, "usage-scan", async () => {
-    const codeRoots = [source.root, ...outsideRoots(source.root, config.codeRoots)];
+    const codeRoots = codeRootsOf(source.root, config);
     const reading = { sourceId, codeRoots, ignore: config.ignore, assets: allAssets };
     const outOfReach = createReach();
     const built = createBuiltPaths();
@@ -179,12 +184,6 @@ async function runStages(opts: IndexerOptions): Promise<void> {
   const totalMs = Date.now() - runStart;
   progress.done(`(source: ${source.label})`);
   emitStage({ type: "run-end", sourceId, ms: totalMs });
-}
-
-function outsideRoots(root: string, codeRoots: string[]): string[] {
-  return codeRoots
-    .map((path) => resolve(root, path))
-    .filter((path) => path !== root && !path.startsWith(root + sep));
 }
 
 export type IndexedImage = { asset: NewAsset; drawing: Drawn | null };

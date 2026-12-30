@@ -98,6 +98,9 @@ describe("upgrading an index from before 0009", () => {
       expect(names.filter((n) => /style_|dispatch|cluster|fts|v_asset/.test(n))).toEqual([]);
       expect(db.select().from(schema.assets).all()).toMatchObject([{ id: 7, name: "cart.svg" }]);
       expect(db.select().from(schema.usages).all()).toMatchObject([{ assetId: 7, line: 3 }]);
+      expect(db.select().from(schema.sightings).all()).toMatchObject([
+        { path: "cart.svg", hash: "h", seenAt: 0 },
+      ]);
       expect(db.select().from(schema.sources).get()?.lastIndexedAt).toBeNull();
     } finally {
       sqlite.close();

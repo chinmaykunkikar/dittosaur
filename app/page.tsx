@@ -4,12 +4,14 @@ import { ErrorState } from "@/components/primitives/ErrorState";
 import { Loading } from "@/components/primitives/Loading";
 import { SearchScreen } from "@/components/search/SearchScreen";
 import { useSelectedSource } from "@/lib/hooks/useSelectedSource";
+import { useNewFiles } from "@/lib/queries/refresh";
 import { useRefreshAfterIndex } from "@/lib/queries/sources";
 import { useStock } from "@/lib/queries/stock";
 
 export default function Page() {
   const source = useSelectedSource();
   useRefreshAfterIndex(source);
+  useNewFiles(source?.id);
   const stock = useStock(source?.id ?? 0);
   if (!source) return null;
   if (stock.isError) {

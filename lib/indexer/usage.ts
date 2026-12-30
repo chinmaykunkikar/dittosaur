@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
-import { extname, posix } from "node:path";
+import { extname, posix, resolve, sep } from "node:path";
 import fg from "fast-glob";
 import pLimit from "p-limit";
+import type { Config } from "../config/schema";
 import { classifyLine, initialBlockState, syntaxFor } from "./comment-detect";
 import { forwardSlashes, relativePath } from "./paths";
 import { createPinner, type ImageFile } from "./pin";
@@ -34,6 +35,39 @@ type ScanOpts = {
 
 export type CodeFile = { relPath: string; absPath: string; text: string; lines: string[] };
 
+export function codeRootsOf(root: string, { codeRoots }: Config): string[] {
+  const outside = codeRoots
+    .map((path) => resolve(root, path))
+    .filter((path) => path !== root && !path.startsWith(root + sep));
+  return [root, ...outside];
+}
+
+const lookingIn = (root: string, ignore: string[]) => ({
+  cwd: root,
+  ignore,
+  absolute: true,
+  onlyFiles: true,
+  dot: false,
+  suppressErrors: true,
+});
+
+export async function wasCodeSavedSince(
+  since: number,
+  root: string,
+  config: Config,
+): Promise<boolean> {
+  const now = Date.now();
+  const found = await Promise.all(
+    codeRootsOf(root, config).map((folder) =>
+      fg(CODE_GLOB, { ...lookingIn(folder, config.ignore), stats: true }),
+    ),
+  );
+  return found.flat().some(({ stats }) => {
+    const savedAt = stats?.mtimeMs ?? 0;
+    return savedAt >= since && savedAt <= now;
+  });
+}
+
 export async function scanUsages(opts: ScanOpts): Promise<UsageHit[]> {
   const { sourceId, codeRoots, ignore, assets, onFile } = opts;
   const findReferences = createReferenceMatcher([...new Set(assets.map((a) => a.name))]);
@@ -44,15 +78,7 @@ export async function scanUsages(opts: ScanOpts): Promise<UsageHit[]> {
 
   const code = await Promise.all(
     codeRoots.map(async (root) => {
-      const files = await fg(CODE_GLOB, {
-        cwd: root,
-        ignore,
-        absolute: true,
-        onlyFiles: true,
-        dot: false,
-        suppressErrors: true,
-      });
-      return { root, files };
+      return { root, files: await fg(CODE_GLOB, lookingIn(root, ignore)) };
     }),
   );
   const pin = createPinner(assets, code.flatMap(packageFolders));

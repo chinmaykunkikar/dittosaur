@@ -8,7 +8,7 @@ import { hoverText } from "@/lib/colour/wording";
 import { prefersCalm } from "@/lib/motion";
 import { ColourWall as Wall } from "@/lib/wall/colours";
 import type { Arrival } from "@/lib/wall/curtain";
-import { WALL } from "./layout";
+import { WALL } from "../layout";
 
 const WAYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],

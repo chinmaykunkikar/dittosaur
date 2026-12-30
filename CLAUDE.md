@@ -122,8 +122,8 @@ Indexer (lib/indexer/, scripts/dittosaur.ts)
 ```
 
 - **UI imports from `lib/db/` and `lib/indexer/` are type-only** (`import type`). Runtime data flows exclusively via TanStack Query → `app/api/**`.
-- **Only the indexer scans the source tree.** API handlers may `stat` a path to validate it, serve a single asset via `/api/preview/:id`, and read the code lines the index already points at (`/api/tidy`); none of them walk directories. The exception is finding a project to add (`/api/projects`, `/api/folders`), which reads folder names and dates, never what is in a file.
-- **One writer:** the indexer (assets, pictures, usages, palettes, `index_runs`), plus `lib/projects.ts` for adding and removing projects. The user's choices about copies (`decisions`) are the exception: `POST /api/tidy` saves them, and the indexer adds what is left to do. Nothing changes images or code in the user's repo; a merge leaves Dittosaur as text for the user's agent. The only thing Dittosaur writes into a repo is the block `dittosaur init` adds to `CLAUDE.md` / `AGENTS.md`. The page, CLI and MCP server share one index, `~/.dittosaur/dittosaur.db` (`DITTOSAUR_HOME` moves it).
+- **Only the indexer scans the source tree.** API handlers may `stat` a path to validate it, serve a single asset via `/api/preview/:id`, and read the code lines the index already points at (`/api/tidy`); none of them walk directories. The exception is finding a project to add (`/api/projects`, `/api/folders`), which reads folder names and dates, never what is in a file. `/api/sources/:id/refresh` asks the indexer to look.
+- **One writer:** the indexer (assets, sightings, pictures, usages, palettes, `index_runs`), plus `lib/projects.ts` for adding and removing projects. The user's choices about copies (`decisions`) are the exception: `POST /api/tidy` saves them, and the indexer adds what is left to do. Nothing changes images or code in the user's repo; a merge leaves Dittosaur as text for the user's agent. The only thing Dittosaur writes into a repo is the block `dittosaur init` adds to `CLAUDE.md` / `AGENTS.md`. The page, CLI and MCP server share one index, `~/.dittosaur/dittosaur.db` (`DITTOSAUR_HOME` moves it).
 - **Cross-process exclusion lives in SQLite.** The `index_runs` partial unique index is the lock; the in-process `globalThis` registry holds live handles only. Never add a JS-only guard for something a second process can race.
 - **Every UI-facing query must hit an index.** Drizzle gives you type-safe query builders; if the compiled SQL has an unindexed scan on a >1k-row table, it's a bug.
 - **Never mount hundreds of rows at once.** The wall is a canvas, tiles stop at 160, and long lists add 48 rows at a time as you scroll.
@@ -156,7 +156,7 @@ Indexer (lib/indexer/, scripts/dittosaur.ts)
 
 ## UI state
 
-`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project, which projects have played their first look (`greeted`) and shown their colours (`unveiled`), and whether the tour is over, in `localStorage` under `dittosaur:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
+`useExplorerStore` (`lib/store.ts`) keeps what survives a reload: the selected project, which projects have played their first look (`greeted`) and shown their colours (`unveiled`), when each was last looked at (`visits`), and whether the tour is over, in `localStorage` under `dittosaur:ui` (and, once, the merges carried over from the cleanup plan of older versions). Choices about copies are in the database. What is on screen (the trail of views, the chosen image, the overlay) lives in `lib/search/useSearch.ts` and is never saved. Every async step there checks `turn`, so an older answer can't replace a newer one. The Colours tab has its own trail in `lib/colour/views.ts`: pure functions, used by `useColours`.
 
 ## Adding a project
 
@@ -180,7 +180,8 @@ app/
   api/**            Route handlers, zod-validated
 components/
   Shell.tsx         Decides between first run, indexing and the page
-  search/           The page: bar, tabs, wall, matches, overlay, the details beside an icon
+  layout.ts         The grid that all three tabs share: wall on the left, panel on the right
+  search/           The page: bar, tabs, wall, matches, overlay, the panel and its phone sheet
   colours/          The Colours tab: wall, answers, lists, the merge
   tidy/             Tidying up copies: the round, the hand-over, the ending
   tour/             The first-visit tour: a note, its dinosaur, and what each note points at
@@ -193,14 +194,14 @@ lib/
   wall/             Canvas walls: the icon grid and how it arrives, the colour treemap and its curtain, saving a picture
   git/              What a branch adds and removes
   picker/           The rows of the project picker and its keyboard
-  hooks/            useSelectedSource, useBatches, useCopying
+  hooks/            useSelectedSource, useBatches, useCopying, useLastVisit, useSteady
   config/           zod schema + jiti loader
   db/
     schema.ts       Drizzle table definitions
     client.ts       Singleton + WAL
     queries/        Per-domain query functions
     migrations/     Generated by drizzle-kit
-  indexer/          scan, hash, pictures, arrange, usage, built-paths, reach, stale, written-path, pin, merges, colours, palette
+  indexer/          scan, hash, sightings, pictures, arrange, usage, built-paths, reach, stale, refresh, written-path, pin, merges, colours, palette
   match/            draw, drawing, parts, kind, shape, compare, scene, known icons, verdict, answer, find
   mcp/              stdio server, find_similar_asset, find_colour, init block
   tidy/             sets of copies, line changes, status, text for the agent, the round
@@ -214,6 +215,8 @@ site/                   The website, a second Next app (see "The website")
 drizzle.config.ts
 biome.json
 ```
+
+**New files.** While the page is visible it asks `POST /api/sources/:id/refresh` every 5 seconds (`lib/queries/refresh.ts`). `lib/indexer/refresh.ts` compares the paths, sizes and dates of the images, and starts a reading only if something changed. When the page opens or its window gets the focus, it also looks at the dates of the code files. `sightings` holds when the indexer first saw each path, and `noteSightings` gives a moved file the date of its old path. The page lists what was first seen after `visits[id].since`, which stays the same for a whole day (`nextVisit` in `lib/store.ts`). `useSteady` holds new images back while someone uses the wall. The website has no such route and never asks.
 
 **Usage.** A line that names an image counts as a use only when it can be tied to one exact file: `written-path.ts` decides what kind of path the line holds, and `pin.ts` follows it from the code file, from the nearest `package.json` folder, or accepts it because nothing else has that name. Otherwise every image with the name gets it as "might be used" (`usages.sure` is false). A wrong use is worse than an open one, so when a line can be read two ways, leave it open. Never add the two counts together on screen, and never call an image unreferenced while it has either.
 

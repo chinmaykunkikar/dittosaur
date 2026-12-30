@@ -14,7 +14,7 @@ import {
 
 export const MANY = 160;
 
-export type FilterKey = "copies" | "unused";
+export type FilterKey = "copies" | "unused" | "fresh";
 export type Picture = { url: string; name: string | null };
 export type Check = { picture: Picture; match: PictureMatch };
 
@@ -52,6 +52,7 @@ const GAPS: Record<
 };
 
 export function filtered(stock: Stock, key: FilterKey): Item[] {
+  if (key === "fresh") return stock.fresh;
   return key === "copies" ? stock.repeated : stock.unused;
 }
 
@@ -74,6 +75,7 @@ export function textIn(trail: View[]): string {
 export const FILTER_LABELS: Record<FilterKey, string> = {
   copies: "duplicates",
   unused: "unreferenced images",
+  fresh: "new images",
 };
 
 function distinct(drafts: Draft[], limit: number): Group[] {
@@ -181,6 +183,10 @@ function lookAlikes(item: Item, near: Near, stock: Stock): Item[] {
 
 export function copiesOf(item: Item, stock: Stock): Item[] {
   return (stock.copies.get(item.hash) ?? []).filter((other) => other.id !== item.id);
+}
+
+export function twinOf(item: Item, near: Near, stock: Stock): Item | null {
+  return copiesOf(item, stock)[0] ?? lookAlikes(item, near, stock)[0] ?? null;
 }
 
 function layOutPick(

@@ -10,18 +10,20 @@ import { unusedBrief } from "@/lib/tidy/brief";
 import { isLikely, isOpen, type Stop } from "@/lib/tidy/round";
 import { type CopySet, isUnfinished } from "@/lib/tidy/status";
 import { bestText, either } from "@/lib/tidy/wording";
+import { sinceText } from "@/lib/time";
 import { Act } from "../tidy/parts";
 import { Band } from "./Band";
 import { ItemThumb } from "./Thumb";
 
 type Row = { item: Item; note: string };
 
-function rowsFor(key: FilterKey, { unsettled, unused }: Stock): Row[] {
+const folderOf = (item: Item) => item.place ?? item.folders.at(-1) ?? "";
+
+function rowsFor(key: FilterKey, { unsettled, unused, fresh }: Stock): Row[] {
   const byName = (a: Item, b: Item) => a.name.localeCompare(b.name);
+  if (key === "fresh") return fresh.map((item) => ({ item, note: folderOf(item) }));
   if (key === "unused") {
-    return [...unused]
-      .sort(byName)
-      .map((item) => ({ item, note: item.place ?? item.folders.at(-1) ?? "" }));
+    return [...unused].sort(byName).map((item) => ({ item, note: folderOf(item) }));
   }
   return unsettled
     .flatMap((set) => {
@@ -31,7 +33,14 @@ function rowsFor(key: FilterKey, { unsettled, unused }: Stock): Row[] {
     .sort((a, b) => b.many - a.many || byName(a.item, b.item));
 }
 
-function headlineFor(key: FilterKey, kind: Kind, rows: number, stock: Stock) {
+function headlineFor(key: FilterKey, kind: Kind, rows: number, { stock, since }: Props) {
+  if (key === "fresh") {
+    return {
+      tone: "plain" as const,
+      title: plural(rows, `new ${kind}`),
+      note: `Added ${sinceText(since, Date.now())}. Copies of what was already here come first.`,
+    };
+  }
   if (key === "copies") {
     return {
       tone: "plain" as const,
@@ -53,6 +62,7 @@ type Props = {
   filter: FilterKey;
   kind: Kind;
   stock: Stock;
+  since: number;
   sets: CopySet[] | undefined;
   label: string;
   onOpen: (item: Item) => void;
@@ -60,7 +70,8 @@ type Props = {
   say: (text: string) => void;
 };
 
-export function Ledger({ filter, kind, stock, sets, label, onOpen, onTidy, say }: Props) {
+export function Ledger(props: Props) {
+  const { filter, kind, stock, sets, label, onOpen, onTidy, say } = props;
   const rows = rowsFor(filter, stock);
   const { shown, onScroll } = useBatches(rows.length);
   return (
@@ -68,12 +79,9 @@ export function Ledger({ filter, kind, stock, sets, label, onOpen, onTidy, say }
       onScroll={onScroll}
       className="min-h-0 overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]"
     >
-      <Band isPageTitle headline={headlineFor(filter, kind, rows.length, stock)}>
-        {filter === "copies" ? (
-          <TidyButton sets={sets} onTidy={onTidy} />
-        ) : (
-          <AskButton label={label} rows={rows} say={say} />
-        )}
+      <Band isPageTitle headline={headlineFor(filter, kind, rows.length, props)}>
+        {filter === "copies" ? <TidyButton sets={sets} onTidy={onTidy} /> : null}
+        {filter === "unused" ? <AskButton label={label} rows={rows} say={say} /> : null}
       </Band>
       <div className="px-3 pt-2 pb-5">
         {rows.slice(0, shown).map(({ item, note }) => (

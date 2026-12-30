@@ -7,13 +7,15 @@ import { holdsColour } from "@/lib/colour/ask";
 import type { Source } from "@/lib/db/schema";
 import { useCopying } from "@/lib/hooks/useCopying";
 import { useIsPhone } from "@/lib/hooks/useIsPhone";
+import { useLastVisit } from "@/lib/hooks/useLastVisit";
 import { useLingering } from "@/lib/hooks/useLingering";
+import { useSteady } from "@/lib/hooks/useSteady";
 import { usePalette } from "@/lib/queries/colours";
 import { useMeanings, useRefreshStock, useThumbs } from "@/lib/queries/stock";
 import { useCarriedMerges, useSets } from "@/lib/queries/tidy";
 import { svgPicture } from "@/lib/search/picture";
 import { type SAMPLES, STAR } from "@/lib/search/samples";
-import type { Item, Stock, Stocks } from "@/lib/search/stock";
+import { type Item, type Stock, type Stocks, withFresh } from "@/lib/search/stock";
 import { useKeys } from "@/lib/search/useKeys";
 import { usePastedText } from "@/lib/search/usePastedText";
 import { usePictureInput } from "@/lib/search/usePictureInput";
@@ -23,23 +25,21 @@ import { matchHeadline, placeText, plural, shortProject, usesText } from "@/lib/
 import type { Stop } from "@/lib/tidy/round";
 import type { Wall } from "@/lib/wall/wall";
 import { type Asked, ColourScreen } from "../colours/ColourScreen";
-import { Curtain } from "../colours/Curtain";
+import { Curtain, ReadingColours } from "../colours/Curtain";
+import { PANEL, SCREEN, SLIDES_UP } from "../layout";
 import { TidyUp } from "../tidy/TidyUp";
 import { Tour } from "../tour/Tour";
-import type { SceneProps } from "./Answer";
 import { Bar } from "./Bar";
 import { Checked } from "./Checked";
 import type { Spot } from "./flight";
-import { HoverLabel } from "./HoverLabel";
 import { IconWall } from "./IconWall";
 import { countTabs, KindTabs, type Tab } from "./KindTabs";
 import { Matches } from "./Matches";
 import { ColoursNotice, DropHere, Notice } from "./Notices";
+import { Panel, PhoneSheet } from "./Panel";
 import { PasteLine } from "./PasteLine";
-import { Popped } from "./Popped";
-import { Strip } from "./Strip";
 import { ThumbUrls } from "./Thumb";
-import { useBeside } from "./useBeside";
+import { useDetails } from "./useDetails";
 import { useThumbUrls } from "./useThumbUrls";
 import { useWave } from "./useWave";
 
@@ -58,7 +58,10 @@ function originIn(wall: RefObject<Wall | null>, stock: Stock) {
 
 type Props = { source: Source; stocks: Stocks };
 
-export function SearchScreen({ source, stocks }: Props) {
+export function SearchScreen({ source, stocks: latest }: Props) {
+  const since = useLastVisit(source.id);
+  const read = useSteady(latest);
+  const stocks = useMemo(() => withFresh(read, since), [read, since]);
   const thumbs = useThumbs(source.id);
   const meanings = useMeanings().data;
   const [columns, setColumns] = useState(8);
@@ -101,7 +104,8 @@ export function SearchScreen({ source, stocks }: Props) {
     const target = isPhone ? document.getElementById("wall") : field.current;
     target?.focus({ preventScroll: true });
   };
-  const beside = useBeside({ isPhone, search, wall });
+  const state = useDetails({ isPhone, search, wall });
+  const { details, sheet } = state;
   const refreshStock = useRefreshStock(source.id);
   const leaveTidyUp = () => {
     setTidying(null);
@@ -134,26 +138,27 @@ export function SearchScreen({ source, stocks }: Props) {
     focusField();
   };
   const deselect = () => {
-    if (getSelection()?.type === "Range" || beside.dismiss()) return;
+    if (getSelection()?.type === "Range" || state.letGo()) return;
     if (view.type === "pick") goHome();
   };
-  const announce = (item: Item) =>
-    setSpoken(`${item.name}, ${usesText(item)}. Press Tab for the details.`);
+  const announce = (item: Item, key: "Tab" | "Enter") =>
+    setSpoken(`${item.name}, ${usesText(item)}. Press ${key} for the details.`);
   const pick = (item: Item) => {
-    beside.pick(item);
-    announce(item);
+    state.pick(item);
+    announce(item, "Tab");
   };
-  const show = (item: Item) => {
-    beside.show(item);
-    if (view.type === "search") announce(item);
+  const choose = (item: Item) => {
+    void search.choose(item);
+    state.peek();
+    announce(item, "Enter");
   };
-  const openSimilar = (item: Item) => {
-    beside.forget();
-    void search.pick(item);
+  const openSimilar = (item: Item, beside?: Item) => {
+    state.forget();
+    void search.pick(item, { beside });
     focusField();
   };
   const toggleFilter = (key: FilterKey) => {
-    if (!beside.reopen(key)) search.toggleFilter(key);
+    if (!state.reopen(key)) search.toggleFilter(key);
   };
   const trySample = ({ name, svg }: (typeof SAMPLES)[number]) => {
     void search.check(svgPicture(svg, name));
@@ -172,13 +177,13 @@ export function SearchScreen({ source, stocks }: Props) {
     stock,
     search,
     pick,
-    dismiss: () => beside.dismiss(true),
-    show,
+    letGo: () => state.letGo(true),
+    enter: state.enter,
     say,
   });
 
   const { title, groups } = scene.laid;
-  const isOpen = beside.pop !== null;
+  const isOpen = sheet !== null;
   useEffect(() => {
     if (view.type !== "search" || !title || isOpen) return;
     const next = chosen
@@ -198,7 +203,8 @@ export function SearchScreen({ source, stocks }: Props) {
     setSpoken(path ? `${headline}. ${path}` : headline);
   }, [view, chosen, place, project, hasNearest]);
 
-  const shared: SceneProps = {
+  const other = scene.kind === "icon" ? "picture" : "icon";
+  const shared = {
     scene,
     stock,
     sets,
@@ -210,24 +216,26 @@ export function SearchScreen({ source, stocks }: Props) {
     copied,
     origin,
     onCopyText: copyText,
-    onOpen: openSimilar,
+    onOpen: (item: Item) => openSimilar(item),
     onTidy: setTidying,
     say: setSpoken,
     onChooseFile: chooseFile,
     onSample: trySample,
+    since,
+    newElsewhere: stocks[other].fresh.length,
+    onLook: state.fromAfar,
+    onCompare: openSimilar,
+    onShowNew: () => toggleFilter("fresh"),
+    onShowKind: showTab,
   };
   const hasTour = stocks.icon.items.length > 0;
-  const hasStrip = !isPhone && (shown?.view.type === "check" || shown?.view.type === "pick");
-  const isUnderSheet = isPhone && isOpen;
+  const hungAt = wantsColours && colours.isPending ? colourAsked.hungAt : null;
 
   return (
     <ThumbUrls value={urlOf}>
       <div
         inert={isTidying || isOnColours}
-        className={cn(
-          "grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] phone:grid-cols-[minmax(0,1fr)_auto] wide:grid-rows-[4rem_minmax(0,1fr)]",
-          (isTidying || isOnColours) && "isolate",
-        )}
+        className={cn(SCREEN, "h-full", (isTidying || isOnColours) && "isolate")}
       >
         <Bar
           field={field}
@@ -247,7 +255,7 @@ export function SearchScreen({ source, stocks }: Props) {
             scene={scene}
             context={context}
             isPhone={isPhone}
-            isAnswerOpen={!isPhone || beside.pop?.way === "answer"}
+            isAnswerOpen={!isPhone || sheet?.way === "answer"}
             isTidying={isTidying}
             isAway={isTidying || wantsColours || over || search.checking || !thumbs.data}
             wall={wall}
@@ -262,7 +270,7 @@ export function SearchScreen({ source, stocks }: Props) {
         <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
           <Wordmark />
         </p>
-        <main className="flex min-h-0 min-w-0 flex-col bg-surface [--line:3rem] phone:col-span-2">
+        <main className="flex min-h-0 min-w-0 flex-col bg-surface max-phone:[--line:3rem]">
           <KindTabs
             counts={countTabs(stocks, palette?.colours.length, scene.laid.found)}
             shown={wantsColours ? "colour" : scene.kind}
@@ -281,22 +289,13 @@ export function SearchScreen({ source, stocks }: Props) {
               onPick={pick}
               onEmpty={deselect}
               onColumns={setColumns}
-              isUnderSheet={isUnderSheet}
-              foot={(hovered) => (
-                <>
-                  <HoverLabel item={hovered === beside.pop?.item ? null : hovered} wall={wall} />
-                  <PasteLine
-                    {...shared}
-                    kind={scene.kind}
-                    isHome={!groups && view.type !== "filter"}
-                  />
-                </>
-              )}
+              isUnderSheet={isOpen}
+              open={details.way === "wall" ? details.item : null}
             />
             <canvas
               ref={arrival}
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100%-3rem)] w-full"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100%-var(--line,0rem))] w-full"
             />
             <Notice
               count={stock.items.length}
@@ -311,13 +310,9 @@ export function SearchScreen({ source, stocks }: Props) {
                 columns={columns}
                 rowHeight={wall.current?.layout.stepY ?? 1}
                 origin={origin}
-                strip={hasStrip ? <Strip {...shared} scene={shown} /> : null}
-                isUnderSheet={isUnderSheet}
-                onChoose={(item) => {
-                  void search.choose(item);
-                  show(item);
-                }}
-                onOpen={openSimilar}
+                isUnderSheet={isOpen}
+                onChoose={choose}
+                onOpen={shared.onOpen}
                 onBack={() => {
                   search.back();
                   focusField();
@@ -329,9 +324,10 @@ export function SearchScreen({ source, stocks }: Props) {
                 onCover={(height) => wall.current?.cover(height)}
               />
             ) : null}
-            {wantsColours && colourAsked.hungAt !== null && colours.isPending ? (
-              <Curtain hungAt={colourAsked.hungAt} />
+            {isPhone ? (
+              <PasteLine {...shared} kind={scene.kind} isHome={!groups && view.type !== "filter"} />
             ) : null}
+            {hungAt === null ? null : <Curtain hungAt={hungAt} />}
             {wantsColours && !isOnColours && !colours.isPending ? (
               <ColoursNotice
                 project={project}
@@ -341,7 +337,19 @@ export function SearchScreen({ source, stocks }: Props) {
             ) : null}
           </div>
         </main>
-        {wantsColours ? null : <Popped {...beside} isPhone={isPhone} wall={wall} shared={shared} />}
+        {isPhone && !wantsColours ? <PhoneSheet state={state} shared={shared} /> : null}
+        {!isPhone && !wantsColours ? <Panel state={state} shared={shared} onHome={goHome} /> : null}
+        {wantsColours && (hungAt !== null || !isPhone) ? (
+          <aside
+            className={cn(
+              PANEL,
+              SLIDES_UP,
+              "max-phone:fixed max-phone:inset-x-0 max-phone:bottom-0 max-phone:z-20",
+            )}
+          >
+            {hungAt === null ? null : <ReadingColours />}
+          </aside>
+        ) : null}
         <p role="status" className="sr-only">
           {spoken}
         </p>

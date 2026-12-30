@@ -25,7 +25,6 @@ type Props = {
   onEmpty: () => void;
   onCover: (height: number) => void;
   onBack: () => void;
-  strip?: ReactNode;
   isUnderSheet?: boolean;
   onShowKind: (kind: Kind) => void;
   checked: ReactNode;
@@ -65,7 +64,7 @@ export class Matches extends Component<Props> {
   }
 
   render() {
-    const { scene, leaving, strip, isUnderSheet, checked } = this.props;
+    const { scene, leaving, isUnderSheet, checked } = this.props;
     const { onChoose, onOpen, onShowKind, onEmpty } = this.props;
     const { laid, chosen } = scene;
     const groups = laid.groups ?? [];
@@ -80,14 +79,12 @@ export class Matches extends Component<Props> {
           if (!isControl && e.detail < 2) onEmpty();
         }}
         className={cn(
-          "absolute inset-x-0 top-0 max-h-[calc(100%-3rem)] overflow-auto bg-surface px-5 pb-2 [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]",
+          "absolute inset-x-0 top-0 max-h-[calc(100%-var(--line,0rem))] overflow-auto bg-surface px-5 pb-2 [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]",
           leaving && "pointer-events-none opacity-0 transition-opacity duration-120",
           isUnderSheet && "scroll-pt-12 scroll-pb-[52dvh] pb-[52dvh]",
-          strip && "scroll-pt-100 low:scroll-pt-75 short:scroll-pt-15",
         )}
       >
         <About {...this.props} />
-        {strip}
         {groups.length === 0 ? (
           <Nothing scene={scene} onShowKind={onShowKind}>
             {checked}

@@ -14,6 +14,10 @@ const signatureOf = (files: Stamp[]) =>
     .sort()
     .join("\n");
 
+export function forgetLastLook(sourceId: number): void {
+  lastSeen.delete(sourceId);
+}
+
 export async function haveImagesChanged(
   db: Db,
   { id, root }: Source,

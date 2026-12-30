@@ -6,7 +6,7 @@ Approved 2026-12-24. Tokens are defined once, in `app/theme.css` under `@theme`;
 
 Dittosaur answers one question: do we already have this icon, picture or colour? The whole app is one page that goes from many to one to a comparison.
 
-1. **Narrow down.** Every image in the project is on one wall, across the whole page. Typing a name or giving a picture dims the rest and brings the matches forward.
+1. **Narrow down.** Every image in the project is on one wall. Typing a name or giving a picture dims the rest and brings the matches forward.
 2. **Pick.** Choosing one shows its copies, other sizes and styles, look-alikes and similar names, and where the code uses it.
 3. **Compare.** The two icons are printed on top of each other in two inks. What they share turns dark; what differs stays in colour.
 
@@ -23,7 +23,7 @@ An icon is one simple symbol. A picture is everything else: illustrations, photo
 
 ## Colours
 
-A main tab since 2026-12-30, beside Icons and Pictures. It opens with "Paste a colour" and works the same way: the wall on the left, one answer on the right. The bar at the top stays where it is from tab to tab; the panel starts below it.
+A main tab since 2026-12-30, beside Icons and Pictures. It opens with "Paste a colour" and works the same way: the wall on the left, one answer on the right. The bar, the tabs and the panel stay where they are from tab to tab.
 
 - The wall is a treemap: a tile for each colour, bigger the more it is used, grouped by family and ordered from light to dark. Pale tiles get a thin edge. What isn't part of the answer fades; nothing moves.
 - The first time in a project, the colours come in as a curtain: one stripe for each drops over the icons, then the stripes fold into their tiles. If the colours are still being read, a grey curtain hangs over the icons and the panel says so; the colours fall from where it hangs. There is no other loading screen.
@@ -51,28 +51,36 @@ Familjen Grotesk for everything, 500 by default and 700 for headings, counts and
 
 ## Shape and depth
 
-Square corners. One-pixel `border` lines between regions. Chosen and focused things get a two-pixel ink edge inside their box, so nothing moves. Only what floats casts a shadow: menus, dialogs, and the details beside an icon.
+Square corners. One-pixel `border` lines between regions. Chosen and focused things get a two-pixel ink edge inside their box, so nothing moves. Only what floats casts a shadow: menus, dialogs, the notes of the tour, and the sheet on a phone.
 
 ## The wall
 
 - One canvas draws every image, so 10,000 stay smooth. Order comes from the index: coloured icons by hue, then the rest by shape, so neighbours look alike.
 - Pointing at an icon enlarges it where it is. Neighbours move aside by less than half a cell, so the icon under the pointer never changes. A small label above it gives the name, folder, dimensions and number of uses. It never covers the icon itself.
 - Up to 160 matches open as tiles that fly from their place on the wall. More than that stay lit on the wall.
+- When files change, the wall is drawn again with the new ones. It waits until nobody has moved the pointer or pressed a key on it for two seconds, and keeps the place of whoever was there.
 - Clicking empty space closes what is open, as `Esc` does. With only a search or a pasted icon on screen, it does nothing.
 - What a filter or a search leaves lit gets a blue frame, because an icon that is light grey itself looks the same as a faded one.
 
-## Details beside the icon
+## The panel
 
-There is no sidebar. What you ask about opens next to where you asked, and the wall keeps the whole width.
+Icons, Pictures and Colours share one layout: the wall on the left, a panel on the right that starts under the name and runs to the bottom. It never opens or closes, so the wall keeps its width and its icons stay where they are. (Details opened beside the icon from 2026-12-27 to 2026-12-30. They made people look in a new place every time.)
 
-- Clicking an icon opens its details beside it. Nothing on the wall fades or moves, so the next icon is one click away. The details never cover the icon they belong to and stay inside the window. Beside a search result they open below it, so the rest of its row stays in view.
-- They hold, in this order: the name, the file's facts, its path with a small "Copy path" under it, what is similar, and where it is used. The main button is "Show similar", with the count when it is known. With nothing similar there is no button, only a line that says so. Copying is never the main action.
-- Showing what is similar is a step of its own: tiles on the wall, with a strip above them for the comparison. The answer for a pasted icon uses the same strip: the overlay on the left, then the verdict, the file and its uses. The strip stays in view while the tiles scroll, and keeps its height when another tile is picked.
-- The lists of duplicates and unreferenced images hang from their buttons in the bar. Closing the list leaves its images lit; pressing the button opens it again, and once more turns it off.
-- "Paste an icon" is the line along the bottom. It says "Looking…" and what went wrong in the same place.
-- On a phone all of this is a sheet at the bottom, at most 52% of the height, and the wall scrolls so the icon stays above it.
-- `Tab` goes from the icon into its details and `Shift+Tab` back out. Closing returns the focus to the icon.
-- Colours and the clean-up round keep a panel on the right, because their answer belongs to the whole wall.
+- With nothing chosen it is the question itself, "Paste an icon", with a button for a file, what is new, and four icons to try. It says "Looking…" and what went wrong in the same place.
+- Clicking an icon shows its details there. Nothing on the wall fades or moves, so the next icon is one click away. What is in the panel changes at once, without a flight.
+- Details hold, in this order: the image, the name, the file's facts, its path with a small "Copy path" under it, what is similar, and where it is used. The main button is "Show similar", with the count when it is known. With nothing similar there is no button, only a line that says so. Copying is never the main action.
+- Similar icons and the answer for a pasted one put tiles over the wall and the comparison in the panel: the verdict, the overlay, the file and its uses.
+- The lists of duplicates and unreferenced images are in the panel too. An image from a list opens on top of it, and the row above the panel leads back. That row does what `Esc` does and says where it goes.
+- On a phone there is no room for a panel. The wall fills the page, "Paste an icon" is a line along the bottom, and the rest is a sheet of at most 52% of the height. The wall scrolls so the icon stays above it.
+
+## What is new
+
+The start of the panel lists the images that came in since the last day someone looked: "New today", "New since Monday". The list is for noticing a copy while it is still easy to take out, so a row says what the new file looks like, and "Compare" lays the two over each other.
+
+- An image is new when Dittosaur first saw its path. Editing, moving or renaming a file doesn't make it new. A copy does.
+- The list stays the same for the whole day, also after a reload. Tomorrow it starts again. With nothing new it isn't there.
+- Copies come first, then the latest. Three rows, and "Show all" for the rest.
+- No badges, streaks or reminders. The page only says what changed.
 
 ## The first visit
 
@@ -86,7 +94,7 @@ Four notes, one at a time, each about something to do: paste an icon, read the a
 
 ## While it reads
 
-- The wall opens as soon as the images are read. A line above the paste line says the code is still being read, and uses say "still reading the code" until it is done. Never show a zero that isn't final.
+- The wall opens as soon as the images are read. A line at the bottom left says the code is still being read, and uses say "still reading the code" until it is done. Never show a zero that isn't final.
 - The overlay lines up on the part of a screenshot that matched. The answer says what was left out.
 - When nothing matches, say what was checked and what couldn't be: icons drawn in code, and icon packages.
 - A use is a row with the file, the line number and the line itself.
@@ -129,7 +137,7 @@ Two speeds:
 - **What people do all day is quick.** Entrances take 160 to 200ms, exits 120ms, and nothing waits before it responds. Names are readable at once; only the icon beside them flies. Arrow keys swap what is shown in place, without movement. Buttons shrink to 97% while pressed (the `press` utility).
 - **What happens once may show off.** The first look at a project (1.4s), the curtain of its colours (1.7s) and the match that leaves the wall for your icon (0.56s) take their time, because they show where something came from. The first look and the curtain play once per project, and any click or key ends them. The curtain plays again only when the colours took so long that it was already hanging.
 
-Nothing that comes and goes may resize the wall. "Checking for changes" slides up from behind the paste line, over the right corner of the wall. In a window narrower than 641px it takes a row of its own.
+Nothing that comes and goes may resize the wall. "Checking for changes" slides up over the bottom left corner of the wall. In a window narrower than 641px it takes a row of its own.
 
 The curves are tokens in `app/theme.css`, and `lib/motion.ts` has the same ones for scripts. A test keeps the two equal.
 
@@ -145,9 +153,9 @@ Plain and short. Say what was found and what to do next: "n8n may have it. This 
 |---|---|
 | Any letter, `⌘K` | Goes to the search field |
 | Arrows | Move between icons or tiles |
-| `Enter` | Opens the details of the icon or tile that is chosen |
-| `Tab` | Goes into the details that are open |
-| `Esc` | Closes the details or the list. With nothing open, goes straight to every image, or every colour, however many steps in. "Back" goes one step |
+| `Enter` | On the wall: shows the details of the icon. On a tile: goes into the details |
+| `Tab` | From the wall, goes into the panel |
+| `Esc` | Lets go of the icon that was picked on the wall. Otherwise goes straight to every image, or every colour, however many steps in. "Back" goes one step |
 | `S`, `⌫` | While tidying up: leaves a set separate, takes the last choice back |
 | `⌘V` | Checks the picture, SVG code or colour on the clipboard |
 
@@ -175,8 +183,9 @@ Text meets WCAG AA (4.5:1). Every control has a visible focus edge and a name. R
 
 | Window | Layout |
 |---|---|
-| 1001px and up | 64px bar, wall across the whole width, details 360px wide, lists 400px |
-| 641px | The search field takes a second row |
-| Phones | Bar and wall; details and lists are a sheet of at most 52% of the height |
+| 1241px and up | 64px bar, wall, panel of 400px |
+| 1001px | Panel of 360px |
+| 641px | Panel of 340px; the search field takes a second row |
+| Phones | Bar and wall; details and lists are a sheet of at most 52% of the height. The panel of Colours and the clean-up round is under the wall |
 
-The panel of Colours and the clean-up round is 400px wide, 360px below 1241px, 340px below 1001px, and under the wall on phones. Below 780px of height the overlay shrinks, so the file and its path stay in view; below 560px the strip scrolls with the tiles.
+Below 780px of height the image and the overlay shrink, so the file and its path stay in view.

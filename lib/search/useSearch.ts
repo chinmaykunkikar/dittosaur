@@ -113,14 +113,14 @@ export function useSearch(context: Context, sourceId: number) {
   }, []);
 
   const open = useCallback(
-    (view: View, wanted?: Kind) => {
+    (view: View, wanted?: Kind, held?: Item) => {
       setProblem(null);
       const { trail } = current.current;
       const isOverWall = view.type === "search" || (view.type === "pick" && view.onWall);
       const under = isOverWall ? underPopover(trail) : trail;
       const isAgain = view.type === "search" || view.type === "check";
       const before = isAgain && view.type === under.at(-1)?.type ? under.slice(0, -1) : under;
-      return present(view.type === "all" ? [] : [...before, view], undefined, wanted);
+      return present(view.type === "all" ? [] : [...before, view], held, wanted);
     },
     [present],
   );
@@ -161,10 +161,11 @@ export function useSearch(context: Context, sourceId: number) {
   );
 
   const pick = useCallback(
-    async (item: Item, onWall = false) => {
+    async (item: Item, { onWall, beside }: { onWall?: boolean; beside?: Item } = {}) => {
       const mine = ++turn.current;
       const near = await fetchSimilar(queries, item.id).catch(() => null);
-      if (mine === turn.current) await open({ type: "pick", item, near, onWall });
+      if (mine === turn.current)
+        await open({ type: "pick", item, near, onWall }, undefined, beside);
     },
     [open, queries],
   );

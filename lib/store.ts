@@ -51,6 +51,15 @@ export function migrateUiState(saved: unknown): SavedState {
   };
 }
 
+type Visit = { since: number; at: number };
+
+const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
+
+export function nextVisit(last: Visit | undefined, now: number): Visit {
+  if (!last) return { since: now, at: now };
+  return { since: sameDay(last.at, now) ? last.since : last.at, at: now };
+}
+
 export type ExplorerState = {
   selectedSourceId: number | null;
   setSelectedSource: (id: number | null) => void;
@@ -63,6 +72,9 @@ export type ExplorerState = {
 
   unveiled: number[];
   unveil: (id: number) => void;
+
+  visits: Record<number, Visit>;
+  visit: (id: number) => void;
 
   tour: { isOver: boolean; known: Step[] };
   startTour: () => void;
@@ -91,6 +103,10 @@ export const useExplorerStore = create<ExplorerState>()(
       unveil: (id) =>
         set(({ unveiled }) => (unveiled.includes(id) ? {} : { unveiled: [...unveiled, id] })),
 
+      visits: {},
+      visit: (id) =>
+        set(({ visits }) => ({ visits: { ...visits, [id]: nextVisit(visits[id], Date.now()) } })),
+
       tour: { isOver: false, known: [] },
       startTour: () => set({ tour: { isOver: false, known: [] } }),
       learnStep: (step) =>
@@ -102,11 +118,12 @@ export const useExplorerStore = create<ExplorerState>()(
       storage: uiStorage,
       version: 6,
       migrate: migrateUiState,
-      partialize: ({ selectedSourceId, carried, greeted, unveiled, tour }) => ({
+      partialize: ({ selectedSourceId, carried, greeted, unveiled, visits, tour }) => ({
         selectedSourceId,
         carried,
         greeted,
         unveiled,
+        visits,
         tour,
       }),
     },

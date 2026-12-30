@@ -13,6 +13,7 @@ const DINOSAUR_AT: Partial<Record<Step, string>> = {
 const ARROWS: Record<Side, string> = {
   above: "-bottom-1.5 left-(--arrow) -translate-x-1/2",
   below: "-top-1.5 left-(--arrow) -translate-x-1/2",
+  left: "-right-1.5 top-(--arrow) -translate-y-1/2",
   right: "-left-1.5 top-(--arrow) -translate-y-1/2",
 };
 

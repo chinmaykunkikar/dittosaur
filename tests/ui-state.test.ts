@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { migrateUiState } from "@/lib/store";
+import { migrateUiState, nextVisit } from "@/lib/store";
+import { sinceText } from "@/lib/time";
 
 const ref = { assetId: 1, relPath: "icons/a.svg", name: "a.svg", size: 10, usageCount: 0 };
 const merge = { id: "m", kind: "merge-exact", createdAt: 1, hashKey: "h", keep: ref, drop: [ref] };
@@ -67,5 +68,24 @@ describe("saved UI state from older versions", () => {
     startTour();
     expect(useExplorerStore.getState().tour).toEqual({ isOver: false, known: [] });
     vi.unstubAllGlobals();
+  });
+});
+
+describe("the last visit", () => {
+  const at = (day: number, hour: number) => new Date(2026, 11, day, hour).getTime();
+
+  it("stays the same all day, so a reload doesn't empty the list of new images", () => {
+    const first = nextVisit(undefined, at(28, 9));
+    const later = nextVisit(first, at(28, 17));
+    expect(later).toEqual({ since: at(28, 9), at: at(28, 17) });
+    expect(nextVisit(later, at(30, 8)).since).toBe(at(28, 17));
+  });
+
+  it("is called by the day it was", () => {
+    const now = at(30, 9);
+    expect(sinceText(at(30, 1), now)).toBe("today");
+    expect(sinceText(at(29, 23), now)).toBe("since yesterday");
+    expect(sinceText(at(28, 23), now)).toBe("since Monday");
+    expect(sinceText(at(3, 9), now)).toBe("since 3 December");
   });
 });

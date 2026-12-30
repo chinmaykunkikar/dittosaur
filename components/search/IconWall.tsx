@@ -1,21 +1,14 @@
 "use client";
 
-import {
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Kind } from "@/lib/match/kind";
 import { prefersCalm } from "@/lib/motion";
 import type { Item } from "@/lib/search/stock";
-import { usesText } from "@/lib/search/wording";
 import { tileColumns } from "@/lib/wall/layout";
 import type { Thumbs } from "@/lib/wall/thumbs";
-import { Wall } from "@/lib/wall/wall";
+import { type Place, Wall } from "@/lib/wall/wall";
+import { HoverLabel } from "./HoverLabel";
 
 type Props = {
   wall: RefObject<Wall | null>;
@@ -29,7 +22,7 @@ type Props = {
   onPick: (item: Item) => void;
   onEmpty?: () => void;
   onColumns: (columns: number) => void;
-  foot?: (hovered: Item | null) => ReactNode;
+  open: Item | null;
   isUnderSheet?: boolean;
 };
 
@@ -48,7 +41,7 @@ export function IconWall({
   onPick,
   onEmpty,
   onColumns,
-  foot,
+  open,
   isUnderSheet = false,
 }: Props) {
   const scroll = useRef<HTMLDivElement>(null);
@@ -58,6 +51,7 @@ export function IconWall({
   const ring = useRef<HTMLElement>(null);
   const lens = useRef<HTMLDivElement>(null);
   const glass = useRef<HTMLCanvasElement>(null);
+  const left = useRef<Place | null>(null);
   const [hovered, setHovered] = useState<Item | null>(null);
 
   useLayoutEffect(() => {
@@ -79,6 +73,7 @@ export function IconWall({
     watch.observe(parts.scroll);
     return () => {
       watch.disconnect();
+      left.current = engine.place;
       engine.destroy();
       wall.current = null;
     };
@@ -100,12 +95,17 @@ export function IconWall({
     wall.current?.mark(marked);
   }, [marked, items]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new engine starts where the last one was
+  useLayoutEffect(() => {
+    if (left.current) wall.current?.resume(left.current);
+  }, [items]);
+
   return (
     <>
       <div
         ref={scroll}
         onScroll={() => wall.current?.scrolled()}
-        className="absolute inset-0 bottom-[var(--line,0rem)] overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin] phone:bottom-[var(--line,2.25rem)]"
+        className="absolute inset-0 bottom-[var(--line,0rem)] overflow-auto [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]"
       >
         <div className={cn("relative", isUnderSheet && "pb-[52dvh]")}>
           {/* biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: arrow keys move between the drawn icons, so screen readers must pass them through */}
@@ -138,37 +138,11 @@ export function IconWall({
       <div
         ref={lens}
         aria-hidden
-        className="pointer-events-none invisible absolute inset-0 bottom-[var(--line,0rem)] z-1 overflow-hidden data-[on=true]:visible phone:bottom-[var(--line,2.25rem)]"
+        className="pointer-events-none invisible absolute inset-0 bottom-[var(--line,0rem)] z-1 overflow-hidden data-[on=true]:visible"
       >
         <canvas ref={glass} className="absolute top-0 left-0" />
       </div>
-      {foot?.(hovered) ?? (
-        <HoverLine kind={kind} item={hovered} ready={thumbs !== undefined && items.length > 0} />
-      )}
+      <HoverLabel item={hovered === open ? null : hovered} wall={wall} />
     </>
-  );
-}
-
-type HoverLineProps = { kind: Kind; item: Item | null; ready: boolean };
-
-function HoverLine({ kind, item, ready }: HoverLineProps) {
-  return (
-    <p
-      className={cn(
-        "absolute inset-x-0 bottom-0 hidden h-9 items-center gap-3 whitespace-nowrap border-t border-border bg-surface px-5 text-sm text-text-3 phone:flex",
-        item && "z-12",
-      )}
-    >
-      {item ? (
-        <>
-          <strong className="font-bold text-text">{item.name}</strong>
-          <span className="min-w-0 truncate font-mono text-2xs">{item.folders.join("/")}</span>
-          <span className="ml-auto tabular-nums">{usesText(item)}</span>
-        </>
-      ) : null}
-      {!item && ready
-        ? `Point at ${kind === "icon" ? "an icon" : "a picture"} for its name, click it to see where it’s used`
-        : null}
-    </p>
   );
 }

@@ -25,6 +25,7 @@ import type { Stop } from "@/lib/tidy/round";
 import type { CopySet } from "@/lib/tidy/status";
 import { drawColours } from "@/lib/wall/colours";
 import { downloadPicture } from "@/lib/wall/download";
+import { PANEL, SCREEN, SLIDES_UP } from "../layout";
 import { type countTabs, KindTabs, type Tab } from "../search/KindTabs";
 import { Key } from "../search/Matches";
 import { SearchField } from "../search/SearchField";
@@ -33,7 +34,6 @@ import { ColourList } from "./ColourList";
 import { ColourWall } from "./ColourWall";
 import { AnswerCard, Merged, MissingCard, Words } from "./Found";
 import { Home } from "./Home";
-import { PANEL, SLIDES_IN, WITH_PANEL } from "./layout";
 import { Pair } from "./parts";
 
 export type Asked = { text: string; hungAt: number | null };
@@ -123,11 +123,7 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
   };
 
   return (
-    <div
-      ref={root}
-      data-colours
-      className="absolute inset-0 z-10 grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] phone:grid-cols-[minmax(0,1fr)_auto] wide:grid-rows-[4rem_minmax(0,1fr)]"
-    >
+    <div ref={root} data-colours className={cn(SCREEN, "absolute inset-0 z-10")}>
       <header className="flex flex-wrap border-b border-border bg-surface wide:flex-nowrap wide:items-stretch wide:pr-2">
         <ProjectMenu
           source={source}
@@ -151,7 +147,7 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
       <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
         <Wordmark />
       </p>
-      <main className="flex min-h-0 min-w-0 flex-col phone:col-span-2">
+      <main className="flex min-h-0 min-w-0 flex-col">
         <KindTabs
           counts={tabs.map((tab) =>
             tab.tab === "colour" ? { ...tab, count: standing.length } : tab,
@@ -162,44 +158,38 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
           <button
             type="button"
             onClick={save}
-            className="hidden cursor-pointer px-2.5 text-sm font-semibold hover:underline hover:underline-offset-3 focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent phone:block"
+            className="hidden cursor-pointer px-2.5 text-sm font-semibold hover:underline hover:underline-offset-3 focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent wide:block"
           >
             Save as a picture
           </button>
         </KindTabs>
-        <div className={WITH_PANEL}>
-          <div className="relative min-h-0 overflow-hidden">
-            <ColourWall colours={colours} arrival={arrival} say={setSpoken} />
-          </div>
-          <aside className={cn(PANEL, "flex flex-col", arrival?.hungAt === null && SLIDES_IN)}>
-            {trail.length > 1 ? (
-              <div className="flex h-11 flex-none border-b border-border bg-surface text-sm font-semibold">
-                {trail.length > 2 ? (
-                  <button type="button" onClick={back} className={WAY}>
-                    Back
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={goHome}
-                  className={cn(WAY, "flex-1 justify-between")}
-                >
-                  All colours
-                  <Key>esc</Key>
-                </button>
-              </div>
-            ) : null}
-            <section
-              key={screen}
-              ref={panel}
-              aria-label="Details"
-              className="flex min-h-0 flex-1 flex-col"
-            >
-              <Details colours={colours} />
-            </section>
-          </aside>
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          <ColourWall colours={colours} arrival={arrival} say={setSpoken} />
         </div>
       </main>
+      <aside className={cn(PANEL, arrival?.hungAt === null && SLIDES_UP)}>
+        {trail.length > 1 ? (
+          <div className="flex h-11 flex-none border-b border-border bg-surface text-sm font-semibold">
+            {trail.length > 2 ? (
+              <button type="button" onClick={back} className={WAY}>
+                Back
+              </button>
+            ) : null}
+            <button type="button" onClick={goHome} className={cn(WAY, "flex-1 justify-between")}>
+              All colours
+              <Key>esc</Key>
+            </button>
+          </div>
+        ) : null}
+        <section
+          key={screen}
+          ref={panel}
+          aria-label="Details"
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <Details colours={colours} />
+        </section>
+      </aside>
       <p role="status" className="sr-only">
         {spoken}
       </p>
