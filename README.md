@@ -110,7 +110,7 @@ Without installing it, use `npx -y dittosaur mcp` after the `--`.
 
 It has two tools.
 
-`find_similar_asset` takes one of three things: the `path` of an image file, the `svg` code of an icon, or a `name` to look for. It returns the answer in words, a verdict (`same`, `near`, `drawn`, `named`, `close`, `related` or `none`) and the closest images already in the project, each with the path your code would use. When nothing matches for sure, it can also say where to save a new file and what to call it. It always says how many files it checked, and how many icons it could not check because they are drawn in code or come from a package.
+`find_similar_asset` takes one of three things: the `path` of an image file, the `svg` code of an icon, or a `name` to look for. It returns the answer in words, a verdict (`same`, `near`, `drawn`, `named`, `close`, `related` or `none`) and the closest images already in the project, each with the path your code would use. When nothing matches for sure, it names the files worth opening first, and it can say where to save a new file and what to call it. It always says how many files it checked, and how many icons it could not check because they are drawn in code or come from a package.
 
 `find_colour` takes a colour value and what it is for: text, a background, a border or an icon. It returns the name to write, where that name is defined, what it turns into in dark mode, and a real line that uses it, so the agent writes it the way your code does. When no name fits for sure it says so and gives none.
 

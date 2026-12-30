@@ -128,6 +128,7 @@ describe("find_similar_asset — a file the project doesn't have", () => {
       expect(r).toMatchObject({
         ok: true,
         verdict: "none",
+        say: expect.stringContaining("is a match."),
         ifNew: {
           saveAs: "src/assets/icons/wide_wave.svg",
           writeAs: "~assets/icons/wide_wave.svg",
@@ -214,6 +215,34 @@ describe("find_similar_asset without a file", () => {
     expect(await haveImagesChanged(t.db, source, config)).toBe(true);
     rmSync(join(dir, "party.svg"));
     expect(await haveImagesChanged(t.db, source, config)).toBe(false);
+  });
+});
+
+describe("find_similar_asset — a drawing that is near but not a match", () => {
+  const BAG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g stroke-width="2" fill="none" stroke="#111"><path d="M4 10h40"/><path d="M44 46H4V10l8-8h24l8 8z"/><path d="M34 20c0 5.5-4.5 10-10 10s-10-4.5-10-10"/></g></svg>';
+
+  it("names the files to open first", async () => {
+    const t = createTestDb();
+    const dir = mkdtempSync(join(tmpdir(), "pika-mcp-near-"));
+    try {
+      writeFileSync(join(dir, "placeholder.svg"), BAG);
+      const source = seedSource(t.db, dir);
+      const config = ConfigSchema.parse({ codeRoots: [] });
+      await runIndexer({ db: t.db, source, config, full: true, progressWrite: () => {} });
+      const r = await findSimilarAsset(t.db, source, { name: "shopping bag" });
+      expect(r).toMatchObject({
+        verdict: "none",
+        matches: [{ relPath: "placeholder.svg", via: "shape" }],
+        say: expect.stringContaining("these come closest: placeholder.svg. Open them before"),
+      });
+      expect(r).not.toHaveProperty("closest");
+      const other = await findSimilarAsset(t.db, source, { name: "umbrella" });
+      expect(other).toMatchObject({ verdict: "none", matches: [] });
+    } finally {
+      t.cleanup();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

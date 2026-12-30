@@ -13,6 +13,7 @@ const ONE_LINE =
   "\nBefore you add an icon, an image or a colour, check whether this project already has one like it.\n";
 const OURS = resolve(import.meta.dirname, "..");
 const TSX = [join(OURS, "node_modules/.bin/tsx"), "--tsconfig", join(OURS, "tsconfig.json")];
+export const FOLDERS = { ghost: "Ghost", calypso: "wp-calypso" };
 const MAX_OUTPUT = 64_000_000;
 const DIFF = ["diff", "--cached", "--no-renames", "--src-prefix=a/", "--dst-prefix=b/"];
 
@@ -33,15 +34,15 @@ async function git(root: string, ...args: string[]): Promise<string> {
 export const commitOf = async (root: string) => (await git(root, "rev-parse", "HEAD")).trim();
 
 export async function prepare(
-  ghost: string,
+  checkout: string,
   folder: string,
   setup: Setup,
   task: Task,
 ): Promise<Workspace> {
-  const root = join(folder, "Ghost");
+  const root = join(folder, FOLDERS[task.project]);
   const home = join(folder, "home");
   await mkdir(home, { recursive: true });
-  await run("git", ["clone", "-q", `file://${ghost}`, "--depth", "1", root]);
+  await run("git", ["clone", "-q", `file://${checkout}`, "--depth", "1", root]);
   await git(root, "remote", "remove", "origin");
   await rm(join(root, ".claude"), { recursive: true, force: true });
   if (task.seed) await plant(root, task.seed);
