@@ -8,7 +8,7 @@ export type Show = {
   turn: number;
   from: { x: number; y: number } | null;
   words: number[];
-  pair: number;
+  pair: number | null;
   stays: number | null;
 };
 
@@ -19,6 +19,6 @@ export const useShow = create<Show>(() => ({
   turn: 0,
   from: null,
   words: [],
-  pair: 0,
+  pair: null,
   stays: null,
 }));

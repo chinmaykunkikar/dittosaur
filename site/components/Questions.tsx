@@ -2,14 +2,10 @@ import type { ReactNode } from "react";
 import { word } from "@/lib/tidy/wording";
 import { Section, Title } from "./Section";
 
-type Props = { drawings: number; fromPackage: number; unreferenced: number };
+type Props = { unreferenced: number };
 type Entry = { ask: string; answer: ReactNode };
 
-const entries = ({ drawings, fromPackage, unreferenced }: Props): Entry[] => [
-  {
-    ask: "What can’t it see?",
-    answer: `Icons drawn inside a component, and icons from a package. It counts those files instead: in this project, ${drawings} draw their own SVG and ${fromPackage} use lucide-react.`,
-  },
+const entries = ({ unreferenced }: Props): Entry[] => [
   {
     ask: "Can I trust a match?",
     answer:
@@ -20,8 +16,14 @@ const entries = ({ drawings, fromPackage, unreferenced }: Props): Entry[] => [
     answer: `It lists the files it found no reference to, ${word(unreferenced)} in this project. Check each one before you delete it, because code can build a path from pieces.`,
   },
   {
-    ask: "Does it only work with SVG?",
-    answer: "No. It also reads PNG, JPEG, WebP and GIF.",
+    ask: "Is it only for SVG icons?",
+    answer:
+      "No. It also reads PNG, JPEG, WebP and GIF. Photos and illustrations have their own tab, and so do the colours in your code.",
+  },
+  {
+    ask: "How long does the first scan take?",
+    answer:
+      "Three seconds for this project, and ten for one with 3,300 images, both on an Apple M5. After that it only reads what changed. The first run also downloads Dittosaur, which takes up about 130 MB.",
   },
   {
     ask: "What does it cost?",

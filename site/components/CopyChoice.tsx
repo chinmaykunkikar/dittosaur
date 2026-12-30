@@ -14,10 +14,8 @@ type CopyProps = {
 };
 
 function labelFor(choice: Choice, path: string): string {
-  if (choice === "open") return "Keep";
-  return choice === "separate" || (typeof choice === "object" && choice.keep === path)
-    ? "Stays"
-    : "To delete";
+  const stays = choice === "separate" || (typeof choice === "object" && choice.keep === path);
+  return stays ? "Stays" : "Keep";
 }
 
 export function CopyChoice({ copy, pale, choice, onKeep }: CopyProps) {
@@ -70,7 +68,7 @@ function Row({ chosen, label, filled, onChoose, children }: RowProps) {
   return (
     <label
       className={cn(
-        "group flex cursor-pointer items-start gap-5 border-t border-border p-4 transition-colors duration-120 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 phone:px-5",
+        "group flex cursor-pointer items-start gap-3.5 border-t border-border p-4 transition-colors duration-120 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 phone:gap-5 phone:px-5",
         chosen ? "bg-surface" : "bg-sunken hover:bg-sunken-2",
       )}
     >

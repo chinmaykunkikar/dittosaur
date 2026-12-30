@@ -16,15 +16,16 @@ function watchScenes(show: (scene: SceneName) => void): () => void {
   let watch: IntersectionObserver | undefined;
   const start = () => {
     watch?.disconnect();
+    const places = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
     watch = new IntersectionObserver(
-      (sections) => {
-        const read = sections.findLast(({ isIntersecting }) => isIntersecting);
-        const scene = (read?.target as HTMLElement | undefined)?.dataset.scene;
-        if (scene) show(scene as SceneName);
+      ([entry]) => {
+        const line = entry?.rootBounds?.top ?? 0;
+        const read = places.findLast((place) => place.getBoundingClientRect().top <= line);
+        if (read) show(read.dataset.scene as SceneName);
       },
       { rootMargin: compact.matches ? READING_LINE_COMPACT : READING_LINE },
     );
-    for (const section of document.querySelectorAll("[data-scene]")) watch.observe(section);
+    for (const place of places) watch.observe(place);
   };
   start();
   compact.addEventListener("change", start);

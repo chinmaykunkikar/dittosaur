@@ -18,6 +18,11 @@
   padding-inline: clamp(1.25rem, 4vw, 4rem);
 }
 
+@utility printed-twice {
+  letter-spacing: -0.015em;
+  text-shadow: -0.05em -0.045em 0 var(--color-theirs);
+}
+
 @utility unfolds {
   interpolate-size: allow-keywords;
 

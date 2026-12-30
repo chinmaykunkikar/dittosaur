@@ -141,7 +141,7 @@ export function nearestTo(easel: Easel, actors: Actor[]): number {
   return least < NEAREST ? away.indexOf(least) : GUEST;
 }
 
-export function paintTag(easel: Easel, actor: Actor, name: string, isOnInk: boolean): void {
+export function paintTag(easel: Easel, actor: Actor, name: string): void {
   const { pen, look, mono, area } = easel;
   const { x, y, side } = poseOf(actor, easel);
   pen.globalAlpha = 1;
@@ -151,8 +151,8 @@ export function paintTag(easel: Easel, actor: Actor, name: string, isOnInk: bool
   const width = pen.measureText(name).width + 18;
   const middle = Math.max(width / 2 + 6, Math.min(area.width - width / 2 - 6, x));
   const line = y > 56 ? y - side / 2 - 22 : y + side / 2 + 22;
-  pen.fillStyle = isOnInk ? look.paper : look.ink;
+  pen.fillStyle = look.ink;
   pen.fillRect(middle - width / 2, line - 13, width, 26);
-  pen.fillStyle = isOnInk ? look.ink : look.paper;
+  pen.fillStyle = look.paper;
   pen.fillText(name, middle, line + 1);
 }

@@ -22,6 +22,18 @@ pnpm dev                              # http://localhost:9900
 
 Point it at a real repo with plenty of images. Anything Nuxt or Next-shaped works well.
 
+`pnpm dittosaur <command>` runs any command from source. `pnpm db:generate` makes a migration from a schema change.
+
+## Stack
+
+| | |
+|---|---|
+| App | Next 16 App Router, React 19, TypeScript strict |
+| Styling | Tailwind CSS v4 (CSS-first config) and Radix Primitives |
+| Data | SQLite via better-sqlite3 with WAL, Drizzle ORM |
+| Indexing | sharp (one thumbnail and one shape fingerprint per image), xxhash-wasm (content hash) |
+| Lint and format | Biome |
+
 ## Project layout
 
 ```
@@ -40,6 +52,18 @@ lib/
   store.ts          Zustand UI-only state
 scripts/dittosaur.ts CLI entry (commander)
 site/               The website, a static Next export (pnpm site:dev)
+```
+
+## The website and the package
+
+The website is in [`site`](./site): a static Next export that runs the same search, matcher and page in the browser, on the SVG files of [Ghost](https://github.com/TryGhost/Ghost). It is not part of the npm package.
+
+```sh
+pnpm site:dev                          # http://localhost:9901
+SITE_URL=https://... pnpm site:build   # writes site/out; SITE_URL is for link previews
+pnpm site:demo <Ghost checkout>        # reads Ghost again and replaces the demo data
+npm pack                               # build the package that npx installs
+node scripts/bundle.mjs *.tgz          # build the downloads for install.sh (on a Mac)
 ```
 
 ## Style
