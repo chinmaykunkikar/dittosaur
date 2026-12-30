@@ -15,7 +15,7 @@ Ghost already has it
     1 ref   koenig/koenig-lexical/src/assets/icons/kg-star.svg
 ```
 
-In the same project, 31 of the 244 icon files have an exact copy somewhere else.
+In the same project, 14 of the 198 SVG icons have an exact copy somewhere else.
 
 Dittosaur runs on your computer, needs no account and uploads nothing. It never changes your images or your code itself.
 
