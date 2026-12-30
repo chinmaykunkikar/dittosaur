@@ -14,7 +14,7 @@ export const hasConfig = (folder: string): boolean => configIn(folder) !== undef
 export async function loadConfig(projectRoot: string): Promise<Config> {
   const path = configIn(projectRoot);
   if (!path) return ConfigSchema.parse({});
-  const jiti = createJiti(import.meta.url);
+  const jiti = createJiti(import.meta.url, { moduleCache: false });
   const mod = await jiti.import<{ default: unknown }>(path);
   return ConfigSchema.parse(mod.default);
 }

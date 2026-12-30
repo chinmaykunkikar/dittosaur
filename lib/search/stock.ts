@@ -31,6 +31,7 @@ export type Stock = {
   unsettled: Item[][];
   repeated: Item[];
   unused: Item[];
+  fresh: Item[];
 };
 
 export type Stocks = Record<Kind, Stock>;
@@ -106,6 +107,7 @@ export function buildStock(images: StockImage[], isCounted = true): Stock {
     unsettled,
     repeated: unsettled.flat(),
     unused: isCounted ? items.filter((i) => i.uses + i.maybe === 0) : [],
+    fresh: [],
   };
 }
 
@@ -119,6 +121,17 @@ export function buildStocks(images: StockImage[], isCounted = true): Stocks {
     icon: of("icon"),
     picture: of("picture"),
   };
+}
+
+export function withFresh({ icon, picture }: Stocks, since: number): Stocks {
+  const mark = (stock: Stock): Stock => {
+    const isRepeated = ({ hash }: Item) => (stock.copies.get(hash)?.length ?? 0) > 1;
+    const fresh = stock.items
+      .filter(({ seenAt }) => seenAt > since)
+      .sort((a, b) => Number(isRepeated(b)) - Number(isRepeated(a)) || b.seenAt - a.seenAt);
+    return { ...stock, fresh };
+  };
+  return { icon: mark(icon), picture: mark(picture) };
 }
 
 const isSameWord = (a: string, b: string) => a === b || a === `${b}s` || b === `${a}s`;

@@ -52,6 +52,8 @@ function clearStage(stage: HTMLCanvasElement, pen: CanvasRenderingContext2D): vo
   pen.clearRect(0, 0, clientWidth, clientHeight);
 }
 
+export type Place = { pointer: { x: number; y: number } | null; item: Item | null };
+
 export class Wall {
   layout: WallLayout;
   private readonly parts: WallParts;
@@ -66,7 +68,7 @@ export class Wall {
   private marked: Item | null = null;
   private lens: Lens = restingLens();
   private covered = 0;
-  private pointer: { x: number; y: number } | null = null;
+  private pointer: Place["pointer"] = null;
   private seenFrom: number;
   private frame = 0;
   private last = 0;
@@ -88,6 +90,7 @@ export class Wall {
 
   destroy(): void {
     this.land();
+    this.lookAway();
     cancelAnimationFrame(this.frame);
   }
 
@@ -249,6 +252,16 @@ export class Wall {
 
   get hovered(): Item | null {
     return this.items[this.lens.index] ?? null;
+  }
+
+  get place(): Place {
+    return { pointer: this.pointer, item: this.hovered };
+  }
+
+  resume({ pointer, item }: Place): void {
+    if (pointer) this.point(pointer.x, pointer.y);
+    const same = !pointer && item && this.items.find(({ id }) => id === item.id);
+    if (same) this.goTo(same);
   }
 
   itemAt(clientX: number, clientY: number): Item | null {

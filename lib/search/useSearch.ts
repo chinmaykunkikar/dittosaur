@@ -65,9 +65,11 @@ function kindShown(view: View, kind: Kind): Kind {
 }
 
 function settle(old: View[], wanted: Kind, context: Context, held?: number): Settled {
-  const trail = relink(old, context.stocks);
-  const view = trail.at(-1) ?? ALL;
   const tab = context.stocks[wanted].items.length > 0 ? wanted : firstKind(context.stocks);
+  const isOver = (view: View) =>
+    view.type === "filter" && view.key === "fresh" && context.stocks[tab].fresh.length === 0;
+  const trail = relink(old, context.stocks).filter((view) => !isOver(view));
+  const view = trail.at(-1) ?? ALL;
   const kind = kindShown(view, tab);
   const laid = layOut(view, kind, context, trail.at(-2));
   const kept = held === undefined ? undefined : context.stocks[kind].byId.get(held);
@@ -113,14 +115,14 @@ export function useSearch(context: Context, sourceId: number) {
   }, []);
 
   const open = useCallback(
-    (view: View, wanted?: Kind) => {
+    (view: View, wanted?: Kind, held?: Item) => {
       setProblem(null);
       const { trail } = current.current;
       const isOverWall = view.type === "search" || (view.type === "pick" && view.onWall);
       const under = isOverWall ? underPopover(trail) : trail;
       const isAgain = view.type === "search" || view.type === "check";
       const before = isAgain && view.type === under.at(-1)?.type ? under.slice(0, -1) : under;
-      return present(view.type === "all" ? [] : [...before, view], undefined, wanted);
+      return present(view.type === "all" ? [] : [...before, view], held, wanted);
     },
     [present],
   );
@@ -161,10 +163,11 @@ export function useSearch(context: Context, sourceId: number) {
   );
 
   const pick = useCallback(
-    async (item: Item, onWall = false) => {
+    async (item: Item, { onWall, beside }: { onWall?: boolean; beside?: Item } = {}) => {
       const mine = ++turn.current;
       const near = await fetchSimilar(queries, item.id).catch(() => null);
-      if (mine === turn.current) await open({ type: "pick", item, near, onWall });
+      if (mine === turn.current)
+        await open({ type: "pick", item, near, onWall }, undefined, beside);
     },
     [open, queries],
   );

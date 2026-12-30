@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Kind } from "@/lib/match/kind";
 import { learnWays, type Spell } from "@/lib/match/ways";
 import type { Db } from "../client";
-import { assets, pictures, usages } from "../schema";
+import { assets, pictures, sightings, usages } from "../schema";
 import { listDecisions } from "./decisions";
 
 export type StockImage = {
@@ -20,6 +20,7 @@ export type StockImage = {
   across: number;
   down: number;
   apart: boolean;
+  seenAt: number;
 };
 
 export type UsageRow = { path: string; line: number; sure: boolean; text: string };
@@ -60,8 +61,13 @@ export function listStock(db: Db, sourceId: number): StockImage[] {
       kind: sql<Kind>`COALESCE(${pictures.kind}, 'icon')`,
       across: sql<number>`COALESCE(${pictures.across}, 9)`,
       down: sql<number>`COALESCE(${pictures.down}, 9)`,
+      seenAt: sql<number>`COALESCE(${sightings.seenAt}, 0)`,
     })
     .from(assets)
+    .leftJoin(
+      sightings,
+      and(eq(sightings.sourceId, assets.sourceId), eq(sightings.path, assets.relPath)),
+    )
     .leftJoin(pictures, eq(pictures.assetId, assets.id))
     .leftJoin(used, eq(used.assetId, assets.id))
     .where(eq(assets.sourceId, sourceId))

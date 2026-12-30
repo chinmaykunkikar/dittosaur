@@ -148,6 +148,13 @@
       "when": 1798336795352,
       "tag": "0020_reach",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1798607720020,
+      "tag": "0021_sightings",
+      "breakpoints": true
     }
   ]
 }

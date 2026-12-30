@@ -23,7 +23,6 @@ export function SearchField(props: Props) {
         {children ?? <Search size={20} strokeWidth={2} aria-hidden className="flex-none" />}
         <input
           ref={field}
-          data-search
           value={value}
           onChange={(e) => onType(e.target.value)}
           // biome-ignore lint/a11y/noAutofocus: the page is one search field, and typing is the first thing to do

@@ -28,7 +28,13 @@ type MoreProps = HeadProps & Pick<SceneProps, "stock" | "sets" | "onTidy">;
 export function FileHead({ item, copied, onCopyText }: HeadProps) {
   return (
     <div className="min-w-0">
-      <h3 className="text-xl font-bold wrap-anywhere">{item.name}</h3>
+      <h3
+        data-file
+        tabIndex={-1}
+        className="text-xl font-bold wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      >
+        {item.name}
+      </h3>
       <p className="mt-1 text-sm text-text-3 tabular-nums">{specsText(item)}</p>
       <LongPath path={item.written} className="mt-2 text-2xs" />
       <CopyLink path={item.written} copied={copied} onCopyText={onCopyText} label="Copy path" />
