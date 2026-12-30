@@ -52,6 +52,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: npm pack
       - run: node scripts/bundle.mjs dittosaur-*.tgz bundles
+      - run: node scripts/smoke.mjs dittosaur-*.tgz
+      - run: node scripts/smoke.mjs --bundles bundles
       - uses: actions/upload-artifact@v7
         with:
           name: release
@@ -60,12 +62,9 @@ jobs:
             bundles
           if-no-files-found: error
 
-  try:
+  linux:
     needs: build
-    strategy:
-      matrix:
-        system: [macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.system }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -80,7 +79,7 @@ jobs:
 
   publish:
     if: github.event_name == 'push'
-    needs: [test, try]
+    needs: [test, linux]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
