@@ -9,8 +9,10 @@ import {
   usesFile,
 } from "./changes";
 
+export type Project = "ghost" | "calypso";
 export type Task = {
   id: string;
+  project: Project;
   about: string;
   prompt: string;
   seed?: { copy: { from: string; to: string }; write: { path: string; text: string } };
@@ -53,7 +55,7 @@ const MANIFEST = JSON.stringify(
   2,
 );
 
-const reuses =
+export const reuses =
   (...files: string[]) =>
   (changes: Changes): Check[] => [
     { name: "added no second drawing", passed: !drewAnother(changes) && !tookFromPackage(changes) },
@@ -110,7 +112,7 @@ function mergesOrbs(changes: Changes): Check[] {
   ];
 }
 
-export const TASKS: Task[] = [
+const OWN: Omit<Task, "project">[] = [
   {
     id: "flag",
     about: "The icon is there, under its own name",
@@ -193,3 +195,5 @@ export const TASKS: Task[] = [
     check: mergesOrbs,
   },
 ];
+
+export const TASKS = OWN.map((task): Task => ({ ...task, project: "ghost" }));

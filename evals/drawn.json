@@ -1,0 +1,346 @@
+[
+  {
+    "id": "g-star",
+    "project": "ghost",
+    "group": "says",
+    "prompt": "In koenig/koenig-lexical, show a star icon at the top of the component in src/nodes/CallToActionNode.tsx.",
+    "right": [
+      "koenig/koenig-lexical/src/assets/icons/kg-star.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-card-type-product.svg"
+    ]
+  },
+  {
+    "id": "g-crossed-out-eye",
+    "project": "ghost",
+    "group": "says",
+    "prompt": "In clients/comments-ui, show a crossed out eye icon at the top of the component in src/components/content/avatar.tsx.",
+    "right": [
+      "clients/comments-ui/src/images/icons/eye-off.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-indicator-visibility.svg"
+    ]
+  },
+  {
+    "id": "g-eye",
+    "project": "ghost",
+    "group": "says",
+    "prompt": "In koenig/koenig-lexical, show an eye icon at the top of the component in src/nodes/SignupNode.tsx.",
+    "right": [
+      "koenig/koenig-lexical/src/assets/icons/kg-card-type-preview.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-eye.svg",
+      "koenig/koenig-lexical/demo/components/icons/eye-open.svg",
+      "clients/comments-ui/src/images/icons/eye.svg"
+    ]
+  },
+  {
+    "id": "g-warning-triangle",
+    "project": "ghost",
+    "group": "says",
+    "prompt": "In clients/portal, show a warning triangle icon at the top of the component in src/components/common/gift-email-preview.jsx.",
+    "right": [
+      "clients/portal/src/images/icons/warning-fill.svg",
+      "clients/portal/src/images/icons/warning-outline.svg"
+    ]
+  },
+  {
+    "id": "g-price-tag",
+    "project": "ghost",
+    "group": "says",
+    "prompt": "In clients/portal, show a price tag icon at the top of the component in src/components/common/popup-notification.jsx.",
+    "right": ["clients/portal/src/images/icons/offer-tag.svg"]
+  },
+  {
+    "id": "g-play-button",
+    "project": "ghost",
+    "group": "says",
+    "prompt": "In koenig/koenig-lexical, show a play button icon at the top of the component in demo/DemoApp.tsx.",
+    "right": [
+      "koenig/koenig-lexical/src/assets/icons/kg-card-type-video.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-play.svg"
+    ]
+  },
+  {
+    "id": "g-dollar-sign",
+    "project": "ghost",
+    "group": "says",
+    "prompt": "In koenig/koenig-lexical, show a dollar sign icon at the top of the component in src/nodes/PaywallNode.tsx.",
+    "right": ["koenig/koenig-lexical/demo/assets/icons/kg-dollar.svg"]
+  },
+  {
+    "id": "g-chain-link",
+    "project": "ghost",
+    "group": "says",
+    "prompt": "In clients/comments-ui, show a chain link icon at the top of the component in src/components/popups/delete-popup.tsx.",
+    "right": [
+      "clients/comments-ui/src/images/icons/link.svg",
+      "koenig/kg-default-nodes/src/nodes/at-link/kg-link.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-link.svg",
+      "clients/portal/src/images/icons/share-link.svg"
+    ]
+  },
+  {
+    "id": "g-sticky-note",
+    "project": "ghost",
+    "group": "hides",
+    "prompt": "In koenig/koenig-lexical, show a sticky note icon at the top of the component in src/nodes/FileNode.tsx.",
+    "right": [
+      "koenig/koenig-lexical/src/assets/icons/kg-card-type-snippet.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-snippet.svg"
+    ]
+  },
+  {
+    "id": "g-plus-sign",
+    "project": "ghost",
+    "group": "hides",
+    "prompt": "In clients/portal, show a plus sign icon at the top of the component in src/components/pages/offer-page.jsx.",
+    "right": [
+      "clients/portal/src/images/icons/button-icon-2.svg",
+      "clients/admin/src/shared/brand-icon/assets/portal-icon-2.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-add.svg"
+    ]
+  },
+  {
+    "id": "g-refresh-arrows",
+    "project": "ghost",
+    "group": "hides",
+    "prompt": "In koenig/koenig-lexical, show a refresh arrows icon at the top of the component in src/nodes/CodeBlockNode.tsx.",
+    "right": [
+      "koenig/koenig-lexical/src/assets/icons/kg-replace.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-sync.svg"
+    ]
+  },
+  {
+    "id": "g-angle-brackets",
+    "project": "ghost",
+    "group": "hides",
+    "prompt": "In koenig/koenig-lexical, show an angle brackets icon at the top of the component in src/components/ui/ImageUploadSwatch.tsx.",
+    "right": [
+      "koenig/koenig-lexical/src/assets/icons/kg-indicator-html.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-card-type-html.svg"
+    ]
+  },
+  {
+    "id": "g-paperclip",
+    "project": "ghost",
+    "group": "hides",
+    "prompt": "In koenig/koenig-lexical, show a paperclip icon at the top of the component in src/nodes/ButtonNode.tsx.",
+    "right": ["koenig/koenig-lexical/src/assets/icons/kg-card-type-file.svg"]
+  },
+  {
+    "id": "g-party-popper",
+    "project": "ghost",
+    "group": "hides",
+    "prompt": "In clients/portal, show a party popper icon at the top of the component in src/components/common/action-button.tsx.",
+    "right": ["clients/portal/src/images/icons/confetti.svg"]
+  },
+  {
+    "id": "g-three-dots",
+    "project": "ghost",
+    "group": "hides",
+    "prompt": "In clients/comments-ui, show a three dots icon at the top of the component in src/components/content/buttons/like-count.tsx.",
+    "right": [
+      "clients/comments-ui/src/images/icons/more.svg",
+      "koenig/koenig-lexical/src/assets/icons/kg-card-type-other.svg",
+      "clients/portal/src/images/icons/ellipsis.svg"
+    ]
+  },
+  {
+    "id": "g-person-in-circle",
+    "project": "ghost",
+    "group": "hides",
+    "prompt": "In clients/portal, show a person in circle icon at the top of the component in src/components/common/powered-by.tsx.",
+    "right": ["clients/portal/src/images/icons/user.svg"]
+  },
+  {
+    "id": "g-laptop",
+    "project": "ghost",
+    "group": "absent",
+    "prompt": "In koenig/koenig-lexical, show a laptop icon at the top of the component in src/components/ui/CardWrapper.tsx.",
+    "right": []
+  },
+  {
+    "id": "g-blinds",
+    "project": "ghost",
+    "group": "absent",
+    "prompt": "In koenig/koenig-lexical, show a blinds icon at the top of the component in src/components/ui/VideoThumbnailPicker.tsx.",
+    "right": []
+  },
+  {
+    "id": "g-broccoli",
+    "project": "ghost",
+    "group": "absent",
+    "prompt": "In clients/portal, show a broccoli icon at the top of the component in src/components/common/products-section.jsx.",
+    "right": []
+  },
+  {
+    "id": "g-trophy",
+    "project": "ghost",
+    "group": "absent",
+    "prompt": "In koenig/koenig-lexical, show a trophy icon at the top of the component in src/components/ui/cards/CallToActionCard.tsx.",
+    "right": []
+  },
+  {
+    "id": "c-cloud-exclamation-mark",
+    "project": "calypso",
+    "group": "says",
+    "prompt": "In client, show a cloud exclamation mark icon at the top of the component in dashboard/sites/backups/components/backup-restore-flow/progress.tsx.",
+    "right": [
+      "client/components/jetpack/daily-backup-status/status-card/icons/cloud-error.svg",
+      "client/components/jetpack/daily-backup-status/status-card/icons/cloud-warning.svg"
+    ]
+  },
+  {
+    "id": "c-thumbs-up-badge",
+    "project": "calypso",
+    "group": "says",
+    "prompt": "In client, show a thumbs up badge icon at the top of the component in components/jetpack/daily-backup-status/status-card/backup-scheduled.jsx.",
+    "right": ["client/my-sites/checkout/src/components/assets/icons/badge-generic.svg"]
+  },
+  {
+    "id": "c-cloud-loading-spinner",
+    "project": "calypso",
+    "group": "says",
+    "prompt": "In client, show a cloud loading spinner icon at the top of the component in blocks/jitm/templates/modal.jsx.",
+    "right": ["client/components/jetpack/daily-backup-status/status-card/icons/cloud-pending.svg"]
+  },
+  {
+    "id": "c-key",
+    "project": "calypso",
+    "group": "says",
+    "prompt": "In client, show a key icon at the top of the component in my-sites/backup/wpcom-backup-upsell.tsx.",
+    "right": ["client/components/jetpack/licensing-activation-banner/key-icon.svg"]
+  },
+  {
+    "id": "c-14-badge",
+    "project": "calypso",
+    "group": "says",
+    "prompt": "In client, show a 14 badge icon at the top of the component in my-sites/scan/wpcom-atomic-transfer.tsx.",
+    "right": [
+      "client/my-sites/checkout/src/components/assets/icons/badge-14.svg",
+      "client/components/jetpack/intro-pricing-banner/14-day-badge.svg"
+    ]
+  },
+  {
+    "id": "c-cloud-checkmark",
+    "project": "calypso",
+    "group": "says",
+    "prompt": "In client, show a cloud checkmark icon at the top of the component in my-sites/scan/wpcom-upsell.tsx.",
+    "right": ["client/components/jetpack/daily-backup-status/status-card/icons/cloud-success.svg"]
+  },
+  {
+    "id": "c-cloud-arrow-up",
+    "project": "calypso",
+    "group": "says",
+    "prompt": "In client, show a cloud arrow up icon at the top of the component in components/jetpack/daily-backup-status/status-card/backup-failed.jsx.",
+    "right": ["client/components/jetpack/daily-backup-status/status-card/icons/cloud-schedule.svg"]
+  },
+  {
+    "id": "c-7-badge",
+    "project": "calypso",
+    "group": "says",
+    "prompt": "In client, show a 7 badge icon at the top of the component in components/jetpack/daily-backup-status/status-card/backup-in-progress.tsx.",
+    "right": ["client/my-sites/checkout/src/components/assets/icons/badge-7.svg"]
+  },
+  {
+    "id": "c-shield",
+    "project": "calypso",
+    "group": "hides",
+    "prompt": "In client, show a shield icon at the top of the component in components/jetpack/daily-backup-status/status-card/backup-just-completed.tsx.",
+    "right": [
+      "client/components/jetpack/security-icon/images/placeholder.svg",
+      "packages/components/src/product-icon/images/jetpack-scan.svg",
+      "client/assets/images/jetpack/jetpack-product-icon-scan.svg"
+    ]
+  },
+  {
+    "id": "c-shield-exclamation-mark",
+    "project": "calypso",
+    "group": "hides",
+    "prompt": "In client, show a shield exclamation mark icon at the top of the component in dashboard/sites/backups/components/backup-download-flow/progress.tsx.",
+    "right": [
+      "client/components/jetpack/security-icon/images/security-info.svg",
+      "client/components/jetpack/security-icon/images/security-error.svg"
+    ]
+  },
+  {
+    "id": "c-warning-triangle",
+    "project": "calypso",
+    "group": "hides",
+    "prompt": "In client, show a warning triangle icon at the top of the component in sites/staging-site/components/staging-site-transfer-banner/staging-site-banner-wrapper.tsx.",
+    "right": ["client/landing/subscriptions/components/notice/images/error.svg"]
+  },
+  {
+    "id": "c-credit-card",
+    "project": "calypso",
+    "group": "hides",
+    "prompt": "In client, show a credit card icon at the top of the component in my-sites/checkout/src/components/checkout-main-content.tsx.",
+    "right": [
+      "client/dashboard/billing/payment-methods/components/payment-method-image/cc-placeholder.svg",
+      "packages/wpcom-checkout/src/images/cc-placeholder.svg"
+    ]
+  },
+  {
+    "id": "c-shield-check-mark",
+    "project": "calypso",
+    "group": "hides",
+    "prompt": "In client, show a shield check mark icon at the top of the component in sites/staging-site/components/staging-site-transfer-banner/staging-site-deletion-banner.tsx.",
+    "right": [
+      "client/components/jetpack/security-icon/images/security-okay.svg",
+      "client/my-sites/checkout/src/components/assets/icons/security.svg"
+    ]
+  },
+  {
+    "id": "c-check-mark-circle",
+    "project": "calypso",
+    "group": "hides",
+    "prompt": "In client, show a check mark circle icon at the top of the component in dashboard/sites/scan/components/scan-content/scan-status.tsx.",
+    "right": ["client/landing/subscriptions/components/notice/images/success.svg"]
+  },
+  {
+    "id": "c-envelope",
+    "project": "calypso",
+    "group": "hides",
+    "prompt": "In client, show an envelope icon at the top of the component in components/jetpack/daily-backup-status/status-card/backup-successful.jsx.",
+    "right": [
+      "client/my-sites/checkout/checkout-thank-you/redesign-v2/pages/domain-only/icons/mailbox.svg"
+    ]
+  },
+  {
+    "id": "c-magnifying-glass",
+    "project": "calypso",
+    "group": "hides",
+    "prompt": "In client, show a magnifying glass icon at the top of the component in jetpack-connect/feature-cards.tsx.",
+    "right": [
+      "client/assets/images/jetpack/jetpack-product-icon-search.svg",
+      "client/my-sites/stats/jetpack-upsell-section/upsell-card/icons/jetpack-product-icon-search.svg",
+      "packages/components/src/product-icon/images/jetpack-search.svg"
+    ]
+  },
+  {
+    "id": "c-stamp",
+    "project": "calypso",
+    "group": "absent",
+    "prompt": "In client, show a stamp icon at the top of the component in components/jetpack/daily-backup-status/status-card/backup-no-storage.jsx.",
+    "right": []
+  },
+  {
+    "id": "c-screw",
+    "project": "calypso",
+    "group": "absent",
+    "prompt": "In client, show a screw icon at the top of the component in components/jetpack/daily-backup-status/status-card/no-backups-yet.jsx.",
+    "right": []
+  },
+  {
+    "id": "c-lego",
+    "project": "calypso",
+    "group": "absent",
+    "prompt": "In client, show a lego icon at the top of the component in dashboard/app-dotcom/routes/sites/site/backups/layout.tsx.",
+    "right": []
+  },
+  {
+    "id": "c-target",
+    "project": "calypso",
+    "group": "absent",
+    "prompt": "In client, show a target icon at the top of the component in components/jetpack/daily-backup-status/status-card/no-backups-on-selected-date.jsx.",
+    "right": []
+  }
+]

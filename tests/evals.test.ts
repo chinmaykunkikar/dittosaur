@@ -3,7 +3,7 @@ import { readRun } from "@/evals/agent";
 import { type Changes, changesFrom } from "@/evals/changes";
 import { TASKS } from "@/evals/tasks";
 
-const none: Changes = { added: [], changed: [], deleted: [], lines: [] };
+const none: Changes = { added: [], changed: [], deleted: [], moved: [], lines: [] };
 const failed = (id: string, changes: Partial<Changes>) =>
   TASKS.find((task) => task.id === id)
     ?.check({ ...none, ...changes })
@@ -122,8 +122,34 @@ describe("reading what an agent did", () => {
       added: ["b.svg"],
       changed: ["a.ts"],
       deleted: ["c.png"],
+      moved: [],
       lines: [{ file: "a.ts", text: "++count;" }],
     });
+  });
+
+  it("knows a file that was moved from one that was drawn again", () => {
+    const flag = "clients/comments-ui/src/images/icons/flag.svg";
+    const to = "clients/comments-ui/src/images/flag.svg";
+    const patch = (drawing: string) =>
+      [
+        `diff --git a/${flag} b/${flag}`,
+        "deleted file mode 100644",
+        "@@ -1 +0,0 @@",
+        "-<svg>flag</svg>",
+        `diff --git a/${to} b/${to}`,
+        "new file mode 100644",
+        "@@ -0,0 +1 @@",
+        `+${drawing}`,
+        `diff --git a/${popup} b/${popup}`,
+        `+++ b/${popup}`,
+        "@@ -1,0 +1 @@",
+        "+import FlagIcon from '../../images/flag.svg?react';",
+      ].join("\n");
+    const status = `D\t${flag}\nA\t${to}\nM\t${popup}\n`;
+    const moved = changesFrom(status, patch("<svg>flag</svg>"));
+    expect(moved.moved).toEqual([{ from: flag, to }]);
+    expect(failed("flag", moved)).toEqual([]);
+    expect(failed("flag", changesFrom(status, patch("<svg>other</svg>")))).toHaveLength(3);
   });
 
   it("finds the calls to Dittosaur, and says why a run stopped", () => {

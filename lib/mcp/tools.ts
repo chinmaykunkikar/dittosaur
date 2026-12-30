@@ -26,7 +26,7 @@ export async function findSimilarAsset(db: Db, source: Source, input: Input) {
   }
   if (path) return compareFile(db, source, path, topN);
   if (name) {
-    const { found, hint } = findByName(db, source, name, topN);
+    const { found, hint } = await findByName(db, source, name, topN);
     return ok(withContext(db, source, found, hint));
   }
   const markup = svgIn(svg ?? "");

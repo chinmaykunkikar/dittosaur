@@ -10,6 +10,7 @@ export const NEAR = 0.11;
 const SHAPE_ALONE = 0.16;
 const SHAPE_AND_NAME = 0.25;
 const KNOWN = 0.3;
+export const WORTH_A_LOOK = 0.35;
 const NAMED_WITHIN = 0.05;
 const MOST_NAMES = 10;
 const RECOLOURED: Record<Kind, number> = { icon: 0.35, picture: 0.07 };
