@@ -1,4 +1,7 @@
+import type { RefObject } from "react";
 import { EASE_OUT_EXPO } from "@/lib/motion";
+import type { Stock } from "@/lib/search/stock";
+import type { Wall } from "@/lib/wall/wall";
 
 const FLYING = 60;
 export const FLIGHT_MS = 200;
@@ -82,5 +85,15 @@ export function flyFromWall({ target, ghost, from, duration, easing, lift, onLan
     hidden.cancel();
     flight.cancel();
     ghost.remove();
+  };
+}
+
+export function originIn(wall: RefObject<Wall | null>, stock: Stock) {
+  return (id: number): Spot | null => {
+    const item = stock.byId.get(id);
+    const grid = document.getElementById("wall")?.getBoundingClientRect();
+    if (!item || !grid || !wall.current) return null;
+    const { x, y, size } = wall.current.layout;
+    return { x: grid.left + (x[item.index] ?? 0), y: grid.top + (y[item.index] ?? 0), size };
   };
 }

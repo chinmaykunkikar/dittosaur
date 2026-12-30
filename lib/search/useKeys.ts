@@ -25,8 +25,8 @@ type Options = {
   stock: Stock;
   search: Search;
   pick: (item: Item) => void;
-  dismiss: () => boolean;
-  show: (item: Item) => void;
+  letGo: () => boolean;
+  enter: (item: Item) => void;
   say: (item: Item) => void;
 };
 
@@ -98,18 +98,18 @@ export function useKeys(options: Options): void {
     };
 
     const leave = () => {
-      const { field, wall, search, dismiss } = latest.current;
-      if (dismiss()) return;
+      const { field, wall, search, letGo } = latest.current;
+      if (letGo()) return;
       if (search.scene.view.type === "all" && wall.current?.hovered) wall.current.lookAway();
       else void search.open({ type: "all" });
       field.current?.focus();
     };
 
-    const enter = (tile: HTMLElement | null) => {
-      const { stock, wall, search, pick, show } = latest.current;
+    const goIn = (tile: HTMLElement | null) => {
+      const { stock, wall, search, pick, enter } = latest.current;
       const item = tile ? stock.byId.get(Number(tile.dataset.tile)) : search.scene.chosen;
       if (tile && item) void search.choose(item);
-      if (item) show(item);
+      if (item) enter(item);
       else if (wall.current?.hovered) pick(wall.current.hovered);
     };
 
@@ -145,7 +145,7 @@ export function useKeys(options: Options): void {
         step(way);
       } else if (e.key === "Enter") {
         e.preventDefault();
-        enter(tile);
+        goIn(tile);
       } else if (isPrintable) {
         roaming.current = false;
         if (!typing) field.current?.focus();

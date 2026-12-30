@@ -24,7 +24,7 @@ export async function readDemo(root: string, origin: { commit: string; date: str
   await runIndexer({ db, source: added, config, full: true, progressWrite: () => {} });
   const [source] = listSources(db);
   if (!source) throw new Error("the project was not read");
-  const images = listStock(db, source.id);
+  const images = listStock(db, source.id).map((image) => ({ ...image, seenAt: 0 }));
   const { sheet, side, across, drawings, icons } = known;
   const samples = await readSamples(db, source, images);
   const thumbs = listThumbs(db, source.id);

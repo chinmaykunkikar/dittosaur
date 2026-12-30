@@ -53,9 +53,17 @@ export function useUsages(assetId: number, enabled: boolean) {
   });
 }
 
-export function fetchSimilar(client: QueryClient, assetId: number): Promise<Near> {
-  return client.fetchQuery({
+const similarQuery = (assetId: number) =>
+  queryOptions({
     queryKey: qk.similar(assetId),
     queryFn: () => apiGet<Near>(`/api/assets/${assetId}/similar`),
+    retry: false,
   });
+
+export function useSimilar(assetId: number) {
+  return useQuery(similarQuery(assetId));
+}
+
+export function fetchSimilar(client: QueryClient, assetId: number): Promise<Near> {
+  return client.fetchQuery(similarQuery(assetId));
 }

@@ -1,6 +1,5 @@
-import type { Box } from "@/lib/search/beside";
-
-export type Side = "above" | "below" | "right";
+export type Box = { left: number; top: number; right: number; bottom: number };
+export type Side = "above" | "below" | "left" | "right";
 export type Aim = { side: Side; fromStart?: boolean };
 export type Size = { width: number; height: number };
 export type Spot = { left: number; top: number; arrow: number };
@@ -18,10 +17,11 @@ export function placeNote(target: Box, note: Size, room: Size, { side, fromStart
   const [midX, midY] = [(target.left + target.right) / 2, (target.top + target.bottom) / 2];
   const inX = (left: number) => clamp(left, MARGIN, room.width - note.width - MARGIN);
   const inY = (top: number) => clamp(top, MARGIN, room.height - note.height - MARGIN);
-  if (side === "right") {
+  if (side === "left" || side === "right") {
     const top = inY(midY - note.height / 3);
     const arrow = clamp(midY - top, ARROW_INSET, note.height - ARROW_INSET);
-    return { left: inX(target.right + GAP), top, arrow };
+    const left = side === "left" ? target.left - GAP - note.width : target.right + GAP;
+    return { left: inX(left), top, arrow };
   }
   const left = inX(fromStart ? target.left : midX - note.width / 2);
   const top = side === "above" ? target.top - GAP - note.height : target.bottom + GAP;

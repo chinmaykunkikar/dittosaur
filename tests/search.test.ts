@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { popFor } from "@/components/search/useBeside";
+import { detailsOf, sheetOf } from "@/components/search/useDetails";
 import type { StockImage } from "@/lib/db/queries/stock";
 import type { Near, PictureMatch } from "@/lib/match/find";
-import { hangFrom, type Placement, placeBeside, placeUnder } from "@/lib/search/beside";
-import { buildStock, buildStocks, type Item, type Meaning, search } from "@/lib/search/stock";
+import {
+  buildStock,
+  buildStocks,
+  type Item,
+  type Meaning,
+  search,
+  withFresh,
+} from "@/lib/search/stock";
 import type { Scene } from "@/lib/search/useSearch";
 import {
   type Context,
@@ -11,7 +17,9 @@ import {
   filterOn,
   layOut,
   MANY,
+  similarTo,
   textIn,
+  twinOf,
   type View,
 } from "@/lib/search/views";
 import { maybeText, similarText, specsText, usesText } from "@/lib/search/wording";
@@ -30,6 +38,8 @@ function image(path: string, more: Partial<StockImage> = {}): StockImage {
     across: id,
     down: 0,
     apart: false,
+    seenAt: 0,
+    shows: [],
   };
   const kind = "icon" as const;
   return { id, path, kind, hash: `hash-${id}`, ...rest, ...more };
@@ -72,7 +82,7 @@ describe("searching by name", () => {
 
   it("finds a file by another word for the same thing", () => {
     const { items: bins } = buildStock([image("trash.svg"), image("cloud.svg")]);
-    const meanings: Meaning[] = [[["trash"], ["garbage", "bin", "delete"]]];
+    const meanings: Meaning[] = [[["trash"], ["garbage", "bin", "delete"], "trash"]];
     expect(names(search("bin", bins, meanings).alike)).toEqual(["trash.svg"]);
   });
 
@@ -107,7 +117,7 @@ describe("searching by name", () => {
 });
 
 describe("what a search shows", () => {
-  const meanings: Meaning[] = [[["trash"], ["bin", "delete"]]];
+  const meanings: Meaning[] = [[["trash"], ["bin", "delete"], "trash"]];
   const context = contextOf(
     [image("trash.svg"), image("binary.svg"), image("refresh.svg")],
     meanings,
@@ -148,11 +158,48 @@ describe("what a search shows", () => {
   });
 });
 
+describe("a file whose name doesn’t say what it shows", () => {
+  const meanings: Meaning[] = [
+    [["paperclip"], ["attachment"], "paperclip"],
+    [["dock"], ["attachment"], "dock"],
+    [["star"], ["favourite"], "star"],
+    [["letter"], ["bold"], "letter b"],
+    [["letter"], ["north"], "letter n"],
+  ];
+  const { items } = buildStock([
+    image("card-file.svg", { shows: ["paperclip", "dock"] }),
+    image("panel.svg", { shows: ["drawer", "dock"] }),
+    image("card-product.svg", { shows: ["star"] }),
+    image("star.svg", { shows: [] }),
+    image("kg-strong.svg", { shows: ["letter b"] }),
+  ]);
+
+  it("is found by what it is drawn like", () => {
+    expect(names(search("paperclip", items, meanings).alike)).toEqual(["card-file.svg"]);
+  });
+
+  it("comes after the files that have the name", () => {
+    const found = search("star", items, meanings);
+    expect(names(found.whole)).toEqual(["star.svg"]);
+    expect(names(found.alike)).toEqual(["card-product.svg"]);
+  });
+
+  it("keeps the tags of two drawings with the same words apart", () => {
+    expect(names(search("letter", items, meanings).alike)).toEqual(["kg-strong.svg"]);
+    expect(names(search("bold", items, meanings).alike)).toEqual(["kg-strong.svg"]);
+    expect(names(search("north", items, meanings).alike)).toEqual([]);
+  });
+
+  it("goes by another word only for the drawing it is closest to", () => {
+    expect(names(search("attachment", items, meanings).alike)).toEqual(["card-file.svg"]);
+  });
+});
+
 describe("a prefix that most files share", () => {
   const shared = Array.from({ length: 12 }, (_, i) =>
     image(`icons/kg-thing-${"abcdefghijkl"[i]}x.svg`),
   );
-  const meanings: Meaning[] = [[["trash"], ["bin"]]];
+  const meanings: Meaning[] = [[["trash"], ["bin"], "trash"]];
 
   it("doesn’t hide a file from a search for another word for it", () => {
     const { items } = buildStock([...shared, image("icons/kg-trash.svg")]);
@@ -311,53 +358,6 @@ describe("duplicates still to settle", () => {
   });
 });
 
-describe("details beside an icon", () => {
-  const area = { left: 0, top: 150, right: 1440, bottom: 850 };
-  const boxAt = (x: number, y: number) => ({
-    left: x - 50,
-    top: y - 50,
-    right: x + 50,
-    bottom: y + 50,
-  });
-  const spans = ({ left, width }: Placement) => [left, left + width];
-
-  it("never covers the icon and stays inside the wall", () => {
-    for (const width of [660, 800, 1280, 2000]) {
-      for (let x = 50; x < width; x += 45) {
-        for (let y = 200; y < 850; y += 45) {
-          const icon = boxAt(x, y);
-          const placed = placeBeside(icon, { ...area, right: width });
-          const [left, right] = spans(placed) as [number, number];
-          const isAside = left >= icon.right || right <= icon.left;
-          const isUnder = placed.top !== null && placed.top >= icon.bottom;
-          const isOver = placed.bottom !== null && placed.bottom <= icon.top;
-          expect(isAside || isUnder || isOver).toBe(true);
-          expect(left).toBeGreaterThanOrEqual(0);
-          expect(right).toBeLessThanOrEqual(width);
-          const lowest = placed.top === null ? placed.bottom : placed.top + placed.most;
-          expect(lowest).toBeLessThanOrEqual(area.bottom);
-        }
-      }
-    }
-  });
-
-  it("keeps the same end fixed while the wall scrolls", () => {
-    const low = placeBeside(boxAt(300, 700), area);
-    expect(low.bottom).not.toBeNull();
-    expect(placeBeside(boxAt(300, 220), area, low).bottom).not.toBeNull();
-  });
-
-  it("goes under a search result, so the rest of its row stays in view", () => {
-    const tile = boxAt(300, 300);
-    expect(placeUnder(tile, area).top).toBeGreaterThan(tile.bottom);
-  });
-
-  it("hangs a list from its button without leaving the page", () => {
-    const button = { left: 300, top: 60, right: 380, bottom: 100 };
-    expect(hangFrom(button, { ...area, right: 390 })).toMatchObject({ top: 108, width: 366 });
-  });
-});
-
 describe("an icon opened on the wall", () => {
   const context = contextOf([
     image("icons/heart.svg", { hash: "same" }),
@@ -370,7 +370,9 @@ describe("an icon opened on the wall", () => {
   it("covers and fades nothing, and still knows what is similar", () => {
     const laid = layOut(opened, "icon", context);
     expect(laid).toMatchObject({ keep: null, groups: null, first: heart });
-    expect(similarText(1, laid.similar ?? [], "icon")).toBe("Show 1 exact copy");
+    expect(similarText(1, similarTo(heart, [], context.stocks.icon), "icon")).toBe(
+      "Show 1 exact copy",
+    );
   });
 
   it("keeps the marked icons of the list it was opened from", () => {
@@ -387,35 +389,74 @@ describe("an icon opened on the wall", () => {
   });
 });
 
-describe("what opens beside the wall", () => {
+describe("what the panel shows", () => {
   const context = contextOf([
     image("icons/bell.svg", { hash: "same" }),
     image("shop/bell.svg", { hash: "same" }),
   ]);
   const [bell] = context.stocks.icon.items as [Item];
   const none = { peeked: null, shut: null };
-  const sceneOf = (view: View): Scene => {
+  const detailsFor = (view: View) => {
     const laid = layOut(view, "icon", context);
-    return { tab: "icon", kind: "icon", trail: [view], view, laid, chosen: laid.first, inks: null };
+    const scene = { tab: "icon", kind: "icon", trail: [view], view, laid, chosen: laid.first };
+    return detailsOf({ ...scene, inks: null } as Scene);
   };
+  const picked: View = { type: "pick", item: bell, near: null, onWall: true };
+  const similar: View = { type: "pick", item: bell, near: null };
+  const list: View = { type: "filter", key: "copies" };
+  const typed: View = { type: "search", text: "bell" };
 
-  it("opens an icon on the wall, and a list until it is closed", () => {
-    const picked = { type: "pick" as const, item: bell, near: null, onWall: true };
-    const list = { type: "filter" as const, key: "copies" as const };
-    expect(popFor(sceneOf(picked), none, false)).toMatchObject({ way: "wall", item: bell });
-    expect(popFor(sceneOf(list), none, false)?.way).toBe("list");
-    expect(popFor(sceneOf(list), { ...none, shut: list }, false)).toBeNull();
+  it("always has something in it", () => {
+    expect(detailsFor({ type: "all" }).way).toBe("start");
+    expect(detailsFor({ type: "search", text: "zebra" }).way).toBe("start");
+    expect(detailsFor(picked)).toMatchObject({ way: "wall", item: bell });
+    expect(detailsFor(typed)).toMatchObject({ way: "tile", item: bell });
+    expect(detailsFor(list).way).toBe("list");
+    expect(detailsFor(similar).way).toBe("answer");
   });
 
-  it("opens a search result only when it was asked for", () => {
-    const search = { type: "search" as const, text: "bell" };
-    expect(popFor(sceneOf(search), none, false)).toBeNull();
-    expect(popFor(sceneOf(search), { ...none, peeked: search }, false)?.way).toBe("tile");
+  it("covers a phone only with what was asked for, until it is closed", () => {
+    expect(sheetOf(detailsFor({ type: "all" }), none)).toBeNull();
+    expect(sheetOf(detailsFor(typed), none)).toBeNull();
+    expect(sheetOf(detailsFor(typed), { ...none, peeked: typed })?.way).toBe("tile");
+    for (const view of [picked, list, similar]) {
+      expect(sheetOf(detailsFor(view), none)).not.toBeNull();
+    }
+    expect(sheetOf(detailsFor(list), { ...none, shut: list })).toBeNull();
+    expect(sheetOf(detailsFor(similar), { ...none, shut: { ...similar } })).toBeNull();
+  });
+});
+
+describe("what is new since the last visit", () => {
+  const images = [
+    image("a/bell.svg", { hash: "same", seenAt: 20 }),
+    image("icons/bell.svg", { hash: "same" }),
+    image("icons/cog.svg"),
+    image("icons/moon.svg", { seenAt: 30 }),
+    image("icons/gear.svg", { seenAt: 20 }),
+    image("shop/bell.svg", { hash: "same", seenAt: 10 }),
+    image("photos/team.png", { kind: "picture", seenAt: 30 }),
+  ];
+  const stocks = withFresh(buildStocks(images), 5);
+  const named = (name: string) => stocks.icon.items.find((i) => i.name === name) as Item;
+
+  it("puts copies of what was there first, then the latest, and keeps pictures apart", () => {
+    expect(stocks.icon.fresh.map(({ path }) => path)).toEqual([
+      "a/bell.svg",
+      "shop/bell.svg",
+      "icons/moon.svg",
+      "icons/gear.svg",
+    ]);
+    expect(names(stocks.picture.fresh)).toEqual(["team.png"]);
+    expect(withFresh(stocks, 30).icon.fresh).toEqual([]);
   });
 
-  it("puts the answer in a sheet on a phone and above the tiles elsewhere", () => {
-    const similar = { type: "pick" as const, item: bell, near: null };
-    expect(popFor(sceneOf(similar), none, true)?.way).toBe("answer");
-    expect(popFor(sceneOf(similar), none, false)).toBeNull();
+  it("names the image a new one repeats or looks like, and nothing when it is the first", () => {
+    for (const copy of stocks.icon.fresh.slice(0, 2)) {
+      expect(twinOf(copy, [], stocks.icon)?.path).toBe("icons/bell.svg");
+    }
+    const cog = named("cog.svg");
+    expect(twinOf(named("gear.svg"), [[cog.id, 0.05]], stocks.icon)).toBe(cog);
+    expect(twinOf(named("moon.svg"), [[cog.id, 0.9]], stocks.icon)).toBeNull();
   });
 });

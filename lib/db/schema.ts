@@ -3,6 +3,7 @@ import {
   blob,
   index,
   integer,
+  primaryKey,
   real,
   sqliteTable,
   text,
@@ -66,7 +67,21 @@ export const pictures = sqliteTable("pictures", {
   scene: blob("scene", { mode: "buffer" }),
   across: real("across").notNull().default(0),
   down: real("down").notNull().default(0),
+  shows: text("shows", { mode: "json" }).$type<string[]>(),
 });
+
+export const sightings = sqliteTable(
+  "sightings",
+  {
+    sourceId: integer("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    path: text("path").notNull(),
+    hash: text("hash").notNull(),
+    seenAt: integer("seen_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sourceId, t.path] })],
+);
 
 export const usages = sqliteTable(
   "usages",

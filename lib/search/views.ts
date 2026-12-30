@@ -14,7 +14,7 @@ import {
 
 export const MANY = 160;
 
-export type FilterKey = "copies" | "unused";
+export type FilterKey = "copies" | "unused" | "fresh";
 export type Picture = { url: string; name: string | null };
 export type Check = { picture: Picture; match: PictureMatch };
 
@@ -30,7 +30,6 @@ export type Group = { title: string; items: Item[]; lead?: boolean; total: numbe
 export type Laid = {
   keep: Set<Item> | null;
   groups: Group[] | null;
-  similar?: Group[];
   first: Item | null;
   count?: number;
   found?: Record<Kind, number>;
@@ -52,6 +51,7 @@ const GAPS: Record<
 };
 
 export function filtered(stock: Stock, key: FilterKey): Item[] {
+  if (key === "fresh") return stock.fresh;
   return key === "copies" ? stock.repeated : stock.unused;
 }
 
@@ -74,6 +74,7 @@ export function textIn(trail: View[]): string {
 export const FILTER_LABELS: Record<FilterKey, string> = {
   copies: "duplicates",
   unused: "unreferenced images",
+  fresh: "new images",
 };
 
 function distinct(drafts: Draft[], limit: number): Group[] {
@@ -106,7 +107,7 @@ export function layOut(view: View, kind: Kind, shared: Context, under?: View): L
     const below = isNarrowed ? layOut(under, kind, shared) : null;
     const { count, found } = below ?? {};
     const keep = below?.keep?.size ? below.keep : null;
-    return { ...laid, keep, groups: null, similar: laid.groups ?? [], count, found };
+    return { ...laid, keep, groups: null, count, found };
   }
   return layOutCheck(view.check, context);
 }
@@ -183,19 +184,28 @@ export function copiesOf(item: Item, stock: Stock): Item[] {
   return (stock.copies.get(item.hash) ?? []).filter((other) => other.id !== item.id);
 }
 
-function layOutPick(
-  { item, near }: Extract<View, { type: "pick" }>,
-  { stock, columns }: Local,
-): Laid {
-  const groups = distinct(
+export function twinOf(item: Item, near: Near, stock: Stock): Item | null {
+  const [oldest] = copiesOf(item, stock).sort((a, b) => a.seenAt - b.seenAt);
+  return oldest ?? lookAlikes(item, near, stock)[0] ?? null;
+}
+
+export function similarTo(item: Item, near: Near, stock: Stock, columns = MANY): Group[] {
+  return distinct(
     [
       { title: "Exact copies", items: copiesOf(item, stock), most: MANY },
       { title: "Other sizes and styles", items: otherStyles(item, stock.items), most: MANY },
-      { title: "Look-alikes", items: lookAlikes(item, near ?? [], stock), most: columns * 2 },
+      { title: "Look-alikes", items: lookAlikes(item, near, stock), most: columns * 2 },
       { title: "Similar names", items: similarNames(item, stock.items), ranked: true },
     ],
     columns,
   );
+}
+
+function layOutPick(
+  { item, near }: Extract<View, { type: "pick" }>,
+  { stock, columns }: Local,
+): Laid {
+  const groups = similarTo(item, near ?? [], stock, columns);
   return { keep: new Set([item]), groups, first: item, title: `Like ${item.name}` };
 }
 

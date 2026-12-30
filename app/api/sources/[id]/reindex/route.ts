@@ -3,7 +3,7 @@ import { fail, ok } from "@/lib/api/response";
 import { loadOwnConfig } from "@/lib/config/load";
 import { getDb } from "@/lib/db/client";
 import { getSource } from "@/lib/db/queries/sources";
-import { startIndexerRun } from "@/lib/indexer/run";
+import { readWhenFree, startIndexerRun } from "@/lib/indexer/run";
 import { RunActiveError } from "@/lib/indexer/run-registry";
 import { ProjectError } from "@/lib/projects";
 
@@ -24,11 +24,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
   try {
     const config = await loadOwnConfig(source.root);
-    const { promise } = startIndexerRun({ db, source, config, full: body.data.full ?? false });
-    if (body.data.wait) await promise;
-    else promise.catch(() => {});
+    const options = { db, source, config, full: body.data.full ?? false };
+    if (body.data.wait) await readWhenFree(options);
+    else startIndexerRun(options).promise.catch(() => {});
   } catch (err) {
-    if (err instanceof RunActiveError) return fail(err.message, 409);
+    if (err instanceof RunActiveError) return ok(source, undefined, 202);
     if (err instanceof ProjectError) return fail(err.message, 400);
     if (body.data.wait) return fail(err instanceof Error ? err.message : String(err), 500);
     throw err;

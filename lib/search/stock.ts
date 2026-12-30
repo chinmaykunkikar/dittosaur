@@ -31,11 +31,12 @@ export type Stock = {
   unsettled: Item[][];
   repeated: Item[];
   unused: Item[];
+  fresh: Item[];
 };
 
 export type Stocks = Record<Kind, Stock>;
 
-export type Meaning = [words: string[], tags: string[]];
+export type Meaning = [words: string[], tags: string[], name: string];
 
 function groupBy(items: Item[], key: (item: Item) => string): Map<string, Item[]> {
   const out = new Map<string, Item[]>();
@@ -106,6 +107,7 @@ export function buildStock(images: StockImage[], isCounted = true): Stock {
     unsettled,
     repeated: unsettled.flat(),
     unused: isCounted ? items.filter((i) => i.uses + i.maybe === 0) : [],
+    fresh: [],
   };
 }
 
@@ -119,6 +121,17 @@ export function buildStocks(images: StockImage[], isCounted = true): Stocks {
     icon: of("icon"),
     picture: of("picture"),
   };
+}
+
+export function withFresh({ icon, picture }: Stocks, since: number): Stocks {
+  const mark = (stock: Stock): Stock => {
+    const isRepeated = ({ hash }: Item) => (stock.copies.get(hash)?.length ?? 0) > 1;
+    const fresh = stock.items
+      .filter(({ seenAt }) => seenAt > since)
+      .sort((a, b) => Number(isRepeated(b)) - Number(isRepeated(a)) || b.seenAt - a.seenAt);
+    return { ...stock, fresh };
+  };
+  return { icon: mark(icon), picture: mark(picture) };
 }
 
 const isSameWord = (a: string, b: string) => a === b || a === `${b}s` || b === `${a}s`;
@@ -164,7 +177,34 @@ function wordsIn(text: string): string[] {
   return nameParts(component ?? fileNameIn(text));
 }
 
-export type Found = Named & { alike: Item[]; words: string[]; spelled: string | null };
+type Drawn = { exact: Item[]; loose: Item[] };
+
+function drawnLike(text: string, among: Item[], meanings: Meaning[]): Drawn {
+  const wanted = meaningfulWords(fileNameIn(text));
+  const exact = new Set<string>();
+  const loose = new Set<string>();
+  for (const [words, tags, name] of wanted.length > 0 ? meanings : []) {
+    if (sameWords(words, wanted)) exact.add(name);
+    else if (wanted.every((w) => words.includes(w) || tags.includes(w))) loose.add(name);
+  }
+  const showing = (names: Set<string>, closest?: number) =>
+    among
+      .map((item) => ({
+        item,
+        at: item.shows.slice(0, closest).findIndex((name) => names.has(name)),
+      }))
+      .filter(({ at }) => at >= 0)
+      .sort((a, b) => a.at - b.at || b.item.uses - a.item.uses)
+      .map(({ item }) => item);
+  return { exact: showing(exact), loose: showing(loose, 1) };
+}
+
+export type Found = Named & {
+  alike: Item[];
+  drawn: Drawn;
+  words: string[];
+  spelled: string | null;
+};
 
 function lookFor(wanted: string[], among: Item[], meanings: Meaning[]): Found {
   const readings = [wanted, withoutSizes(wanted), coreParts(wanted)];
@@ -176,7 +216,10 @@ function lookFor(wanted: string[], among: Item[], meanings: Meaning[]): Found {
       starts: [],
       inside: [],
     };
-  return { ...best, alike: sameMeaning(wanted.join(" "), among, meanings), spelled: null };
+  const text = wanted.join(" ");
+  const drawn = drawnLike(text, among, meanings);
+  const alike = new Set([...drawn.exact, ...sameMeaning(text, among, meanings), ...drawn.loose]);
+  return { ...best, alike: [...alike], drawn, spelled: null };
 }
 
 const isEmpty = ({ whole, starts, alike }: Found) =>

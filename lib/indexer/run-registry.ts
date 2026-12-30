@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { indexRuns } from "../db/schema";
 
@@ -105,4 +105,14 @@ export function isRunActive(db: Db, sourceId: number): boolean {
     .where(and(eq(indexRuns.status, "running"), eq(indexRuns.sourceId, sourceId)))
     .get();
   return row !== undefined;
+}
+
+export function lastRunStartedAt(db: Db, sourceId: number): number {
+  const row = db
+    .select({ startedAt: indexRuns.startedAt })
+    .from(indexRuns)
+    .where(and(eq(indexRuns.sourceId, sourceId), eq(indexRuns.status, "done")))
+    .orderBy(desc(indexRuns.id))
+    .get();
+  return row ? Date.parse(`${row.startedAt.replace(" ", "T")}Z`) : 0;
 }

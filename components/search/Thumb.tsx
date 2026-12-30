@@ -10,7 +10,7 @@ type Props = { src: string; pale: boolean; className?: string };
 export function Thumb({ src, pale, className }: Props) {
   if (pale) {
     return (
-      <span className={cn("grid flex-none place-items-center bg-text", className)}>
+      <span className={cn("grid flex-none grid-rows-1 place-items-center bg-text", className)}>
         <Picture src={src} className="size-7/10" />
       </span>
     );

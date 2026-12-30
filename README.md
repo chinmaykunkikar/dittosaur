@@ -65,9 +65,10 @@ Then run `dittosaur init` in each project where you ran `pigmento init`. It repl
 
 One page with three tabs: **Icons**, **Pictures** for illustrations, photos, screenshots and backgrounds, and **Colours** for the colours in your code. You can look around while the code is still being read; the uses fill in when it is done.
 
-- **Type a name.** It also finds other words for the same thing, so "bin" finds `trash.svg`, and it corrects a typo.
+- **Type a name.** It also finds other words for the same thing, so "bin" finds `trash.svg`, and icons whose file name says something else: "paperclip" finds `card-type-file.svg` if that is what it is drawn like. It corrects a typo.
 - **Give it a picture.** Paste or drop an icon, a screenshot, or SVG or JSX code. You get a verdict and the closest files. In a screenshot, Dittosaur finds the icon and leaves out the label next to it. Icons are laid over each other; drag to pull them apart. Pictures are found even after they were resized, cropped or recoloured, and shown side by side.
-- **Click an image** and its details open beside it: the format, dimensions and file size, the lines of code that mention it, and its path the way your code writes it, such as `~assets/icons/bell.svg`, or the file's own path where the code uses relative ones. From there, see its exact copies, other sizes and styles, look-alikes and similar names. Pointing at an image shows its name without opening anything.
+- **Click an image** and its details are on the right: the format, dimensions and file size, the lines of code that mention it, and its path the way your code writes it, such as `~assets/icons/bell.svg`, or the file's own path where the code uses relative ones. From there, see its exact copies, other sizes and styles, look-alikes and similar names. Pointing at an image shows its name without opening anything.
+- **See what is new.** Save an icon while the page is open and it shows up within seconds, with the file it looks like. The list covers everything added since the last day you looked.
 - **No match?** When most of the nearest files are in one folder, Dittosaur suggests saving yours there, named like the files around it.
 - **Clean up duplicates.** Review them with the keyboard: `Enter` keeps the suggested file, `S` leaves a set separate. **Pick the best** settles every likely set at once, and you can still change any of them. Every line that has to change is shown before you decide. Then copy the instructions for your coding agent, and press **Check the code** when it is done. Whatever doesn't match yet is listed.
 - **Check what nothing references.** Copy the instructions, and your agent looks into each file before anything is deleted.
@@ -109,7 +110,7 @@ Without installing it, use `npx -y dittosaur mcp` after the `--`.
 
 It has two tools.
 
-`find_similar_asset` takes one of three things: the `path` of an image file, the `svg` code of an icon, or a `name` to look for. It returns the answer in words, a verdict (`same`, `near`, `drawn`, `named`, `close` or `none`) and the closest images already in the project, each with the path your code would use. When nothing matches for sure, it can also say where to save a new file and what to call it. It always says how many files it checked, and how many icons it could not check because they are drawn in code or come from a package.
+`find_similar_asset` takes one of three things: the `path` of an image file, the `svg` code of an icon, or a `name` to look for. It returns the answer in words, a verdict (`same`, `near`, `drawn`, `named`, `close`, `related` or `none`) and the closest images already in the project, each with the path your code would use. When nothing matches for sure, it can also say where to save a new file and what to call it. It always says how many files it checked, and how many icons it could not check because they are drawn in code or come from a package.
 
 `find_colour` takes a colour value and what it is for: text, a background, a border or an icon. It returns the name to write, where that name is defined, what it turns into in dark mode, and a real line that uses it, so the agent writes it the way your code does. When no name fits for sure it says so and gives none.
 

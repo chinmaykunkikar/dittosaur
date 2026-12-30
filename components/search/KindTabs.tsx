@@ -56,7 +56,7 @@ export function KindTabs({ counts, shown, onShow, children }: Props) {
   return (
     <fieldset
       aria-label="What to look at"
-      className="flex h-11 min-w-0 flex-none gap-1 border-b border-border bg-surface px-2.5"
+      className="flex h-11 min-w-0 flex-none border-b wide:gap-1 border-border bg-surface px-2.5"
     >
       {counts.map(tabFor)}
       <span className="flex-1" />

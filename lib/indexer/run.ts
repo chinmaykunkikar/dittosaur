@@ -1,5 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
-import { resolve, sep } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { and, eq, isNotNull } from "drizzle-orm";
 import pLimit from "p-limit";
 import type { Config } from "../config/schema";
@@ -14,17 +14,19 @@ import { deleteMissing } from "./delete";
 import { emitStage } from "./events";
 import { hashBuffer } from "./hash";
 import { followMerges } from "./merges";
-import { arrangePictures, savePictures } from "./pictures";
+import { arrangePictures, nameIcons, savePictures } from "./pictures";
 import { Progress } from "./progress";
 import { createReach } from "./reach";
-import { acquireRun, completeRun } from "./run-registry";
+import { acquireRun, completeRun, RunActiveError } from "./run-registry";
 import { scan } from "./scan";
+import { noteSightings } from "./sightings";
 import type { ScannedFile } from "./types";
 import { bulkUpsert } from "./upsert";
-import { MOST_UNSURE, scanUsages } from "./usage";
+import { codeRootsOf, MOST_UNSURE, scanUsages } from "./usage";
 import { rebuildUsages } from "./usage-store";
 
 const PER_FILE_CONCURRENCY = 16;
+const LOOK_AGAIN_MS = 150;
 
 export type IndexerOptions = {
   db: Db;
@@ -43,6 +45,18 @@ export type IndexerOptions = {
 export function startIndexerRun(opts: IndexerOptions): { promise: Promise<void> } {
   const runId = acquireRun(opts.db, opts.source.id);
   return { promise: executeRun(opts, runId) };
+}
+
+export async function readWhenFree(opts: IndexerOptions): Promise<void> {
+  for (;;) {
+    try {
+      await startIndexerRun(opts).promise;
+      return;
+    } catch (err) {
+      if (!(err instanceof RunActiveError)) throw err;
+      await setTimeout(LOOK_AGAIN_MS);
+    }
+  }
 }
 
 export async function runIndexer(opts: IndexerOptions): Promise<void> {
@@ -141,6 +155,16 @@ async function runStages(opts: IndexerOptions): Promise<void> {
     return { result: n, detail: `${n} rows` };
   });
 
+  await stage(progress, sourceId, "name", async () => {
+    const n = await nameIcons(db, sourceId);
+    return { result: n, detail: `${n} icons` };
+  });
+
+  await stage(progress, sourceId, "sightings", () => {
+    const n = noteSightings(db, { sourceId, isFirst: source.lastIndexedAt === null });
+    return { result: n, detail: `${n} new` };
+  });
+
   await stage(progress, sourceId, "arrange", () => {
     const n = arrangePictures(db, sourceId);
     return { result: n, detail: `${n} pictures` };
@@ -152,7 +176,7 @@ async function runStages(opts: IndexerOptions): Promise<void> {
   });
 
   const reach = await stage(progress, sourceId, "usage-scan", async () => {
-    const codeRoots = [source.root, ...outsideRoots(source.root, config.codeRoots)];
+    const codeRoots = codeRootsOf(source.root, config);
     const reading = { sourceId, codeRoots, ignore: config.ignore, assets: allAssets };
     const outOfReach = createReach();
     const built = createBuiltPaths();
@@ -179,12 +203,6 @@ async function runStages(opts: IndexerOptions): Promise<void> {
   const totalMs = Date.now() - runStart;
   progress.done(`(source: ${source.label})`);
   emitStage({ type: "run-end", sourceId, ms: totalMs });
-}
-
-function outsideRoots(root: string, codeRoots: string[]): string[] {
-  return codeRoots
-    .map((path) => resolve(root, path))
-    .filter((path) => path !== root && !path.startsWith(root + sep));
 }
 
 export type IndexedImage = { asset: NewAsset; drawing: Drawn | null };

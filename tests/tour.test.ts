@@ -77,6 +77,8 @@ describe("what the answer teaches", () => {
     across: i,
     down: 0,
     apart: false,
+    seenAt: 0,
+    shows: [],
   }));
   const context = { stocks: buildStocks(images), meanings: [], columns: 8, project: "repo" };
   const [first, other] = context.stocks.icon.items;
@@ -117,5 +119,12 @@ describe("where a note goes", () => {
     expect(left).toBe(594);
     expect(top + note.height).toBeLessThanOrEqual(room.height - 12);
     expect(top + arrow).toBe(740);
+  });
+
+  it("stands left of the panel and points into it", () => {
+    const start = { left: 900, top: 150, right: 1256, bottom: 450 };
+    const { left, top, arrow } = placeNote(start, note, room, { side: "left" });
+    expect(left + note.width).toBe(886);
+    expect(top + arrow).toBe(300);
   });
 });

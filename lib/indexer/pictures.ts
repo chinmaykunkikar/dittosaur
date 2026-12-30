@@ -1,8 +1,11 @@
-import { eq } from "drizzle-orm";
+import { setImmediate } from "node:timers/promises";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { assets, pictures } from "../db/schema";
 import { packShapes, unpackShapes } from "../match/compare";
+import { knownDrawings } from "../match/known";
 import { packScene } from "../match/scene";
+import { namesOf } from "../match/verdict";
 import { arrange } from "./arrange";
 import type { IndexedImage } from "./run";
 
@@ -28,6 +31,7 @@ export function savePictures(db: Db, sourceId: number, images: IndexedImage[]): 
         pale: drawing.pale,
         kind: drawing.kind,
         scene: drawing.kind === "picture" && drawing.scene ? packScene(drawing.scene) : null,
+        shows: null,
       };
       tx.insert(pictures)
         .values({ assetId, ...picture })
@@ -35,6 +39,32 @@ export function savePictures(db: Db, sourceId: number, images: IndexedImage[]): 
         .run();
     }
   });
+}
+
+export async function nameIcons(db: Db, sourceId: number): Promise<number> {
+  const rows = db
+    .select({ id: pictures.assetId, hash: assets.contentHash, shapes: pictures.shapes })
+    .from(pictures)
+    .innerJoin(assets, eq(assets.id, pictures.assetId))
+    .where(and(eq(assets.sourceId, sourceId), eq(pictures.kind, "icon"), isNull(pictures.shows)))
+    .all();
+  if (rows.length === 0) return 0;
+  const known = await knownDrawings();
+  const names = new Map<string, string[]>();
+  for (const { hash, shapes } of rows) {
+    if (names.has(hash)) continue;
+    names.set(hash, namesOf(unpackShapes(shapes), known));
+    await setImmediate();
+  }
+  db.transaction((tx) => {
+    for (const { id, hash } of rows) {
+      tx.update(pictures)
+        .set({ shows: names.get(hash) ?? [] })
+        .where(eq(pictures.assetId, id))
+        .run();
+    }
+  });
+  return rows.length;
 }
 
 export function arrangePictures(db: Db, sourceId: number): number {

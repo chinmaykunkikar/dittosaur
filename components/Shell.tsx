@@ -28,7 +28,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const reading = useIndexerStatus();
   useProjectInAddress();
   return (
-    <div className="group/shell relative flex h-dvh flex-col overflow-hidden bg-bg">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-bg">
       <Content reading={reading}>{children}</Content>
     </div>
   );
