@@ -1,6 +1,14 @@
 "use client";
 
-import { type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ProjectMenu } from "@/components/search/ProjectMenu";
 import { Wordmark } from "@/components/Wordmark";
 import { cn } from "@/lib/cn";
@@ -12,6 +20,7 @@ import { type Colours, useColours } from "@/lib/colour/useColours";
 import type { Source } from "@/lib/db/schema";
 import { usePastedText } from "@/lib/search/usePastedText";
 import { plural } from "@/lib/search/wording";
+import { useExplorerStore } from "@/lib/store";
 import type { Stop } from "@/lib/tidy/round";
 import type { CopySet } from "@/lib/tidy/status";
 import { drawColours } from "@/lib/wall/colours";
@@ -24,12 +33,15 @@ import { ColourList } from "./ColourList";
 import { ColourWall } from "./ColourWall";
 import { AnswerCard, Merged, MissingCard, Words } from "./Found";
 import { Home } from "./Home";
+import { PANEL, SLIDES_IN, WITH_PANEL } from "./layout";
 import { Pair } from "./parts";
+
+export type Asked = { text: string; hungAt: number | null };
 
 type Props = {
   source: Source;
   palette: Palette;
-  asked: string;
+  asked: Asked;
   tabs: ReturnType<typeof countTabs>;
   sets: CopySet[] | undefined;
   onShow: (tab: Tab) => void;
@@ -40,7 +52,22 @@ const buttonsIn = (panel: HTMLElement | null) => [
   ...(panel?.querySelectorAll<HTMLElement>("button") ?? []),
 ];
 
+const SEEN_MS = 300;
 const WAY = "flex cursor-pointer items-center px-5 hover:bg-sunken phone:px-6";
+
+function useArrival(sourceId: number, { text, hungAt }: Asked) {
+  const unveil = useExplorerStore((s) => s.unveil);
+  const [arrival] = useState(() => {
+    const isFirstLook = !useExplorerStore.getState().unveiled.includes(sourceId);
+    const at = performance.now();
+    const hasHung = hungAt !== null && at - hungAt > SEEN_MS;
+    return hasHung || (isFirstLook && text === "") ? { at, hungAt } : null;
+  });
+  useEffect(() => {
+    if (arrival) unveil(sourceId);
+  }, [arrival, unveil, sourceId]);
+  return arrival;
+}
 
 export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTidy }: Props) {
   const root = useRef<HTMLDivElement>(null);
@@ -56,7 +83,8 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
     [],
   );
   const project = source.label;
-  const colours = useColours({ book, project, asked, leftAt, say: setSpoken });
+  const arrival = useArrival(source.id, asked);
+  const colours = useColours({ book, project, asked: asked.text, leftAt, say: setSpoken });
   const { trail, top, lit, merges, type, back } = colours;
   const { view, text, left } = top;
   const screen = `${trail.length} ${JSON.stringify(view)}`;
@@ -98,7 +126,7 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
     <div
       ref={root}
       data-colours
-      className="absolute inset-0 z-10 grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] bg-surface phone:grid-cols-[minmax(0,1fr)_21.25rem] phone:grid-rows-[auto_minmax(0,1fr)] wide:grid-cols-[minmax(0,1fr)_22.5rem] wide:grid-rows-[4rem_minmax(0,1fr)] full:grid-cols-[minmax(0,1fr)_25rem]"
+      className="absolute inset-0 z-10 grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] phone:grid-cols-[minmax(0,1fr)_auto] wide:grid-rows-[4rem_minmax(0,1fr)]"
     >
       <header className="flex flex-wrap border-b border-border bg-surface wide:flex-nowrap wide:items-stretch wide:pr-2">
         <ProjectMenu
@@ -123,7 +151,7 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
       <p className="hidden items-center border-b border-l border-border bg-surface px-6 pb-1 text-2xl font-bold phone:flex">
         <Wordmark />
       </p>
-      <main className="flex min-h-0 min-w-0 flex-col bg-surface">
+      <main className="flex min-h-0 min-w-0 flex-col phone:col-span-2">
         <KindTabs
           counts={tabs.map((tab) =>
             tab.tab === "colour" ? { ...tab, count: standing.length } : tab,
@@ -139,33 +167,39 @@ export function ColourScreen({ source, palette, asked, tabs, sets, onShow, onTid
             Save as a picture
           </button>
         </KindTabs>
-        <div className="relative min-h-0 flex-1 overflow-hidden">
-          <ColourWall colours={colours} say={setSpoken} />
+        <div className={WITH_PANEL}>
+          <div className="relative min-h-0 overflow-hidden">
+            <ColourWall colours={colours} arrival={arrival} say={setSpoken} />
+          </div>
+          <aside className={cn(PANEL, "flex flex-col", arrival?.hungAt === null && SLIDES_IN)}>
+            {trail.length > 1 ? (
+              <div className="flex h-11 flex-none border-b border-border bg-surface text-sm font-semibold">
+                {trail.length > 2 ? (
+                  <button type="button" onClick={back} className={WAY}>
+                    Back
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={goHome}
+                  className={cn(WAY, "flex-1 justify-between")}
+                >
+                  All colours
+                  <Key>esc</Key>
+                </button>
+              </div>
+            ) : null}
+            <section
+              key={screen}
+              ref={panel}
+              aria-label="Details"
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <Details colours={colours} />
+            </section>
+          </aside>
         </div>
       </main>
-      <aside className="flex h-[46dvh] min-h-0 flex-col border-t border-border bg-sunken phone:h-auto phone:border-t-0 phone:border-l">
-        {trail.length > 1 ? (
-          <div className="flex h-11 flex-none border-b border-border bg-surface text-sm font-semibold">
-            {trail.length > 2 ? (
-              <button type="button" onClick={back} className={WAY}>
-                Back
-              </button>
-            ) : null}
-            <button type="button" onClick={goHome} className={cn(WAY, "flex-1 justify-between")}>
-              All colours
-              <Key>esc</Key>
-            </button>
-          </div>
-        ) : null}
-        <section
-          key={screen}
-          ref={panel}
-          aria-label="Details"
-          className="flex min-h-0 flex-1 flex-col"
-        >
-          <Details colours={colours} />
-        </section>
-      </aside>
       <p role="status" className="sr-only">
         {spoken}
       </p>

@@ -1,4 +1,5 @@
 import { PathText } from "@/components/tidy/parts";
+import { Jump } from "./Jump";
 import { Lead, Section, Stress, Title } from "./Section";
 
 export function Agents({ say }: { say: string }) {
@@ -29,9 +30,9 @@ export function Agents({ say }: { say: string }) {
       </p>
       <p className="mt-5 text-md text-pretty">
         Works with Claude Code and any agent that supports MCP.{" "}
-        <a href="#start" className="font-bold underline decoration-2 underline-offset-4">
+        <Jump to="start" className="font-bold underline decoration-2 underline-offset-4">
           Set up your agent
-        </a>
+        </Jump>
       </p>
     </Section>
   );

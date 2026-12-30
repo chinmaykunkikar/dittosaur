@@ -16,16 +16,17 @@ It has to be usable before it is clever. Anything that slows down finding or pic
 
 An icon is one simple symbol. A picture is everything else: illustrations, photos, screenshots, banners and backgrounds. They are different questions, so they never mix.
 
-- They have a tab each above the wall. Colours sits apart, at the far end of the row. Search, filters, counts and look-alikes stay inside the one that is open. Pasting an image opens the tab it belongs to.
+- They have a tab each above the wall, and Colours is the third, with the same size and a count from the start. Search, filters, counts and look-alikes stay inside the one that is open. Pasting an image opens the tab it belongs to.
 - Icons are compared by shape and laid over each other. Pictures are compared as whole images, so a resized, cropped or recoloured copy is still found, and shown side by side with their dimensions and file size.
 - Say "icon" on one tab and "picture" on the other. Say "image" only when it means both.
 - `lib/match/kind.ts` decides. File size alone can't: a one-shape icon is often saved at 512px, and a detailed drawing at 72px. It will be wrong at the edges, mostly for large logos, so a search always says how many matches the other tab has.
 
 ## Colours
 
-Frozen on 2026-12-27: fixes only. The Colours tab opens with "Paste a colour" and works the same way: the wall on the left, one answer on the right.
+A main tab since 2026-12-30, beside Icons and Pictures. It opens with "Paste a colour" and works the same way: the wall on the left, one answer on the right. The bar at the top stays where it is from tab to tab; the panel starts below it.
 
 - The wall is a treemap: a tile for each colour, bigger the more it is used, grouped by family and ordered from light to dark. Pale tiles get a thin edge. What isn't part of the answer fades; nothing moves.
+- The first time in a project, the colours come in as a curtain: one stripe for each drops over the icons, then the stripes fold into their tiles. If the colours are still being read, a grey curtain hangs over the icons and the panel says so; the colours fall from where it hangs. There is no other loading screen.
 - Pasting a colour on any tab opens Colours with the answer. The two colours sit side by side with no line between them, so the eye can check the claim.
 - The answer names the token to copy and says how often each name is used for text, background, border and icons. If the colour only exists see-through, in dark mode or in one theme, the title says that and there is nothing to copy.
 - Four labels, always the same words: Token, Drifting, Hard-coded, Used once. No scores and no grades.
@@ -126,7 +127,7 @@ Everything runs at 60fps or better: only transform, opacity and canvas drawing m
 Two speeds:
 
 - **What people do all day is quick.** Entrances take 160 to 200ms, exits 120ms, and nothing waits before it responds. Names are readable at once; only the icon beside them flies. Arrow keys swap what is shown in place, without movement. Buttons shrink to 97% while pressed (the `press` utility).
-- **What happens once may show off.** The first look at a project (1.4s) and the match that leaves the wall for your icon (0.56s) take their time, because they show where something came from. The first look plays once per project, and any click or key ends it.
+- **What happens once may show off.** The first look at a project (1.4s), the curtain of its colours (1.7s) and the match that leaves the wall for your icon (0.56s) take their time, because they show where something came from. The first look and the curtain play once per project, and any click or key ends them. The curtain plays again only when the colours took so long that it was already hanging.
 
 Nothing that comes and goes may resize the wall. "Checking for changes" slides up from behind the paste line, over the right corner of the wall. In a window narrower than 641px it takes a row of its own.
 

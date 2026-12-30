@@ -42,6 +42,18 @@ describe("saved UI state from older versions", () => {
     vi.unstubAllGlobals();
   });
 
+  it("remembers each project whose colours were shown, once", async () => {
+    vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: () => {} } });
+    vi.resetModules();
+    const { useExplorerStore } = await import("@/lib/store");
+    const { unveil } = useExplorerStore.getState();
+    unveil(4);
+    unveil(4);
+    unveil(7);
+    expect(useExplorerStore.getState().unveiled).toEqual([4, 7]);
+    vi.unstubAllGlobals();
+  });
+
   it("keeps the place in the tour, and starts over on request", async () => {
     vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: () => {} } });
     vi.resetModules();

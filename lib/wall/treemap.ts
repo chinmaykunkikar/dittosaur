@@ -1,6 +1,14 @@
 import type { Family } from "@/lib/colour/value";
 
 export type Box = { x: number; y: number; w: number; h: number };
+
+export const between = (a: Box, b: Box, t: number): Box => ({
+  x: a.x + (b.x - a.x) * t,
+  y: a.y + (b.y - a.y) * t,
+  w: a.w + (b.w - a.w) * t,
+  h: a.h + (b.h - a.h) * t,
+});
+
 export type Tile = {
   hex: string;
   uses: number;

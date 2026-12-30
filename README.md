@@ -63,7 +63,7 @@ Then run `dittosaur init` in each project where you ran `pigmento init`. It repl
 
 ## In the app
 
-One page. Every image in the project is on one wall, in two tabs: **Icons**, and **Pictures** for illustrations, photos, screenshots and backgrounds. You can look around while the code is still being read; the uses fill in when it is done. A separate tab, **Colours**, lists the colours in your code. It reads them the first time you open it.
+One page with three tabs: **Icons**, **Pictures** for illustrations, photos, screenshots and backgrounds, and **Colours** for the colours in your code. You can look around while the code is still being read; the uses fill in when it is done.
 
 - **Type a name.** It also finds other words for the same thing, so "bin" finds `trash.svg`, and it corrects a typo.
 - **Give it a picture.** Paste or drop an icon, a screenshot, or SVG or JSX code. You get a verdict and the closest files. In a screenshot, Dittosaur finds the icon and leaves out the label next to it. Icons are laid over each other; drag to pull them apart. Pictures are found even after they were resized, cropped or recoloured, and shown side by side.

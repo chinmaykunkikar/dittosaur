@@ -22,7 +22,8 @@ import type { FilterKey } from "@/lib/search/views";
 import { matchHeadline, placeText, plural, shortProject, usesText } from "@/lib/search/wording";
 import type { Stop } from "@/lib/tidy/round";
 import type { Wall } from "@/lib/wall/wall";
-import { ColourScreen } from "../colours/ColourScreen";
+import { type Asked, ColourScreen } from "../colours/ColourScreen";
+import { Curtain } from "../colours/Curtain";
 import { TidyUp } from "../tidy/TidyUp";
 import { Tour } from "../tour/Tour";
 import type { SceneProps } from "./Answer";
@@ -81,10 +82,15 @@ export function SearchScreen({ source, stocks }: Props) {
   useCarriedMerges(source.id, sets);
   const [tidying, setTidying] = useState<Stop | null>(null);
   const isTidying = tidying !== null && sets !== undefined && thumbs.data !== undefined;
-  const [colourAsked, setColourAsked] = useState<string | null>(null);
+  const [colourAsked, setColourAsked] = useState<Asked | null>(null);
   const wantsColours = colourAsked !== null && !isTidying;
-  const colours = usePalette(source.id, wantsColours);
+  const colours = usePalette(source.id, wantsColours || (isCounted && thumbs.data !== undefined));
   const palette = colours.data;
+  const askColour = (text: string) => {
+    const hungAt = palette ? null : performance.now();
+    setColourAsked((was) => ({ text, hungAt: was ? was.hungAt : hungAt }));
+    if (colours.isError) void colours.refetch();
+  };
   const isOnColours = wantsColours && !!palette?.colours.length;
   const { shown, leaving } = useLingering(scene.laid.groups ? scene : null, LEAVING_MS);
   const arrival = useWave(wall, thumbs.data, stock.items, source.id);
@@ -109,12 +115,12 @@ export function SearchScreen({ source, stocks }: Props) {
   });
   usePastedText((text) => {
     const opens = !isTidying && !isOnColours && holdsColour(text);
-    if (opens) setColourAsked(text);
+    if (opens) askColour(text);
     return opens;
   });
   const showTab = (tab: Tab) => {
     if (tab === "colour") {
-      setColourAsked("");
+      askColour("");
       return;
     }
     setColourAsked(null);
@@ -323,17 +329,19 @@ export function SearchScreen({ source, stocks }: Props) {
                 onCover={(height) => wall.current?.cover(height)}
               />
             ) : null}
-            {wantsColours && !isOnColours ? (
+            {wantsColours && colourAsked.hungAt !== null && colours.isPending ? (
+              <Curtain hungAt={colourAsked.hungAt} />
+            ) : null}
+            {wantsColours && !isOnColours && !colours.isPending ? (
               <ColoursNotice
                 project={project}
-                isEmpty={palette !== undefined}
                 hasFailed={colours.isError}
                 onRetry={() => void colours.refetch()}
               />
             ) : null}
           </div>
         </main>
-        <Popped {...beside} isPhone={isPhone} wall={wall} shared={shared} />
+        {wantsColours ? null : <Popped {...beside} isPhone={isPhone} wall={wall} shared={shared} />}
         <p role="status" className="sr-only">
           {spoken}
         </p>
